@@ -1,0 +1,27 @@
+name: Bug report
+description: Something is broken, wrong or confusing in the app or a lesson
+labels: [bug]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: Lesson and step, or the page (for example "indexes, step 6" or "Review page")
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Paste a screenshot if it is visual
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and screen
+      description: For example "Chrome 131, laptop" or "Safari, iPhone"

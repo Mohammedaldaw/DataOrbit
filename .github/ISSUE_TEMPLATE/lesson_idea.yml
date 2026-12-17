@@ -1,0 +1,26 @@
+name: Lesson idea
+description: Propose a new lesson or a new step in an existing one
+labels: [lesson-idea]
+body:
+  - type: input
+    id: topic
+    attributes:
+      label: Topic
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it matters
+      description: Which interview question or real-world decision it helps with, and which existing lesson it connects to
+    validations:
+      required: true
+  - type: textarea
+    id: outline
+    attributes:
+      label: Rough step outline
+      description: 8 to 11 steps; what each one shows on screen
+  - type: textarea
+    id: sources
+    attributes:
+      label: Primary sources

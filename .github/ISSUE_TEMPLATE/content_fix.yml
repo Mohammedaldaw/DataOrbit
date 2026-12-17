@@ -1,0 +1,30 @@
+name: Content fix
+description: A fact is wrong or outdated, or an explanation could be clearer
+labels: [content]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Lesson and section
+      description: For example "kafka, step 9" or "lakehouse, Deep dive"
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong or unclear
+    validations:
+      required: true
+  - type: textarea
+    id: right
+    attributes:
+      label: What it should say
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Source
+      description: Link to the official docs, spec or paper that confirms it
+    validations:
+      required: true
