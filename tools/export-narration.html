@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Narration export</title></head>
+<body>
+<!-- Used by tools/gen-voice.ps1: loads every lesson and prints the English narration of each step as JSON. -->
+<pre id="out"></pre>
+<script>window.DEIcons = {};</script>
+<script src="../js/lessons/foundations.js"></script>
+<script src="../js/lessons/foundations2.js"></script>
+<script src="../js/lessons/narration-foundations.js"></script>
+<script src="../js/lessons/modeling.js"></script>
+<script src="../js/lessons/pipelines.js"></script>
+<script src="../js/lessons/streaming.js"></script>
+<script src="../js/lessons/storage.js"></script>
+<script src="../js/lessons/quality-ai.js"></script>
+<script src="../js/lessons/narrate.js"></script>
+<script src="../js/lessons/narration-modeling.js"></script>
+<script src="../js/lessons/narration-pipelines.js"></script>
+<script src="../js/lessons/narration-streaming.js"></script>
+<script src="../js/lessons/narration-storage.js"></script>
+<script src="../js/lessons/narration-quality-ai.js"></script>
+<script src="../js/lessons/story-foundations.js"></script>
+<script src="../js/lessons/story-modeling.js"></script>
+<script src="../js/lessons/story-pipelines.js"></script>
+<script src="../js/lessons/story-streaming.js"></script>
+<script src="../js/lessons/story-storage.js"></script>
+<script src="../js/lessons/story-quality-ai.js"></script>
+<script src="../js/cues.js"></script>
+<script>
+  // Must match hashText() in js/app.js.
+  const hashText = s => { let h = 5381; for (const ch of String(s)) h = (((h << 5) + h) + ch.codePointAt(0)) >>> 0; return h.toString(36); };
+  const en = v => (v && typeof v === 'object') ? (v.en || '') : String(v || '');
+  const items = [];
+  (window.DE_LESSONS || []).forEach(l => l.steps.forEach((s, i) => {
+    const text = en(s.say);
+    items.push({ id: l.id, module: l.module, i, h: hashText(text), text, cued: !!s.cues });
+  }));
+  document.getElementById('out').textContent = JSON.stringify(items);
+</script>
+</body>
+</html>

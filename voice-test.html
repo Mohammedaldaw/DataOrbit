@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="darkreader-lock">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Voice test</title>
+  <meta name="description" content="Blind listening test for the English narrator (committee decision D4).">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/v2.css">
+  <style>
+    main { max-width: 860px; margin: 0 auto; padding: 28px 16px 60px; }
+    h1 { font-size: 24px; margin: 0 0 6px; }
+    .lead { color: var(--ink-2); margin: 0 0 22px; }
+    .line { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin: 0 0 16px; }
+    .line h2 { font-size: 13px; font-family: var(--mono); color: var(--ink-3); margin: 0 0 6px; font-weight: 500; }
+    .line p.txt { margin: 0 0 12px; color: var(--ink-2); font-size: 14.5px; }
+    .cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; }
+    .cand { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--bg); }
+    .cand.picked { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+    .cand b { font-family: var(--mono); width: 18px; }
+    .cand audio { flex: 1; min-width: 0; height: 32px; }
+    .cand button { border: 1px solid var(--line-2); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+    .cand.picked button { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .bar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+    .bar .note { color: var(--ink-3); font-size: 13px; }
+    table { border-collapse: collapse; width: 100%; margin-top: 14px; font-size: 14px; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-family: var(--mono); font-size: 12px; text-transform: uppercase; color: var(--ink-3); }
+    .win td { font-weight: 600; }
+    #result[hidden] { display: none; }
+  </style>
+</head>
+<body>
+<main id="main">
+  <a class="crumb" href="./">DE Academy</a>
+  <h1>Which narrator should DE Academy use?</h1>
+  <p class="lead">Five real lesson lines, each read by every candidate voice. Names are hidden and the order is shuffled for every line, and all clips are matched to the same loudness. Pick the one you'd most like to hear for a whole lesson. Results stay hidden until you have picked for every line.</p>
+  <div id="lines"></div>
+  <div class="bar">
+    <button class="btn primary" id="reveal" disabled>Reveal the voices</button>
+    <button class="btn" id="reset">Start over with a new shuffle</button>
+    <span class="note" id="progress"></span>
+  </div>
+  <section id="result" hidden>
+    <h2>Results</h2>
+    <table><thead><tr><th>Voice</th><th>Picks</th><th>License</th><th>Notes</th></tr></thead><tbody id="tally"></tbody></table>
+  </section>
+</main>
+<script>
+(function () {
+  // Candidate voices. dir = audio/samples/ab/<dir>/<line>.wav. A candidate whose clips are missing is left out.
+  const CANDS = [
+    { dir: 'chatterbox', name: 'Chatterbox, The Explainer (current)', lic: 'MIT', note: 'Retired by Resemble AI in Aug 2026; still runs locally.' },
+    { dir: 'kokoro-af_heart', name: 'Kokoro 82M, af_heart', lic: 'Apache-2.0', note: 'Tiny and fast, preset voices only, no cloning.' },
+    { dir: 'kokoro-am_michael', name: 'Kokoro 82M, am_michael', lic: 'Apache-2.0', note: 'Same model, male preset.' },
+    { dir: 'orpheus-tara', name: 'Orpheus 3B, tara', lic: 'Llama 3.2 Community', note: 'Llama-based; emotive tags; heavier.' },
+    { dir: 'orpheus-leo', name: 'Orpheus 3B, leo', lic: 'Llama 3.2 Community', note: 'Same model, male preset.' },
+    { dir: 'indextts2', name: 'IndexTTS2, cloned from The Explainer', lic: 'Bilibili Model Use License', note: 'Fine for personal study; company use needs Bilibili\'s permission.' }
+  ];
+  const LINES = [
+    { id: 'etl-elt-0', title: 'Pipelines · ETL vs ELT' },
+    { id: 'partitioning-0', title: 'Storage · Partitioning' },
+    { id: 'kafka-0', title: 'Streaming · Kafka' },
+    { id: 'transactions-acid-5', title: 'Foundations · Transactions' },
+    { id: 'star-schema-6', title: 'Modeling · Star schema' }
+  ];
+  const TEXT = {
+    'etl-elt-0': 'Operations wants to know if motorbike drivers deliver faster, and they want it this week. The answer needs orders from Postgres, driver contracts from the HR system, and menus that restaurants email as CSV files.',
+    'partitioning-0': "Noura wants yesterday's delivery totals, and her query is about to read three years of driver pings. That's thirty terabytes in one pile, because the GPS events table has no layout at all.",
+    'kafka-0': 'Checkout writes an order, payments writes a charge, and the fraud team needs both. If every service called every other directly, one slow team would stall every order. Kafka sits between them, a log you only add to.',
+    'transactions-acid-5': 'Sara sends two hundred from two phones at once. Both read her three hundred and save one hundred, so two hundred riyals appear from nowhere. We lock the row first, or use stricter isolation and retry the transfer that fails.',
+    'star-schema-6': "Some teams split the restaurant dimension further, moving city and cuisine into their own tables. That's a snowflake. It saves a little space, but the same report now needs three joins instead of two."
+  };
+  const KEY = 'dea.voiceTest';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
+  const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode */ } };
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const src = (dir, id) => `audio/samples/ab/${dir}/${id}.wav`;
+
+  // Keep only candidates whose first clip loads.
+  const probe = c => new Promise(res => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => res(c); a.onerror = () => res(null); a.src = src(c.dir, LINES[0].id); });
+
+  Promise.all(CANDS.map(probe)).then(list => {
+    const cands = list.filter(Boolean);
+    const dirs = cands.map(c => c.dir).join(',');
+    let st = load();
+    if (!st || st.dirs !== dirs) st = { dirs, order: {}, picks: {} };
+    LINES.forEach(l => { if (!st.order[l.id]) st.order[l.id] = shuffle(cands.map(c => c.dir)); });
+    save(st);
+    const box = document.getElementById('lines');
+    box.innerHTML = LINES.map((l, n) => `<section class="line" data-line="${l.id}"><h2>Line ${n + 1} of ${LINES.length} · ${esc(l.title)}</h2><p class="txt">${esc(TEXT[l.id])}</p>
+      <div class="cands">${st.order[l.id].map((d, k) => `<div class="cand${st.picks[l.id] === d ? ' picked' : ''}" data-dir="${d}"><b>${'ABCDEFGH'[k]}</b><audio controls preload="none" src="${src(d, l.id)}"></audio><button aria-pressed="${st.picks[l.id] === d}">Best</button></div>`).join('')}</div></section>`).join('');
+    // Only one clip plays at a time.
+    box.querySelectorAll('audio').forEach(a => a.addEventListener('play', () => box.querySelectorAll('audio').forEach(o => { if (o !== a) o.pause(); })));
+    box.querySelectorAll('.cand button').forEach(b => b.onclick = () => {
+      const c = b.closest('.cand'), line = c.closest('.line').dataset.line;
+      st.picks[line] = c.dataset.dir; save(st);
+      c.parentElement.querySelectorAll('.cand').forEach(x => { const on = x === c; x.classList.toggle('picked', on); x.querySelector('button').setAttribute('aria-pressed', on); });
+      update();
+    });
+    const update = () => {
+      const n = LINES.filter(l => st.picks[l.id]).length;
+      document.getElementById('progress').textContent = `${n} of ${LINES.length} lines picked · ${cands.length} voices`;
+      document.getElementById('reveal').disabled = n < LINES.length;
+    };
+    document.getElementById('reveal').onclick = () => {
+      const count = Object.fromEntries(cands.map(c => [c.dir, 0]));
+      Object.values(st.picks).forEach(d => { if (d in count) count[d]++; });
+      const rows = cands.slice().sort((a, b) => count[b.dir] - count[a.dir]);
+      const top = count[rows[0].dir];
+      document.getElementById('tally').innerHTML = rows.map(c => `<tr class="${count[c.dir] === top && top ? 'win' : ''}"><td>${esc(c.name)}</td><td>${count[c.dir]}</td><td>${esc(c.lic)}</td><td>${esc(c.note)}</td></tr>`).join('');
+      box.querySelectorAll('.cand').forEach(x => { const c = cands.find(y => y.dir === x.dataset.dir); x.querySelector('b').title = c.name; x.insertAdjacentHTML('beforeend', `<small style="color:var(--ink-3)">${esc(c.name.split(',')[0])}</small>`); });
+      document.getElementById('result').hidden = false;
+      document.getElementById('reveal').disabled = true;
+    };
+    document.getElementById('reset').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); };
+    update();
+  });
+})();
+</script>
+</body>
+</html>

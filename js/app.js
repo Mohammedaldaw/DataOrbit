@@ -1,0 +1,848 @@
+/* DE Academy app shell: routing, home, favorites, cheatsheet, and the lesson player.
+   Player, two ways to go through a lesson:
+   - manual (default): each step animates and shows its subtitles, then waits; Back / Next (or ← →) move between steps.
+   - voice: Play with voice narrates from step 1 with the recorded voices and moves on by itself until the end. */
+(function () {
+  'use strict';
+
+  const MODULES = [
+    { id: 'foundations', n: '01', title: { en: 'Foundations' } },
+    { id: 'modeling', n: '02', title: { en: 'Data modeling' } },
+    { id: 'pipelines', n: '03', title: { en: 'Pipelines' } },
+    { id: 'streaming', n: '04', title: { en: 'Streaming' } },
+    { id: 'storage', n: '05', title: { en: 'Storage at scale' } },
+    { id: 'ai-foundations', n: '06', title: { en: 'AI foundations' } },
+    { id: 'quality', n: '07', title: { en: 'Quality and AI' } },
+    { id: 'interviews', n: '08', title: { en: 'Interview practice' } }
+  ];
+  const LESSONS = (window.DE_LESSONS || []).slice().sort((a, b) =>
+    MODULES.findIndex(m => m.id === a.module) - MODULES.findIndex(m => m.id === b.module) || (a.order || 0) - (b.order || 0));
+  const byId = Object.fromEntries(LESSONS.map(l => [l.id, l]));
+
+  /* ---------- per-browser state ---------- */
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('dea.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem('dea.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+  };
+  const settings = Object.assign({ captions: true, rate: 1, voice_en: '', theme: '' }, store.get('settings', {}));
+  // English only: drop language settings left over from older saves.
+  delete settings.lang; delete settings.speaker; delete settings.voice_ar;
+  const save = () => store.set('settings', settings);
+  // D5: captions start hidden while the voice plays (the CC button brings them back). One-time reset for old saves.
+  if (!settings.capsV4) { settings.captions = false; settings.capsV4 = 1; save(); }
+  const done = new Set(store.get('done', []));
+  const favs = new Set(store.get('favs', []));
+  const markDone = id => { done.add(id); store.set('done', [...done]); };
+  /* Review queue (D7): every quiz answer is logged, and each question becomes an FSRS card. */
+  const cards = store.get('cards', {});
+  const qKey = (id, qi) => `${id}:${qi}`;
+  function recordAnswer(id, qi, ok) {
+    const k = qKey(id, qi);
+    cards[k] = window.FSRS.review(cards[k], ok ? 3 : 1);
+    store.set('cards', cards);
+    const log = store.get('log', []);
+    log.push([Date.now(), id, qi, ok ? 1 : 0]);
+    store.set('log', log.slice(-3000));
+  }
+  // Trick questions from the Interview tab are cards too: key trick:<lessonId>:<index>, graded 1..4 (again, hard, good, easy).
+  const tKey = (id, n) => `trick:${id}:${n}`;
+  const parseKey = k => { const p = k.split(':'); return p[0] === 'trick' ? { trick: true, id: p[1], i: +p[2] } : { trick: false, id: p[0], i: +p[1] }; };
+  function gradeTrick(id, n, g) {
+    const k = tKey(id, n);
+    cards[k] = window.FSRS.review(cards[k], g);
+    store.set('cards', cards);
+    const log = store.get('log', []);
+    log.push([Date.now(), id, 't' + n, g >= 3 ? 1 : 0]);
+    store.set('log', log.slice(-3000));
+  }
+  const tricksOf = id => (byId[id] && byId[id].iv && byId[id].iv.tricks) || [];
+  const validCard = k => { const c = parseKey(k), L = byId[c.id]; return !!L && !!(c.trick ? tricksOf(c.id)[c.i] : L.quiz && L.quiz[c.i]); };
+  // Due: cards whose time has come. New: quiz and trick questions from favorite lessons never answered yet (up to 10 at a time).
+  function reviewQueue() {
+    const now = Date.now();
+    const due = Object.keys(cards).filter(k => validCard(k) && cards[k].due <= now).sort((a, b) => cards[a].due - cards[b].due);
+    const fresh = [];
+    favs.forEach(id => {
+      (byId[id] && byId[id].quiz || []).forEach((q, qi) => { if (!cards[qKey(id, qi)]) fresh.push(qKey(id, qi)); });
+      tricksOf(id).forEach((q, n) => { if (!cards[tKey(id, n)]) fresh.push(tKey(id, n)); });
+    });
+    return { due, fresh: fresh.slice(0, 10) };
+  }
+  const dueCount = () => { const q = reviewQueue(); return q.due.length + q.fresh.length; };
+  const toggleFav = id => { favs.has(id) ? favs.delete(id) : favs.add(id); store.set('favs', [...favs]); };
+  if (settings.theme) document.documentElement.dataset.theme = settings.theme;
+
+  const T = v => (v && typeof v === 'object' && !Array.isArray(v)) ? (v.en || '') : (v == null ? '' : v);
+  const UI = {
+    learn: { en: 'Learn' }, favorites: { en: 'Favorites' }, cheat: { en: 'Cheatsheet' },
+    search: { en: 'Search' }, cont: { en: 'Continue' }, start: { en: 'Start' },
+    play: { en: 'Play with voice' }, pause: { en: 'Pause' }, replay: { en: 'Replay' },
+    deep: { en: 'Deep dive' }, quiz: { en: 'Quiz' }, interview: { en: 'Interview' },
+    ivAnswer: { en: 'The 30-second answer' }, ivTricks: { en: 'Trick questions' }, ivRules: { en: 'Rules of thumb' },
+    ivReveal: { en: 'Show answer' }, ivHow: { en: 'How well did you know it?' },
+    g1: { en: 'Again' }, g2: { en: 'Hard' }, g3: { en: 'Good' }, g4: { en: 'Easy' },
+    revQueue: { en: 'Due queue' }, refresh: { en: 'Interview refresh' },
+    refPick: { en: 'Pick a module to drill all of its trick questions, due or not. Each answer you grade reschedules that card.' },
+    refTricks: { en: 'trick questions' }, refAll: { en: 'All modules' }, refDone: { en: 'Module done. Pick another one, or come back to the due queue later.' },
+    refNone: { en: 'This module has no trick questions yet.' },
+    transcript: { en: 'Full transcript' }, noFav: { en: 'Tap ☆ on any lesson to keep it here.' },
+    step: { en: 'Step' }, of: { en: 'of' }, auto: { en: 'Auto-playing' },
+    narrating: { en: 'Narrating' }, paused: { en: 'Paused' },
+    noVoice: { en: 'Natural voice not found. Open DE Academy in Microsoft Edge to hear Andrew.' },
+    done: { en: 'Done' }, takeQuiz: { en: 'Take the quiz' }, next: { en: 'Next' },
+    complete: { en: 'Lesson complete' },
+    narrator: { en: 'Narrator' },
+    playCaps: { en: 'Play captions' }, readingCaps: { en: 'Captions playing' },
+    idleHint: { en: 'Press Play to start' },
+    tVoice: { en: 'Narration started' }, tCaps: { en: 'Captions playing, no sound' },
+    tPaused: { en: 'Paused' }, tResumed: { en: 'Resumed' },
+    tStep: { en: 'Step' }, tCcOn: { en: 'Captions on' }, tCcOff: { en: 'Captions hidden' },
+    tSpeed: { en: 'Speed' }, tNarEn: { en: 'English narrator' },
+    tNoRec: { en: 'no recording yet, text only' },
+    t3d: { en: '3D view' }, t2d: { en: '2.5D view' },
+    tFavOn: { en: 'Added to favorites' }, tFavOff: { en: 'Removed from favorites' },
+    tDark: { en: 'Dark theme' }, tLight: { en: 'Light theme' },
+    tStart: { en: 'Back to step 1' },
+    doneTitle: { en: 'Lesson complete!' }, doneSub: { en: 'Nice work. Lock it in with the quiz.' },
+    replay: { en: 'Replay' }, tDone: { en: 'Lesson marked complete' },
+    tRight: { en: 'Correct!' }, tWrong: { en: 'Not quite, see why below' }, noVoice: { en: 'No recording yet · subtitles only' },
+    back: { en: 'Back' }, nextStep: { en: 'Next' }, finish: { en: 'Finish' },
+    stepNav: { en: 'Step navigation' },
+    manual: { en: 'Go at your own pace' },
+    review: { en: 'Review' }, sources: { en: 'Sources' },
+    revEmpty: { en: 'Nothing to review right now. Quiz answers, trick questions you grade on the Interview tab, and questions from your favorite lessons come back here on a schedule.' },
+    revDone: { en: 'Review done for now.' }, revNext: { en: 'Next question' },
+    revDue: { en: 'due' }, revNew: { en: 'new from favorites' },
+    revBack: { en: 'Comes back' }, openLesson: { en: 'Open the lesson' },
+    map: { en: 'Map' },
+    knobTry: { en: 'Try it: pick a value and watch the diagram.' }
+  };
+  const t = k => T(UI[k]);
+
+  /* ---------- voices ---------- */
+  const PREF = {
+    en: ['Andrew', 'Brian', 'Guy', 'Christopher', 'Eric', 'Roger', 'Steffan', 'Davis', 'Ryan', 'Thomas']
+  };
+  const Voice = {
+    ok: 'speechSynthesis' in window,
+    token: 0,
+    list(lang) { return this.ok ? speechSynthesis.getVoices().filter(v => v.lang.toLowerCase().startsWith(lang)) : []; },
+    natural: v => /online|natural|neural/i.test(v.name),
+    pick(lang) {
+      const vs = this.list(lang);
+      const chosen = vs.find(v => v.name === settings['voice_' + lang]);
+      if (chosen) return chosen;
+      const nat = vs.filter(this.natural);
+      for (const name of PREF[lang]) { const v = nat.find(x => x.name.includes(name)); if (v) return v; }
+      return nat[0] || vs[0] || null;
+    },
+    cancel() { this.token++; if (this.ok) speechSynthesis.cancel(); },
+    speak(sentences, lang, onSentence, onEnd) {
+      this.cancel();
+      const voice = this.pick(lang);
+      if (!this.ok || !voice) { onEnd && onEnd(); return; }
+      const tok = this.token;
+      let i = 0;
+      const next = () => {
+        if (tok !== this.token) return;
+        if (i >= sentences.length) { onEnd && onEnd(); return; }
+        const idx = i++;
+        const u = new SpeechSynthesisUtterance(sentences[idx]);
+        u.voice = voice; u.lang = voice.lang; u.rate = settings.rate;
+        let moved = false;
+        const go = () => { if (moved) return; moved = true; clearTimeout(guard); setTimeout(next, 140); };
+        const guard = setTimeout(() => { if (tok === this.token) go(); }, (sentences[idx].split(/\s+/).length / (1.8 * settings.rate)) * 1000 + 3000);
+        u.onend = go; u.onerror = go;
+        onSentence && onSentence(idx);
+        speechSynthesis.speak(u);
+      };
+      setTimeout(next, 80);
+    }
+  };
+  /* Pre-generated narration (VoiceStudio). audio/manifest.js sets
+       window.DE_AUDIO = { en: { lessonId: { stepIndex: { h, ext } } } }
+     h is a hash of the exact text the file was made from, so edited text never plays stale audio.
+     There is no browser-voice fallback: steps without a recording play silently with subtitles. */
+  const hashText = s => { let h = 5381; for (const ch of String(s)) h = (((h << 5) + h) + ch.codePointAt(0)) >>> 0; return h.toString(36); };
+  const enText = v => (v && typeof v === 'object') ? (v.en || '') : String(v || '');
+  function audioFor(L, i, lang) {
+    const all = window.DE_AUDIO || {};
+    const book = all.en ? all.en : all;   // older manifests were flat
+    const e = (book[L.id] || {})[i];
+    if (!e || e.h !== hashText(enText(L.steps[i].say))) return null;
+    return `audio/${lang}/${L.id}/${i}.${e.ext || 'wav'}`;
+  }
+  function stopAudio() { if (P && P.audio) { P.audio.onended = P.audio.onerror = P.audio.ontimeupdate = null; P.audio.pause(); P.audio = null; } }
+
+  const split = text => (String(text).match(/[^.!?]+[.!?]+["')]?(\s|$)|[^.!?]+$/g) || [text]).map(s => s.trim()).filter(Boolean);
+
+  /* ---------- helpers ---------- */
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // One toast at a time that says what a button just did. kind: '' | 'ok' | 'warn'.
+  let toastTimer = null, pendingToast = null;
+  function toast(msg, kind) {
+    let el = document.getElementById('toast');
+    if (!el) { el = document.createElement('div'); el.id = 'toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+    el.className = 'toast' + (kind ? ' ' + kind : '');
+    el.textContent = msg;
+    void el.offsetWidth; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
+  }
+  // A short "pressed" pulse on any button, so every click visibly lands.
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest('button, .btn, a.tile-link');
+    if (!b || b.disabled) return;
+    b.classList.remove('pressed'); void b.offsetWidth; b.classList.add('pressed');
+    setTimeout(() => b.classList.remove('pressed'), 450);
+  });
+
+  const icon = (name, size) => `<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="${size || 18}" height="${size || 18}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${window.DEIcons[name] || ''}</svg>`;
+  const star = on => `<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${window.DEIcons.star}</svg>`;
+  const view = $('#view');
+
+  function header(active) {
+    return `<a class="skip-link" href="#main">Skip to content</a>
+    <header class="top">
+      <a class="brand" href="#/"><span class="brand-mark">${icon('layers', 18)}</span><span>DE Academy</span></a>
+      <nav class="topnav" aria-label="Main">
+        <a href="#/" class="${active === 'learn' ? 'on' : ''}">${icon('layers', 15)} ${t('learn')}</a>
+        <a href="#/map" class="${active === 'map' ? 'on' : ''}">${icon('dag', 15)} ${t('map')}</a>
+        <a href="#/favorites" class="${active === 'fav' ? 'on' : ''}">${star(active === 'fav')} ${t('favorites')}${favs.size ? `<span class="count">${favs.size}</span>` : ''}</a>
+        <a href="#/review" class="${active === 'review' ? 'on' : ''}">${icon('check', 15)} ${t('review')}${(n => n ? `<span class="count">${n}</span>` : '')(dueCount())}</a>
+        <a href="#/cheatsheet" class="${active === 'cheat' ? 'on' : ''}">${icon('log', 15)} ${t('cheat')}</a>
+      </nav>
+      <div class="top-right">
+        <label class="search">${icon('search', 15)}<input id="q" type="search" placeholder="${t('search')}" aria-label="Search lessons" autocomplete="off"></label>
+        <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark">${icon('cube', 16)}</button>
+      </div>
+    </header>`;
+  }
+  function wireHeader() {
+    $('#themeBtn').onclick = () => {
+      const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+      settings.theme = dark ? 'light' : 'dark'; document.documentElement.dataset.theme = settings.theme; save();
+      toast(t(settings.theme === 'dark' ? 'tDark' : 'tLight'));
+    };
+    const q = $('#q');
+    q.oninput = () => {
+      if (!/^#\/?$/.test(location.hash || '#/') && location.hash !== '') { const v = q.value; location.hash = '#/'; setTimeout(() => { const n = $('#q'); n.value = v; n.focus(); n.oninput(); }, 0); return; }
+      const term = q.value.trim().toLowerCase();
+      document.querySelectorAll('.tile').forEach(c => { c.style.display = !term || c.dataset.text.includes(term) ? '' : 'none'; });
+      document.querySelectorAll('.module').forEach(m => { m.style.display = [...m.querySelectorAll('.tile')].some(c => c.style.display !== 'none') ? '' : 'none'; });
+    };
+  }
+
+  function tile(l) {
+    const idx = LESSONS.indexOf(l) + 1;
+    return `<div class="tile${done.has(l.id) ? ' is-done' : ''}" data-text="${esc([l.title.en || l.title, ...(l.tags || [])].join(' ').toLowerCase())}">
+      <a class="tile-link" href="#/lesson/${l.id}">
+        <span class="tile-ic">${icon(l.icon || 'layers', 20)}</span>
+        <span class="tile-n">${String(idx).padStart(2, '0')}</span>
+        <span class="tile-title">${esc(T(l.title))}</span>
+        ${done.has(l.id) ? `<span class="tile-done">${icon('check', 14)}</span>` : ''}
+      </a>
+      <button class="fav-btn${favs.has(l.id) ? ' on' : ''}" data-fav="${l.id}" aria-pressed="${favs.has(l.id)}" aria-label="Favorite ${esc(l.title.en || l.title)}">${star(favs.has(l.id))}</button>
+    </div>`;
+  }
+  function wireFavs(after) {
+    document.querySelectorAll('[data-fav]').forEach(b => b.onclick = e => {
+      e.preventDefault(); toggleFav(b.dataset.fav);
+      const on = favs.has(b.dataset.fav);
+      pendingToast = [on ? 'tFavOn' : 'tFavOff', on ? 'ok' : ''];
+      after ? after() : route();
+    });
+  }
+
+  /* ---------- pages ---------- */
+  function renderHome() {
+    stopPlayer();
+    const next = LESSONS.find(l => !done.has(l.id)) || LESSONS[0];
+    const fin = LESSONS.filter(l => done.has(l.id)).length;
+    view.innerHTML = header('learn') + `
+    <main class="home" id="main" tabindex="-1">
+      <h1 class="sr-only">DE Academy</h1>
+      <div class="home-bar">
+        <a class="btn primary big" href="#/lesson/${next.id}">${PLAY_SVG} ${fin ? t('cont') : t('start')}: <span>${esc(T(next.title))}</span></a>
+        <div class="home-prog" title="${fin} / ${LESSONS.length}"><span>${fin}/${LESSONS.length}</span><div class="prog"><i style="width:${fin / LESSONS.length * 100}%"></i></div></div>
+      </div>
+      ${MODULES.map(m => {
+        const ls = LESSONS.filter(l => l.module === m.id);
+        return ls.length ? `<section class="module"><h2><span class="mod-n">${m.n}</span><span>${esc(T(m.title))}</span><small>${ls.filter(l => done.has(l.id)).length}/${ls.length}</small></h2><div class="tiles">${ls.map(tile).join('')}</div></section>` : '';
+      }).join('')}
+    </main>`;
+    wireHeader(); wireFavs();
+  }
+
+  function renderFavorites() {
+    stopPlayer();
+    const ls = LESSONS.filter(l => favs.has(l.id));
+    view.innerHTML = header('fav') + `<main class="home" id="main" tabindex="-1"><section class="module"><h1 class="fav-h1">${star(true)} <span>${t('favorites')}</span></h1>
+      ${ls.length ? `<div class="tiles">${ls.map(tile).join('')}</div>` : `<p class="empty">${t('noFav')}</p>`}</section></main>`;
+    wireHeader(); wireFavs();
+  }
+
+  /* ---------- trick questions (Interview tab and Review page share one card) ---------- */
+  // Inline `code` in interview text; everything else is escaped.
+  const rich = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>');
+  const whenText = due => { const days = Math.round((due - Date.now()) / 864e5); return days >= 1 ? `${days} ${days === 1 ? 'day' : 'days'}` : 'later today'; };
+  // What each grade button would schedule, shown under its label (FSRS on a copy of the card).
+  function nextGap(id, n, g) {
+    const ms = window.FSRS.review(cards[tKey(id, n)], g).due - Date.now();
+    if (ms < 36e5) return `${Math.max(1, Math.round(ms / 6e4))} min`;
+    if (ms < 864e5) return `${Math.round(ms / 36e5)} h`;
+    return `${Math.round(ms / 864e5)} d`;
+  }
+  function updateReviewCount() {
+    const c = $('.topnav a[href="#/review"] .count'); if (c) { const left = dueCount(); left ? c.textContent = left : c.remove(); }
+  }
+  function trickCard(id, n, q, num) {
+    return `<div class="trick" data-id="${esc(id)}" data-n="${n}">
+      <p class="trick-q" id="tq-${esc(id)}-${n}"><span>${num || n + 1}</span>${rich(q.q)}</p>
+      <button class="btn trick-show" aria-expanded="false">${t('ivReveal')}</button>
+      <div class="trick-a" hidden><p class="trick-ans">${rich(q.a)}</p>
+        <div class="grade" role="group" aria-label="${t('ivHow')}"><span class="grade-l">${t('ivHow')}</span>
+          <div class="grade-btns">${[1, 2, 3, 4].map(g => `<button class="g-btn g${g}" data-g="${g}" aria-label="${t('g' + g)}, next review in ${nextGap(id, n, g)}"><b>${t('g' + g)}</b><small>${nextGap(id, n, g)}</small></button>`).join('')}</div></div>
+        <p class="grade-done" hidden></p></div></div>`;
+  }
+  function wireTricks(root, onGraded) {
+    root.querySelectorAll('.trick').forEach(el => {
+      const show = el.querySelector('.trick-show'), ans = el.querySelector('.trick-a');
+      show.onclick = () => {
+        ans.hidden = false; show.hidden = true; show.setAttribute('aria-expanded', 'true'); el.classList.add('open');
+        el.querySelector('.g-btn.g3').focus({ preventScroll: true });
+      };
+      el.querySelectorAll('.g-btn').forEach(b => b.onclick = () => {
+        if (el.dataset.graded) return;
+        el.dataset.graded = 1;
+        const id = el.dataset.id, n = +el.dataset.n;
+        gradeTrick(id, n, +b.dataset.g);
+        b.classList.add('on');
+        el.querySelectorAll('.g-btn').forEach(x => { x.disabled = true; });
+        const d = el.querySelector('.grade-done'); d.hidden = false; d.textContent = `${t('revBack')}: ${whenText(cards[tKey(id, n)].due)}.`;
+        updateReviewCount();
+        if (onGraded) onGraded(el); else toast(`${t('revBack')}: ${whenText(cards[tKey(id, n)].due)}`, 'ok');
+      });
+    });
+  }
+
+  /* ---------- review page ----------
+     #/review                      due queue: FSRS cards whose time has come, plus new questions from favorites
+     #/review/interview            Interview refresh: pick a module
+     #/review/interview/<module>   drill every trick question in that module, due or not */
+  function renderReview(mode, modId) {
+    stopPlayer();
+    const refresh = mode === 'interview';
+    view.innerHTML = header('review') + `<main class="home review" id="main" tabindex="-1"><section class="module">
+      <h1 class="fav-h1">${icon('check', 18)} <span>${t('review')}</span><small class="rev-count" id="revCount"></small></h1>
+      <nav class="rev-modes" aria-label="Review mode">
+        <a href="#/review"${refresh ? '' : ' class="on" aria-current="page"'}>${t('revQueue')}</a>
+        <a href="#/review/interview"${refresh ? ' class="on" aria-current="page"' : ''}>${t('refresh')}</a>
+      </nav>
+      <div id="revBox"></div></section></main>`;
+    wireHeader();
+    if (refresh) runRefresh($('#revBox'), modId); else runQueue($('#revBox'));
+  }
+
+  function runQueue(box) {
+    const { due, fresh } = reviewQueue();
+    const queue = [...due.map(k => [k, t('revDue')]), ...fresh.map(k => [k, t('revNew')])];
+    if (queue.length) $('#revCount').textContent = `${due.length} ${t('revDue')} · ${fresh.length} ${t('revNew')}`;
+    drill(box, queue, () => `<p class="empty">${queue.length ? t('revDone') : t('revEmpty')}</p>`);
+  }
+
+  function runRefresh(box, modId) {
+    const mod = MODULES.find(m => m.id === modId);
+    if (!mod) {   // module picker
+      const now = Date.now();
+      box.innerHTML = `<p class="ref-lead">${t('refPick')}</p><div class="ref-mods">${MODULES.map(m => {
+        const ks = LESSONS.filter(l => l.module === m.id).flatMap(l => tricksOf(l.id).map((q, n) => tKey(l.id, n)));
+        const dueN = ks.filter(k => cards[k] && cards[k].due <= now).length, newN = ks.filter(k => !cards[k]).length;
+        return `<a class="ref-mod" href="#/review/interview/${m.id}"><span class="mod-n">${m.n}</span><span class="ref-name">${esc(T(m.title))}</span>
+          <span class="ref-stats">${ks.length} ${t('refTricks')}${dueN ? ` · ${dueN} ${t('revDue')}` : ''}${newN && newN < ks.length ? ` · ${newN} new` : ''}</span></a>`;
+      }).join('')}</div>`;
+      return;
+    }
+    const now = Date.now();
+    const items = LESSONS.filter(l => l.module === mod.id).flatMap(l => tricksOf(l.id).map((q, n) => {
+      const c = cards[tKey(l.id, n)];
+      const w = c && whenText(c.due);
+      return [tKey(l.id, n), !c ? 'new' : c.due <= now ? t('revDue') : w === 'later today' ? 'next review later today' : `next review in ${w}`];
+    }));
+    $('#revCount').textContent = `${mod.n} · ${T(mod.title)} · ${items.length} ${t('refTricks')}`;
+    const back = `<a class="btn" href="#/review/interview">${t('refAll')}</a>`;
+    if (!items.length) { box.innerHTML = `<p class="empty">${t('refNone')}</p><div class="rev-actions">${back}</div>`; return; }
+    drill(box, items, () => `<p class="empty">${t('refDone')}</p><div class="rev-actions">${back}<a class="btn" href="#/review">${t('revQueue')}</a></div>`);
+  }
+
+  // One card at a time; answering or grading reschedules it, then Next moves on.
+  function drill(box, items, endHtml) {
+    let n = 0;
+    const show = () => {
+      if (n >= items.length) { box.innerHTML = endHtml(); return; }
+      const [k, label] = items[n], c = parseKey(k), L = byId[c.id];
+      const meta = `<p class="rev-meta"><a href="#/lesson/${c.id}${c.trick ? '/interview' : ''}">${esc(T(L.title))}</a> · ${n + 1}/${items.length}${label ? ` · ${esc(label)}` : ''}</p>`;
+      const actions = `<div class="rev-actions" hidden><button class="btn primary" id="revNext">${t('revNext')}</button><a class="btn" href="#/lesson/${c.id}${c.trick ? '/interview' : ''}">${t('openLesson')}</a></div>`;
+      const next = () => { box.querySelector('.rev-actions').hidden = false; $('#revNext').onclick = () => { n++; show(); }; $('#revNext').focus(); };
+      if (c.trick) {
+        box.innerHTML = `<div class="rev-card">${meta}${trickCard(c.id, c.i, tricksOf(c.id)[c.i], n + 1)}${actions}</div>`;
+        wireTricks(box, next);
+        box.querySelector('.trick-show').focus({ preventScroll: true });
+        return;
+      }
+      const q = L.quiz[c.i];
+      box.innerHTML = `<div class="quiz rev-card">${meta}
+        <div class="q"><p class="q-text" id="rq"><span>${n + 1}</span>${esc(q.q)}</p>
+        <div class="q-opts" role="group" aria-labelledby="rq">${q.a.map((a, ai) => `<button class="q-opt" data-a="${ai}">${esc(a)}</button>`).join('')}</div>
+        <p class="q-why" hidden></p></div>${actions}</div>`;
+      box.querySelectorAll('.q-opt').forEach(b => b.onclick = () => {
+        if (box.querySelector('.q').dataset.done) return;
+        box.querySelector('.q').dataset.done = 1;
+        const ok = +b.dataset.a === q.c;
+        recordAnswer(c.id, c.i, ok);
+        b.classList.add(ok ? 'right' : 'wrong'); box.querySelectorAll('.q-opt')[q.c].classList.add('right');
+        const why = box.querySelector('.q-why'); why.hidden = false;
+        why.innerHTML = `<b>${ok ? 'Correct.' : 'Not quite.'}</b> ${esc(q.why)} <span class="rev-when">${t('revBack')}: ${whenText(cards[k].due)}.</span>`;
+        next();
+        updateReviewCount();
+      });
+    };
+    show();
+  }
+
+  function renderCheatsheet() {
+    stopPlayer();
+    view.innerHTML = header('cheat') + `<main class="cheat" id="main" tabindex="-1"><h1>${t('cheat')}</h1>
+      <div class="cheat-grid">${LESSONS.map(l => `<article class="cheat-card"><a href="#/lesson/${l.id}" class="cc-head">${icon(l.icon || 'layers', 18)}<h2>${esc(l.title.en || l.title)}</h2></a>
+        <ul>${(l.rules || []).map(r => `<li>${r}</li>`).join('')}</ul>${l.interview ? `<p class="say"><b>Say it:</b> ${esc(l.interview)}</p>` : ''}</article>`).join('')}</div></main>`;
+    wireHeader();
+  }
+
+  /* ---------- lesson ---------- */
+  let P = null;
+  function stopPlayer() {
+    Voice.cancel();
+    stopAudio();
+    if (P) {
+      clearCues();
+      clearTimeout(P.timer); clearTimeout(P.endTimer);
+      if (P.scene) { P.scene.clearStepFx(); if (P.scene.dispose) P.scene.dispose(); }
+      window.removeEventListener('resize', P.onResize);
+    }
+    P = null;
+    document.onkeydown = null;
+  }
+
+  function renderLesson(id, tab) {
+    const L = byId[id];
+    if (!L) { location.hash = '#/'; return; }
+    stopPlayer();
+    // #/lesson/<id>/s<n> opens the Learn tab at step n (the concept map links straight to the step that explains a concept).
+    let startStep = null;
+    if (/^s\d+$/.test(tab || '')) { startStep = +tab.slice(1); tab = 'learn'; }
+    tab = tab || 'learn';
+    if (tab === 'rules') tab = 'interview';   // old links to the Rules of thumb tab
+    const idx = LESSONS.indexOf(L), mod = MODULES.find(m => m.id === L.module);
+    const prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
+    view.innerHTML = header('learn') + `
+    <main class="lesson" id="main" tabindex="-1">
+      <div class="lesson-bar">
+        <div class="lb-left">
+          <a class="crumb" href="#/">${mod.n} · <span>${esc(T(mod.title))}</span></a>
+          <h1>${esc(T(L.title))}</h1>
+          <button class="fav-btn big${favs.has(L.id) ? ' on' : ''}" data-fav="${L.id}" aria-pressed="${favs.has(L.id)}" aria-label="Favorite this lesson">${star(favs.has(L.id))}</button>
+          <a class="map-link" href="#/map/${L.id}" title="See how this lesson connects to everything else">${icon('dag', 14)} ${t('map')}</a>
+        </div>
+        <div class="tabs" role="tablist">
+          ${[['learn', 'learn', 'layers'], ['deep', 'deep', 'search'], ['quiz', 'quiz', 'check'], ['interview', 'interview', 'log']].map(([k, lab, ic]) =>
+            `<a role="tab" aria-selected="${tab === k}" class="tab${tab === k ? ' on' : ''}" href="#/lesson/${L.id}${k === 'learn' ? '' : '/' + k}">${icon(ic, 15)} ${t(lab)}</a>`).join('')}
+        </div>
+      </div>
+      <div id="tabBody"></div>
+      <div class="pager">
+        ${prev ? `<a class="btn" href="#/lesson/${prev.id}">← <span>${esc(T(prev.title))}</span></a>` : '<span></span>'}
+        ${next ? `<a class="btn" href="#/lesson/${next.id}"><span>${esc(T(next.title))}</span> →</a>` : ''}
+      </div>
+    </main>`;
+    wireHeader();
+    wireFavs(() => { const b = $('.lesson-bar .fav-btn'); const on = favs.has(L.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.innerHTML = star(on); const c = $('.topnav .count'); if (c) c.textContent = favs.size; });
+    const body = $('#tabBody');
+    if (tab === 'deep') body.innerHTML = `<article class="deep">${(L.deep || []).map(s => `<section><h2>${esc(s.h)}</h2>${s.body}</section>`).join('')}${sourcesHtml(L)}</article>`;
+    else if (tab === 'quiz') { body.innerHTML = renderQuiz(L); wireQuiz(L); }
+    else if (tab === 'interview') { body.innerHTML = interviewHtml(L); wireTricks(body); }
+    else mountPlayer(L, body, startStep);
+  }
+
+  // Interview tab: the 30-second answer, X vs Y tables, trick questions (tap to reveal, then grade), rules of thumb.
+  function interviewHtml(L) {
+    const iv = L.iv || { compare: [], tricks: [] }, ans = iv.answer || L.interview;
+    const sec = (h, inner) => `<section class="iv-sec">${h ? `<h2>${h}</h2>` : ''}${inner}</section>`;
+    return `<div class="iv">
+      ${ans ? sec(t('ivAnswer'), `<p class="iv-answer">${rich(ans)}</p>`) : ''}
+      ${iv.compare.map(c => sec(esc(c.title), `<div class="iv-tbl"><table>
+        <thead><tr>${c.cols.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>
+        <tbody>${c.rows.map(r => `<tr>${r.map((v, i) => i === 0 ? `<th scope="row">${rich(v)}</th>` : `<td data-label="${esc(c.cols[i])}">${rich(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)).join('')}
+      ${iv.tricks.length ? sec(`${t('ivTricks')} <small>${iv.tricks.length}</small>`, `<div class="tricks">${iv.tricks.map((q, n) => trickCard(L.id, n, q)).join('')}</div>`) : ''}
+      ${(L.rules || []).length ? sec(t('ivRules'), `<ol class="iv-rules">${L.rules.map(r => `<li>${r}</li>`).join('')}</ol>`) : ''}
+    </div>`;
+  }
+
+  // Per-lesson sources from js/lessons/extras-*.js (only sources the committee vetted; see docs/build-spec.md).
+  function sourcesHtml(L) {
+    if (!L.sources || !L.sources.length) return '';
+    const safe = u => /^https:\/\//.test(u || '');
+    return `<section class="sources"><h2>${t('sources')}</h2><ul>${L.sources.map(s => `<li>${safe(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>` : esc(s.title)}${s.kind ? ` <span class="src-kind">${esc(s.kind)}</span>` : ''}</li>`).join('')}</ul></section>`;
+  }
+
+  function renderQuiz(L) {
+    return `<div class="quiz">${(L.quiz || []).map((q, qi) => `<div class="q" data-q="${qi}"><p class="q-text" id="qt${qi}"><span>${qi + 1}</span>${esc(q.q)}</p>
+      <div class="q-opts" role="group" aria-labelledby="qt${qi}">${q.a.map((a, ai) => `<button class="q-opt" data-a="${ai}">${esc(a)}</button>`).join('')}</div><p class="q-why" hidden></p></div>`).join('')}<p class="q-score" id="qScore"></p></div>`;
+  }
+  function wireQuiz(L) {
+    let right = 0, answered = 0;
+    document.querySelectorAll('.q').forEach(qEl => {
+      const q = L.quiz[+qEl.dataset.q];
+      qEl.querySelectorAll('.q-opt').forEach(b => b.onclick = () => {
+        if (qEl.dataset.done) return;
+        qEl.dataset.done = 1; answered++;
+        const ok = +b.dataset.a === q.c; if (ok) right++;
+        recordAnswer(L.id, +qEl.dataset.q, ok);
+        b.classList.add(ok ? 'right' : 'wrong'); qEl.querySelectorAll('.q-opt')[q.c].classList.add('right');
+        const why = qEl.querySelector('.q-why'); why.hidden = false; why.innerHTML = `<b>${ok ? 'Correct.' : 'Not quite.'}</b> ${esc(q.why)}`;
+        toast(t(ok ? 'tRight' : 'tWrong'), ok ? 'ok' : 'warn');
+        if (answered === L.quiz.length) { $('#qScore').textContent = `${right} / ${L.quiz.length}`; if (right === L.quiz.length) markDone(L.id); }
+      });
+    });
+  }
+
+  function mountPlayer(L, body, startStep) {
+    const iso = L.view === 'iso';
+    body.innerHTML = `
+      <div class="player">
+        <div class="stage${iso ? ' is-iso' : ''}" id="stageBox">
+          <div class="metrics" id="metrics">${(L.metrics || []).map(m => `<div class="metric" data-metric="${m.id}"><span class="m-label">${esc(T(m.label))}</span><span class="m-val">${esc(T(m.v))}</span></div>`).join('')}</div>
+          <div class="stage-scroll"><svg id="stage" role="img" aria-label="${esc(L.title.en || L.title)} diagram. Subtitles describe each step."></svg></div>
+          <div class="overlay" id="overlay"></div>
+          <div class="subs" id="subs" aria-live="polite"></div>
+          <div class="stage-tr"><div class="mode-pill" id="modePill"></div><button class="view-toggle" id="viewToggle" hidden></button></div>
+        </div>
+        <div class="knob" id="knob" hidden></div>
+        <div class="controls">
+          <button class="btn primary" id="playBtn"></button>
+          <button class="btn caps-btn" id="capsBtn"></button>
+          <div class="stepper" role="group" aria-label="${t('stepNav')}">
+            <button class="step-btn back" id="prevBtn"><span class="arr" aria-hidden="true">←</span><span class="lbl">${t('back')}</span></button>
+            <button class="step-btn fwd" id="nextBtn"><span class="lbl">${t('nextStep')}</span><span class="arr" aria-hidden="true">→</span></button>
+          </div>
+          <div class="tl-steps" id="tl">${L.steps.map((s, i) => `<button class="tl-step" data-i="${i}" aria-label="${t('step')} ${i + 1}: ${esc(T(s.title))}"><span class="tl-dot" aria-hidden="true">${i + 1}</span><span class="tl-name" aria-hidden="true">${esc(T(s.short || s.title))}</span></button>`).join('')}</div>
+          <button class="icon-btn cc${settings.captions ? ' on' : ''}" id="ccBtn" aria-pressed="${settings.captions}" aria-label="Subtitles" title="Subtitles">CC</button>
+          <select id="rateSel" aria-label="Speed">${[0.85, 1, 1.15, 1.3].map(r => `<option value="${r}"${settings.rate == r ? ' selected' : ''}>${r}×</option>`).join('')}</select>
+        </div>
+        <p class="pan-hint">↔</p>
+        <details class="transcript"><summary>${t('transcript')}</summary><ol>${L.steps.map(s => `<li><b>${esc(T(s.title))}.</b> ${esc(T(s.say))}</li>`).join('')}</ol></details>
+      </div>`;
+    if (iso) {   // reserve side columns for data cards so they never cover the diagram
+      const docks = (L.tables || []).map(x => x.dock || 'tr');
+      const box = $('#stageBox');
+      box.classList.toggle('has-l', docks.some(d => /l$/.test(d)));
+      box.classList.toggle('has-r', docks.some(d => /r$/.test(d)));
+      const maxW = Math.max(300, ...(L.tables || []).map(x => x.w || 300));
+      box.style.setProperty('--cardw', `min(${maxW}px, 34vw)`);
+    }
+    // The 2.5D SVG view is the default; the 3D view (Three.js + GSAP) is one click away and remembered once picked.
+    const want3D = settings.render === '3d';
+    const use3D = iso && want3D && window.DEScene3D && window.DEScene3D.supported();
+    if (use3D) $('#stage').style.display = 'none';
+    const scene = use3D ? new window.DEScene3D($('#stageBox .stage-scroll'), $('#overlay'))
+      : iso ? new window.DEIsoScene($('#stage'), $('#overlay')) : new window.DEScene($('#stage'), $('#metrics'));
+    const vt = $('#viewToggle');
+    if (vt) {
+      vt.hidden = !iso || !(window.DEScene3D && window.DEScene3D.supported());
+      vt.textContent = use3D ? '2.5D' : '3D';
+      vt.title = use3D ? 'Switch to the flat 2.5D view' : 'Switch to the 3D view';
+      vt.onclick = () => { settings.render = use3D ? '2d' : '3d'; save(); pendingToast = [use3D ? 't2d' : 't3d']; route(); };
+    }
+    scene.lang = 'en';
+    scene.load(L);
+    // Modes: 'idle' (default: the diagram animates, nothing is read out, captions show only the step title),
+    // 'voice' (narrated, moves on by itself) and 'captions' (captions at reading pace, no sound, moves on by itself).
+    P = { L, scene, i: 0, mode: 'idle', paused: false, timer: null, run: 0, lang: 'en' };
+    let rz = null;
+    P.onResize = () => {   // re-fit the isometric camera and label size to the new stage size (3D re-fits itself)
+      if (!P || !iso || use3D) return;
+      clearTimeout(rz);
+      rz = setTimeout(() => { if (!P) return; P.scene.load(L); P.scene.goTo(L.steps, P.i, false); }, 200);
+    };
+    window.addEventListener('resize', P.onResize);
+
+    // Play with voice / Play captions: start (from step 1 when idle or finished, else from here), pause, resume.
+    const startOrToggle = mode => {
+      if (P.mode === mode && !P.paused) { pause(); toast(t('tPaused')); return; }
+      if (P.mode === mode && P.paused) { P.paused = false; runStep(P.i); toast(t('tResumed')); return; }
+      const from = P.mode === 'idle' && !P.ended ? P.i : 0;
+      P.mode = mode; P.paused = false; P.ended = false;
+      if (mode === 'captions' && !settings.captions) { settings.captions = true; save(); syncCC(); }
+      runStep(from);
+      toast(t(mode === 'voice' ? 'tVoice' : 'tCaps') + (mode === 'voice' ? ' · ' + t('tNarEn') : ''), 'ok');
+    };
+    $('#playBtn').onclick = () => startOrToggle('voice');
+    $('#capsBtn').onclick = () => startOrToggle('captions');
+    const stepToast = i => toast(`${t('tStep')} ${i + 1}/${L.steps.length} · ${T(L.steps[i].title)}`);
+    $('#prevBtn').onclick = () => { if (P.i > 0) { runStep(P.i - 1); stepToast(P.i); } };
+    $('#nextBtn').onclick = () => {
+      if (P.i < L.steps.length - 1) { runStep(P.i + 1); stepToast(P.i); }
+      else finishLesson();   // last step: Finish
+    };
+    document.querySelectorAll('.tl-step').forEach(b => b.onclick = () => { runStep(+b.dataset.i); stepToast(P.i); });
+    const syncCC = () => { $('#ccBtn').classList.toggle('on', settings.captions); $('#ccBtn').setAttribute('aria-pressed', settings.captions); $('#subs').hidden = !settings.captions; };
+    $('#ccBtn').onclick = () => { settings.captions = !settings.captions; save(); syncCC(); toast(t(settings.captions ? 'tCcOn' : 'tCcOff')); };
+    syncCC();
+    $('#rateSel').onchange = e => {
+      settings.rate = +e.target.value; save();
+      if (P.audio) P.audio.playbackRate = settings.rate; else if (P.mode !== 'idle' && !P.paused) runStep(P.i);
+      toast(`${t('tSpeed')} ${settings.rate}×`);
+    };
+    document.onkeydown = e => {
+      if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (e.code === 'Space') { e.preventDefault(); $('#playBtn').click(); }
+      else if (e.key === 'ArrowRight') $('#nextBtn').click();
+      else if (e.key === 'ArrowLeft') $('#prevBtn').click();
+    };
+    const saved = Math.min(startStep != null ? startStep : (+store.get('step.' + L.id, 0) || 0), L.steps.length - 1);
+    runStep(saved);
+  }
+
+
+  const PLAY_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>';
+  const PAUSE_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>';
+  const CHECK_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const ARROW_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  const BARS = '<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>';
+
+  function updateControls() {
+    const b = $('#playBtn'); if (!b) return;
+    const speaking = P.mode === 'voice' && !P.paused, reading = P.mode === 'captions' && !P.paused;
+    b.innerHTML = speaking ? `${PAUSE_SVG}<span>${t('pause')}</span>` : `${PLAY_SVG}<span>${t('play')}</span>`;
+    b.classList.toggle('active', speaking);
+    const c = $('#capsBtn');
+    c.innerHTML = reading ? `${PAUSE_SVG}<span>${t('pause')}</span>` : `<span class="cc-mark" aria-hidden="true">CC</span><span>${t('playCaps')}</span>`;
+    c.classList.toggle('active', reading);
+    const silentVoice = speaking && !audioFor(P.L, P.i, P.lang);
+    $('#modePill').innerHTML = speaking ? (silentVoice ? esc(t('noVoice')) : `${BARS}${esc(t('narrating'))}`)
+      : reading ? `${BARS}${esc(t('readingCaps'))}` : esc(P.paused ? t('paused') : t('idleHint'));
+    $('#modePill').className = 'mode-pill' + (speaking || reading ? ' on' : '');
+    const last = P.i >= P.L.steps.length - 1;
+    $('#prevBtn').disabled = P.i === 0;
+    $('#nextBtn').querySelector('.lbl').textContent = last ? t('finish') : t('nextStep');
+    $('#nextBtn').querySelector('.arr').innerHTML = last ? CHECK_SVG : ARROW_SVG;
+  }
+
+  function pause() { P.paused = true; Voice.cancel(); if (P.audio) P.audio.pause(); clearTimeout(P.timer); clearCues(); updateControls(); }
+
+  /* ---------- knob (D8): one variable per lesson that you change and watch the diagram react ---------- */
+  function renderKnob(i) {
+    const el = $('#knob'), k = P && P.L.knob;
+    if (!el) return;
+    if (!k || !k.options || i < (k.from || 0) || (k.to != null && i > k.to)) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = `<span class="knob-label">${esc(T(k.label))}</span>
+      <div class="seg knob-seg" role="group" aria-label="${esc(T(k.label))}">${k.options.map((o, n) => `<button data-k="${n}" aria-pressed="false">${esc(T(o.label))}</button>`).join('')}</div>
+      <p class="knob-cap" aria-live="polite">${esc(t('knobTry'))}</p>`;
+    el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => setKnob(+b.dataset.k));
+  }
+  function setKnob(n) {
+    const k = P.L.knob, o = k.options[n];
+    if (P.mode !== 'idle' && !P.paused) pause();
+    clearCues();
+    P.scene.goTo(P.L.steps, P.i, false);
+    (o.do || []).forEach(a => P.scene.cue(a));
+    document.querySelectorAll('#knob [data-k]').forEach(b => { const on = +b.dataset.k === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    $('#knob .knob-cap').textContent = T(o.caption);
+  }
+
+  /* ---------- cue marks (D3): held actions fire on their word ---------- */
+  function clearCues() {
+    if (!P) return;
+    (P.cueTimers || []).forEach(clearTimeout); P.cueTimers = [];
+    if (P.cueRaf) cancelAnimationFrame(P.cueRaf); P.cueRaf = 0;
+  }
+  // Word start times from forced alignment (audio/words.js), only when they were made from this exact text.
+  function wordTimes(L, i) {
+    const e = ((window.DE_WORDS || {}).en || {})[L.id];
+    const w = e && e[i];
+    return w && w.h === hashText(enText(L.steps[i].say)) ? w.t : null;
+  }
+
+  function renderSubs(i, k) {
+    const s = P.L.steps[i];
+    const text = s.say.en || s.say;
+    const title = s.title.en || s.title;
+    const sentences = split(text);
+    const subs = $('#subs');
+    // Idle: only the step title, nothing is read out until Play is pressed.
+    subs.innerHTML = `<div class="sub-title"><span>${i + 1}/${P.L.steps.length}</span> ${esc(title)}</div>` +
+      (P.mode === 'idle' || P.paused ? '' : `<div class="sub-line">${k >= 0 ? esc(sentences[k] || '') : esc(sentences[0] || '')}</div>`);
+    return { sentences };
+  }
+
+  function runStep(i) {
+    if (!P) return;
+    const L = P.L;
+    clearTimeout(P.timer); clearTimeout(P.endTimer);
+    Voice.cancel();
+    stopAudio();
+    clearCues();
+    const run = ++P.run;
+    document.querySelector('#stageBox .done-card')?.remove();
+    P.i = i;   // a paused narration stays paused while you step around; Play resumes it from here
+    // While narrating, cued actions wait for their word; when stepping by hand everything plays at once.
+    const cues = P.mode !== 'idle' && !P.paused && L.steps[i].cues || null;
+    const pending = cues ? cues.map(c => ({ c, fired: false })) : [];
+    const fire = p => { if (p.fired || run !== P.run) return; p.fired = true; p.c.acts.forEach(n => P.scene.cue(L.steps[i].do[n])); };
+    const fireAll = () => pending.forEach(fire);
+    const animMs = P.scene.goTo(L.steps, i, true, cues ? new Set(cues.flatMap(c => c.acts)) : null);
+    renderKnob(i);
+    document.querySelectorAll('.tl-step').forEach((b, k) => {
+      b.classList.toggle('on', k === i); b.classList.toggle('past', k < i);
+      if (k === i) { b.setAttribute('aria-current', 'step'); { const strip = b.parentElement; if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: strip.scrollLeft + b.getBoundingClientRect().left - strip.getBoundingClientRect().left - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); } } else b.removeAttribute('aria-current');
+    });
+    store.set('step.' + L.id, i);
+    updateControls();
+    const { sentences } = renderSubs(i, 0);
+    const show = k => { const line = $('#subs .sub-line'); if (line) line.textContent = sentences[k] || ''; };
+    const t0 = performance.now();
+    $('#nextBtn').classList.remove('ready');
+    // When a step is over: with the voice, go on to the next step; without it, wait and hint at Next.
+    const finish = () => {
+      if (run !== P.run) return;
+      fireAll();
+      const wait = Math.max(0, Math.min(animMs, 4000) - (performance.now() - t0)) + 900;
+      P.timer = setTimeout(() => {
+        if (run !== P.run || P.paused) return;
+        if (P.mode === 'idle') { $('#nextBtn').classList.add('ready'); return; }
+        if (i < L.steps.length - 1) runStep(i + 1);
+        else finishLesson();
+      }, wait);
+    };
+    if (P.paused) return;
+    if (P.mode === 'idle') { finish(); return; }   // nothing is read out; just hint at Next once the step has played
+    // Subtitles advance in proportion to how far the recording has got.
+    const words = sentences.map(s => s.split(/\s+/).length), total = words.reduce((a, b) => a + b, 0) || 1;
+    const showAt = frac => { let acc = 0; for (let k = 0; k < sentences.length; k++) { acc += words[k] / total; if (frac < acc) { show(k); return; } } show(sentences.length - 1); };
+    const url = P.mode === 'voice' ? audioFor(L, i, P.lang) : null;
+    let silent;   // reading-pace subtitles with no sound
+    if (url) {
+      const a = new Audio(url);
+      P.audio = a;
+      a.playbackRate = settings.rate;
+      a.ontimeupdate = () => { if (a.duration) showAt(a.currentTime / a.duration); };
+      if (pending.length) {
+        // Cue time: the aligned start of the cue word, else its share of the text times the clip length.
+        const wt = wordTimes(L, i), len = enText(L.steps[i].say).length || 1;
+        const at = p => wt && wt[p.c.w] != null ? wt[p.c.w] : (a.duration ? a.duration * p.c.c / len : Infinity);
+        const check = () => { if (P && run === P.run && P.audio === a) pending.forEach(p => { if (!p.fired && a.currentTime >= at(p) - 0.04) fire(p); }); };
+        // Frame polling keeps cues tight; timeupdate keeps them going when the tab is in the background.
+        const poll = () => {
+          if (!P || run !== P.run || P.audio !== a) return;
+          if (!a.paused) check();
+          P.cueRaf = requestAnimationFrame(poll);
+        };
+        P.cueRaf = requestAnimationFrame(poll);
+        a.addEventListener('timeupdate', check);
+      }
+      a.onended = () => { if (P && P.audio === a) { P.audio = null; finish(); } };
+      a.onerror = () => { if (P && P.audio === a) { P.audio = null; silent(); } };
+      a.play().catch(() => { if (P && P.audio === a) { P.audio = null; silent(); } });
+    }
+    silent = () => {
+      // Same reading pace as the subtitle ticks below: each cue fires when its sentence and word come up.
+      if (pending.length) {
+        let ms = 0, w0 = 0;
+        const starts = sentences.map(snt => { const n = snt.split(/\s+/).length, s0 = { w0, ms, n }; w0 += n; ms += (n / (2.9 * settings.rate)) * 1000 + 700; return s0; });
+        pending.forEach(p => {
+          const s0 = [...starts].reverse().find(s => s.w0 <= p.c.w) || starts[0];
+          const delay = s0.ms + ((p.c.w - s0.w0) / (2.9 * settings.rate)) * 1000;
+          P.cueTimers.push(setTimeout(() => fire(p), delay));
+        });
+      }
+      let k = 0;
+      const tick = () => {
+        if (run !== P.run || P.paused) return;
+        if (k >= sentences.length) { finish(); return; }
+        show(k);
+        const words = sentences[k].split(/\s+/).length;
+        k++;
+        P.timer = setTimeout(tick, (words / (2.9 * settings.rate)) * 1000 + 700);
+      };
+      tick();
+    };
+    if (!url) silent();
+  }
+
+  // Finish: stop everything, mark the lesson complete and celebrate it on the stage, with clear next moves.
+  function finishLesson() {
+    const L = P.L, idx = LESSONS.indexOf(L), next = LESSONS[idx + 1];
+    clearTimeout(P.timer); stopAudio(); clearCues();
+    P.mode = 'idle'; P.paused = false; P.ended = true; P.run++;
+    markDone(L.id);
+    updateControls();
+    $('#nextBtn').classList.remove('ready');
+    document.querySelectorAll('.tl-step').forEach(b => { b.classList.add('past'); b.classList.remove('on'); });
+    $('#subs').innerHTML = '';
+    const box = $('#stageBox');
+    box.querySelector('.done-card')?.remove();
+    const card = document.createElement('div');
+    card.className = 'done-card';
+    const bits = Array.from({ length: 28 }, (_, k) => `<i style="--a:${(k * 360 / 28).toFixed(0)}deg;--d:${(80 + (k % 5) * 26)}px;--c:${['var(--accent)', 'var(--c-ok)', '#f2c14e', '#6aa6ff'][k % 4]}"></i>`).join('');
+    card.innerHTML = `<div class="done-inner" role="dialog" aria-label="${esc(t('doneTitle'))}">
+        <div class="done-burst" aria-hidden="true">${bits}</div>
+        <svg class="done-check" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28"/><path d="M19 33l9 9 17-19"/></svg>
+        <h2>${esc(t('doneTitle'))}</h2><p>${esc(t('doneSub'))}</p>
+        <div class="done-actions">
+          <a class="btn primary" href="#/lesson/${L.id}/quiz">${t('takeQuiz')}</a>
+          ${next ? `<a class="btn" href="#/lesson/${next.id}">${t('next')}: ${esc(T(next.title))}</a>` : ''}
+          <button class="btn" id="replayBtn">${t('replay')}</button>
+        </div></div>`;
+    box.appendChild(card);
+    card.querySelector('#replayBtn').onclick = () => { card.remove(); P.ended = false; runStep(0); toast(t('tStart')); };
+    card.querySelector('.btn.primary').focus({ preventScroll: true });
+    toast(t('tDone'), 'ok');
+  }
+
+  /* ---------- concept map (js/map.js draws it; the graph itself is js/graph-data.js) ---------- */
+  // How well you know a lesson, 0..1, from its FSRS cards: share of questions answered x how likely you still recall them.
+  // null = never touched. A lesson marked done without cards (older saves) counts as 0.7.
+  function mastery(id) {
+    const L = byId[id], n = (L && L.quiz || []).length;
+    const ks = Object.keys(cards).filter(k => k.split(':')[0] === id);
+    if (!ks.length) return done.has(id) ? 0.7 : null;
+    const now = Date.now();
+    const r = ks.map(k => { const c = cards[k]; return c.s ? window.FSRS.retrievability(Math.max(0, (now - c.last) / 864e5), c.s) * (c.lapses && c.due <= now ? 0.6 : 1) : 0; });
+    return Math.min(1, (r.reduce((a, b) => a + b, 0) / Math.max(n, ks.length)));
+  }
+  function renderMap(sub) {
+    stopPlayer();
+    view.innerHTML = header('map') + `<main class="cmap" id="main" tabindex="-1"><h1 class="sr-only">${t('map')}</h1><div id="cmapRoot" class="cmap-root"></div></main>`;
+    wireHeader();
+    document.body.classList.add('on-map');
+    window.DEMap.mount($('#cmapRoot'), { byId, mastery, T, esc, icon, store, sub });
+  }
+
+  /* ---------- router ---------- */
+  function route() {
+    document.documentElement.lang = 'en';
+    const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+    window.scrollTo(0, 0);
+    if (window.DEMap) window.DEMap.unmount();
+    document.body.classList.remove('on-map');
+    if (parts[0] === 'map') renderMap(parts[1]);
+    else if (parts[0] === 'lesson' && parts[1]) renderLesson(parts[1], parts[2]);
+    else if (parts[0] === 'favorites') renderFavorites();
+    else if (parts[0] === 'cheatsheet') renderCheatsheet();
+    else if (parts[0] === 'review') renderReview(parts[1], parts[2]);
+    else renderHome();
+    if (pendingToast) { const [k, kind] = pendingToast; pendingToast = null; toast(t(k), kind); }
+  }
+  window.addEventListener('hashchange', route);
+  route();
+})();

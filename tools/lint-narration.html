@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Narration lint</title>
+<style>body{font:14px/1.5 system-ui,sans-serif;margin:24px;max-width:1000px}h1{font-size:20px}.bad{color:#b83232}.ok{color:#23744a}li{margin:3px 0}code{background:#eee;padding:0 4px}</style></head>
+<body>
+<!-- Checks docs/build-spec.md rules on the live lesson data: length, openers, closers, banned words, cue indices, knob ids. -->
+<h1>Narration lint</h1><div id="out">running...</div>
+<script>window.DEIcons = {};</script>
+<script src="../js/lessons/foundations.js"></script>
+<script src="../js/lessons/foundations2.js"></script>
+<script src="../js/lessons/narration-foundations.js"></script>
+<script src="../js/lessons/modeling.js"></script>
+<script src="../js/lessons/pipelines.js"></script>
+<script src="../js/lessons/streaming.js"></script>
+<script src="../js/lessons/storage.js"></script>
+<script src="../js/lessons/quality-ai.js"></script>
+<script src="../js/lessons/foundations3.js"></script>
+<script src="../js/lessons/ai-foundations.js"></script>
+<script src="../js/lessons/interviews.js"></script>
+<script src="../js/lessons/narrate.js"></script>
+<script src="../js/lessons/narration-modeling.js"></script>
+<script src="../js/lessons/narration-pipelines.js"></script>
+<script src="../js/lessons/narration-streaming.js"></script>
+<script src="../js/lessons/narration-storage.js"></script>
+<script src="../js/lessons/narration-quality-ai.js"></script>
+<script src="../js/lessons/story-foundations.js"></script>
+<script src="../js/lessons/story-modeling.js"></script>
+<script src="../js/lessons/story-pipelines.js"></script>
+<script src="../js/lessons/story-streaming.js"></script>
+<script src="../js/lessons/story-storage.js"></script>
+<script src="../js/lessons/story-quality-ai.js"></script>
+<script src="../js/lessons/story-added.js"></script>
+<script src="../js/lessons/extras-foundations.js"></script>
+<script src="../js/lessons/extras-modeling.js"></script>
+<script src="../js/lessons/extras-pipelines.js"></script>
+<script src="../js/lessons/extras-streaming.js"></script>
+<script src="../js/lessons/extras-storage.js"></script>
+<script src="../js/lessons/extras-quality-ai.js"></script>
+<script src="../js/lessons/extras-added.js"></script>
+<script src="../js/cues.js"></script>
+<script>
+(function () {
+  const BANNED = /\b(crucial|pivotal|robust|seamless(ly)?|powerful|leverage|unlock|delve|game-changer|landscape|furthermore|moreover|additionally|it's important to note|let's dive in|here's the thing|serves as|plays a role)\b/i;
+  const SLOGAN = /(^|\.\s)(That's (the (whole )?)?[\w\s-]{1,30}\.|Simple as that\.)\s*$/;
+  const problems = [], stats = { steps: 0, words: 0, over: 0, so: 0, cues: 0, knobs: 0, sources: 0 };
+  const idsOf = l => new Set([...(l.nodes || []), ...(l.edges || []), ...(l.tables || []), ...(l.metrics || []), ...(l.zones || [])].map(x => x.id));
+  const refIds = a => [a.flow, a.note, a.rows, a.metric, a.state, a.flow ? null : a.label, a.edgeLabel, ...(a.show || []), ...(a.hide || []), ...(a.focus || [])].filter(x => typeof x === 'string');
+  (window.DE_LESSONS || []).forEach(l => {
+    const ids = idsOf(l);
+    const p = (i, msg) => problems.push(`<b>${l.id}</b>${i == null ? '' : ' step ' + (i + 1)}: ${msg}`);
+    l.steps.forEach((s, i) => {
+      const en = (s.say && s.say.en) || '';
+      const w = en.trim().split(/\s+/).length;
+      stats.steps++; stats.words += w;
+      if (w > 40) { stats.over++; p(i, `${w} words`); }
+      if (/^So\b/.test(en)) { stats.so++; p(i, 'starts with "So"'); }
+      if (/[0-9()—{}]/.test(en)) p(i, 'digit, parenthesis, em dash or leftover cue mark');
+      if (BANNED.test(en)) p(i, `banned phrase "${en.match(BANNED)[0]}"`);
+      if (i === l.steps.length - 1 && SLOGAN.test(en)) p(i, 'slogan closer on the last step');
+      if (i === l.steps.length - 1 && /:\s*\w+[^.]*,[^.]*,/.test(en)) p(i, 'last step looks like a recap list');
+      (s.cues || []).forEach(c => { stats.cues++; if (c.w > w) p(i, `cue past the end (word ${c.w})`); });
+    });
+    if (l.knob) {
+      stats.knobs++;
+      const k = l.knob;
+      if (!k.options || k.options.length < 2) p(null, 'knob needs at least two options');
+      if ((k.from || 0) >= l.steps.length) p(null, 'knob.from is past the last step');
+      (k.options || []).forEach((o, n) => {
+        if (!o.label || !o.caption) p(null, `knob option ${n + 1} missing label or caption`);
+        if (o.caption && (o.caption.en || '').split(/\s+/).length > 20) p(null, `knob option ${n + 1} caption over 20 words`);
+        (o.do || []).forEach(a => refIds(a).forEach(id => { if (!ids.has(id)) p(null, `knob option ${n + 1} references unknown id "${id}"`); }));
+      });
+    } else p(null, 'no knob');
+    if (l.sources && l.sources.length) stats.sources += l.sources.length; else p(null, 'no sources');
+    (l.sources || []).forEach(s => { if (s.url && !/^https:\/\//.test(s.url)) p(null, `source url not https: ${s.url}`); });
+  });
+  const ok = !problems.length;
+  document.getElementById('out').innerHTML =
+    `<p>${DE_LESSONS.length} lessons, ${stats.steps} steps, ${(stats.words / stats.steps).toFixed(1)} words per step on average, ` +
+    `${stats.cues} cue marks, ${stats.knobs} knobs, ${stats.sources} sources.</p>` +
+    `<p class="${ok ? 'ok' : 'bad'}" id="verdict">${ok ? 'PASS' : problems.length + ' problems'}</p><ul>${problems.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  window.LINT = { problems, stats };
+})();
+</script>
+</body>
+</html>

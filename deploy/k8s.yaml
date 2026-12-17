@@ -1,0 +1,75 @@
+# Kubernetes manifests for DE Academy.
+# Build and load the image first, for example:
+#   docker build -t de-academy:1.0 .
+#   kind load docker-image de-academy:1.0      (or push to your registry and change `image:`)
+# Then:
+#   kubectl apply -f deploy/k8s.yaml
+#   kubectl -n de-academy port-forward svc/de-academy 8080:80
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: de-academy
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: de-academy
+  namespace: de-academy
+  labels: { app: de-academy }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: de-academy }
+  template:
+    metadata:
+      labels: { app: de-academy }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: web
+          image: de-academy:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /healthz, port: 8080 }
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { cpu: 200m, memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: de-academy
+  namespace: de-academy
+spec:
+  selector: { app: de-academy }
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+# Optional: expose through an ingress controller (edit the host first).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: de-academy
+  namespace: de-academy
+spec:
+  rules:
+    - host: de-academy.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: de-academy
+                port: { number: 80 }

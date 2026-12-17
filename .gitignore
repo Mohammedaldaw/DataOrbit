@@ -1,0 +1,28 @@
+# Narration recordings are large generated files (hundreds of MB).
+# They are published as a GitHub Release asset instead; the small index files stay in git.
+audio/en/
+audio/ar/
+audio/samples/
+audio/manifest-ar.json
+
+# Built binaries (build locally with launcher/build.ps1)
+*.exe
+*.pdb
+
+# Internal working notes
+HANDOFF.md
+MORNING-REPORT.md
+
+# Tooling
+node_modules/
+test-results/
+playwright-report/
+.claude/settings.local.json
+
+# OS and editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
