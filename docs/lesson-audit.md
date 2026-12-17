@@ -1,6 +1,6 @@
 # Lesson audit: the real gap map (Phase 1, 2026-12-16)
 
-Every lesson was read in full: steps, `deep`, `rules`, `quiz`, `interview`, the story narration and the extras (knob and sources). Each one was compared with its topic checklist in `reports/Interview ready DE and AI curriculum.md`. This file replaces the report's keyword-scan gap map.
+Every lesson was read in full: steps, `deep`, `rules`, `quiz`, `interview`, the story narration and the extras (knob and sources). Each one was compared with its topic checklist in `docs/research/curriculum/Interview ready DE and AI curriculum.md`. This file replaces the report's keyword-scan gap map.
 
 ## How to read this
 - **Where it goes:** `[Step]` means a new or changed animated step (lesson flow v5, one idea per step). `[Deep]` means the Deep tab. `[Interview]` means the new Interview tab (30-second answer, X vs Y table, trick questions, rules). `[Quiz]` means a new quiz question.

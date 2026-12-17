@@ -1,5 +1,5 @@
 window.DE_LESSONS = window.DE_LESSONS || [];
-/* Module 01 · Foundations (part 3): lessons added in the 2026-12 upgrade (docs/upgrade-plan.md, Phase 4).
+/* Module 01 · Foundations (part 3): lessons added in the 2026-12 upgrade (docs/archive/upgrade-plan.md, Phase 4).
    Same running example: the food delivery app in Riyadh. English only. */
 
 /* ============ 11. SQL interview patterns ============ */

@@ -1,9 +1,11 @@
+> **Archived.** The 2026-12 curriculum upgrade is finished (every item below is done). Kept for history; the screenshots it mentions were removed from `docs/screenshots/` and remain in git history.
+
 # DE Academy upgrade: progress tracker
 
-Read `docs/upgrade-plan.md` first. Tick items as they finish, with one line on what changed. The next session starts at the first unchecked item.
+Read `docs/archive/upgrade-plan.md` first. Tick items as they finish, with one line on what changed. The next session starts at the first unchecked item.
 
 ## Phase 0: research (done 2026-12-16)
-- [x] Curriculum research report: `reports/Interview ready DE and AI curriculum.md`
+- [x] Curriculum research report: `docs/research/curriculum/Interview ready DE and AI curriculum.md`
 
 ## Phase 1: full audit
 - [x] `docs/lesson-audit.md` covers all 36 lessons (foundations 10, modeling 5, pipelines 7, storage 5, streaming 4, quality/AI 5). Done 2026-12-16: per lesson, what's covered, must-haves tagged [Step]/[Deep]/[Interview], nice-to-haves, wrong or outdated facts, and 3 to 5 trick questions each.
@@ -15,7 +17,7 @@ Read `docs/upgrade-plan.md` first. Tick items as they finish, with one line on w
 - [x] "Interview refresh" mode on the Review page. `#/review/interview` picks a module (trick count, due, new); `#/review/interview/<module>` drills every trick in lesson order, due or not.
 
 ## Phase 3: upgrade existing lessons
-Follow the per-lesson recipe in `docs/upgrade-plan.md` and each lesson's section in `docs/lesson-audit.md`. Two or three lessons per session after the pilot.
+Follow the per-lesson recipe in `docs/archive/upgrade-plan.md` and each lesson's section in `docs/lesson-audit.md`. Two or three lessons per session after the pilot.
 - [x] indexes (pilot, about 11 steps), with screenshots shown to the owner. Done 2026-12-16: 8 steps became 12 (new: clustered vs heap with an engine table, secondary index pointers, covering index-only scan, expression and partial indexes; composite step reworded for skip scan; ignored step adds statistics). Deep rewritten (engine grid, index types, skip scan, ignore list, write cost, B-tree vs LSM); quiz 3 to 7; rules updated; 4 map concepts and 6 links. validate, narration lint (PASS) and map audit clean. Screenshots: `docs/screenshots/indexes-pilot/`. Open item: the step strip's number dots fail contrast slightly (4.45:1, needs 4.5) when a 12-step strip overflows a narrow pane, so fix the strip CSS. The knob shows on every step from step 4 on; a `to` field in renderKnob would limit it.
 - [x] foundations: de-lifecycle. Undercurrents node names all six; Deep adds reversible vs irreversible and build vs buy; quiz 3 to 5; rule and 30-second answer name six undercurrents; map concept `undercurrents`.
 - [x] foundations: oltp-olap. Deep adds HTAP in practice (SQL Server columnstore, TiDB TiFlash, SingleStore) and its limits, plus a time-series techniques table (chunks, retention drops, downsampling, Gorilla compression); quiz 3 to 5; map concept `timeseries`.

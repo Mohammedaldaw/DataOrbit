@@ -1,6 +1,8 @@
+> **Archived.** The 2026-12 curriculum upgrade is finished (every item below is done). Kept for history; the screenshots it mentions were removed from `docs/screenshots/` and remain in git history.
+
 # DE Academy upgrade plan: interview-ready depth (written 2026-12-16)
 
-This file is the handoff. A fresh session reads it top to bottom and works from it. Progress lives in `docs/upgrade-progress.md`: update it after every finished item so any session can pick up where the last one stopped.
+This file is the handoff. A fresh session reads it top to bottom and works from it. Progress lives in `docs/archive/upgrade-progress.md`: update it after every finished item so any session can pick up where the last one stopped.
 
 ## Why the academy exists (the owner's words, distilled)
 1. **Grow real understanding**, in detail, without reading walls of text. Animations, step-by-step visuals and the concept map are what keep it engaging.
@@ -9,8 +11,8 @@ This file is the handoff. A fresh session reads it top to bottom and works from 
 Every change must serve both goals. **Build things fully or not at all**: nothing weak, partial or unneeded. Plan first, then build.
 
 ## Inputs (read these first)
-- `reports/Interview ready DE and AI curriculum.md`: per-topic interview checklists (concept, difference / when to use, trick question), ranked sources, a first-pass gap map of all 36 lessons, 12 proposed new lessons, recently changed facts, unverified URLs.
-- `research_notes/Interview ready DE and AI curriculum/*.md`: the six research notes behind the report (more detail and citations).
+- `docs/research/curriculum/Interview ready DE and AI curriculum.md`: per-topic interview checklists (concept, difference / when to use, trick question), ranked sources, a first-pass gap map of all 36 lessons, 12 proposed new lessons, recently changed facts, unverified URLs.
+- `docs/research/curriculum/notes/*.md`: the six research notes behind the report (more detail and citations).
 - `docs/build-spec.md`: lesson flow v5, visual rules, narration rules. Every lesson follows it.
 - `docs/narration-style.md`: narration rules.
 - The lesson data files, mainly `js/lessons/*.js`, plus `js/graph-data.js` for the concept map.
@@ -38,7 +40,7 @@ The owner approved `docs/lesson-audit.md` as written and asked for the full hand
 
 ## Session sizing (so each session finishes cleanly)
 - Phase 2 is one session.
-- Phase 3: the indexes pilot is one session. After it, do two or three lessons per session, in the order in `docs/upgrade-progress.md`.
+- Phase 3: the indexes pilot is one session. After it, do two or three lessons per session, in the order in `docs/archive/upgrade-progress.md`.
 - Phase 4: one new lesson per session. The first AI foundations session also registers the module in `js/app.js` and `index.html`. The data system design session creates the "interviews" module.
 - Every session: read this plan, the progress file and the lesson's audit section, do the work, verify, tick the per-lesson box, then write a clear next step at the bottom of the progress file.
 
@@ -100,6 +102,6 @@ Each new lesson is built to the same standard as an upgraded one: animated steps
 - Take one screenshot per new or changed animated step for the owner.
 
 ## Working across sessions
-- After each finished item, tick it in `docs/upgrade-progress.md` with one line on what changed.
-- When this session's context is getting large, or a phase ends, write the next steps into `docs/upgrade-progress.md`. Then, if the session tools allow, start a fresh continuation session with a brief that says "Continue the DE Academy upgrade: read `docs/upgrade-plan.md` and `docs/upgrade-progress.md`, then do the next unchecked item." If a usage limit hits, the tracker is enough for the next session to resume.
+- After each finished item, tick it in `docs/archive/upgrade-progress.md` with one line on what changed.
+- When this session's context is getting large, or a phase ends, write the next steps into `docs/archive/upgrade-progress.md`. Then, if the session tools allow, start a fresh continuation session with a brief that says "Continue the DE Academy upgrade: read `docs/archive/upgrade-plan.md` and `docs/archive/upgrade-progress.md`, then do the next unchecked item." If a usage limit hits, the tracker is enough for the next session to resume.
 - Report to the owner at each phase boundary: what changed, screenshots, what's next.
