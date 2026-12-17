@@ -84,7 +84,7 @@ jobs:
       - name: Serves the site and the health check
         run: |
           docker run -d --name dataorbit -p 8080:8080 dataorbit:ci
-          for i in $(seq 1 20); do curl -fs http://localhost:8080/healthz && break; sleep 1; done
+          for _ in $(seq 1 20); do curl -fs http://localhost:8080/healthz && break; sleep 1; done
           curl -fs http://localhost:8080/healthz | grep -q ok
           curl -fs http://localhost:8080/ | grep -q "<title>DataOrbit</title>"
           curl -fs -o /dev/null http://localhost:8080/js/app.js
