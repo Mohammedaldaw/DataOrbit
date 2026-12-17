@@ -6,33 +6,47 @@ $site = Split-Path -Parent $here
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path $csc)) { $csc = "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe" }
 
-# 1) Draw the app icon (orange rounded square with a white orbit, the DataOrbit mark) and save it as a PNG-in-ICO.
+# 1) Draw the app icon, the "Planet D" mark: a white D on a teal rounded square, with a planet in the D's round hole.
+#    Everything is drawn on a 256-unit grid and redrawn at each icon size, so small sizes stay sharp.
 Add-Type -AssemblyName System.Drawing
 $ico = Join-Path $here 'app.ico'
-$size = 256
-$bmp = New-Object System.Drawing.Bitmap $size, $size
-$g = [System.Drawing.Graphics]::FromImage($bmp)
-$g.SmoothingMode = 'AntiAlias'
-$g.Clear([System.Drawing.Color]::Transparent)
-$r = 56; $path = New-Object System.Drawing.Drawing2D.GraphicsPath
-$path.AddArc(8, 8, $r, $r, 180, 90); $path.AddArc($size - 8 - $r, 8, $r, $r, 270, 90)
-$path.AddArc($size - 8 - $r, $size - 8 - $r, $r, $r, 0, 90); $path.AddArc(8, $size - 8 - $r, $r, $r, 90, 90); $path.CloseFigure()
-$g.FillPath((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(176, 74, 37))), $path)
-$pen = New-Object System.Drawing.Pen ([System.Drawing.Color]::White), 14
-$white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
-$g.FillEllipse($white, 94, 94, 68, 68)                                   # the planet
-$state = $g.Save(); $g.TranslateTransform(128, 128); $g.RotateTransform(-28)
-$g.DrawEllipse($pen, -100, -42, 200, 84); $g.Restore($state)             # the orbit, tilted
-$g.FillEllipse($white, 201, 66, 30, 30)                                  # the satellite
-$g.Dispose()
-$ms = New-Object System.IO.MemoryStream
-$bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
-$png = $ms.ToArray()
+function New-IconPng([int]$px) {
+  $bmp = New-Object System.Drawing.Bitmap $px, $px
+  $g = [System.Drawing.Graphics]::FromImage($bmp)
+  $g.SmoothingMode = 'AntiAlias'; $g.PixelOffsetMode = 'HighQuality'
+  $g.Clear([System.Drawing.Color]::Transparent)
+  $g.ScaleTransform($px / 256.0, $px / 256.0)
+  # the tile: rounded square, corner radius 56
+  $r = 112; $tile = New-Object System.Drawing.Drawing2D.GraphicsPath
+  $tile.AddArc(0, 0, $r, $r, 180, 90); $tile.AddArc(256 - $r, 0, $r, $r, 270, 90)
+  $tile.AddArc(256 - $r, 256 - $r, $r, $r, 0, 90); $tile.AddArc(0, 256 - $r, $r, $r, 90, 90); $tile.CloseFigure()
+  $g.FillPath((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(15, 118, 110))), $tile)   # #0F766E
+  # the mark, at 70 % of the tile and nudged left so the D's weight sits in the optical centre
+  $g.TranslateTransform(34, 38); $g.ScaleTransform(0.703, 0.703)
+  $d = New-Object System.Drawing.Drawing2D.GraphicsPath ([System.Drawing.Drawing2D.FillMode]::Alternate)
+  $d.AddLine(48, 40, 136, 40); $d.AddArc(48, 40, 176, 176, -90, 180); $d.AddLine(136, 216, 48, 216); $d.CloseFigure()
+  $d.AddEllipse(88, 80, 96, 96)                                           # the round hole
+  $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
+  $g.FillPath($white, $d)
+  $g.FillEllipse($white, 116, 108, 40, 40)                                # the planet
+  $g.Dispose()
+  $ms = New-Object System.IO.MemoryStream
+  $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
+  , $ms.ToArray()
+}
+$sizes = 16, 24, 32, 48, 64, 128, 256
+$pngs = foreach ($s in $sizes) { , (New-IconPng $s) }
 $fs = [System.IO.File]::Create($ico); $w = New-Object System.IO.BinaryWriter $fs
-$w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]1)                       # ICONDIR: reserved, type=icon, count=1
-$w.Write([byte]0); $w.Write([byte]0); $w.Write([byte]0); $w.Write([byte]0)           # 256x256, no palette
-$w.Write([uint16]1); $w.Write([uint16]32); $w.Write([uint32]$png.Length); $w.Write([uint32]22)
-$w.Write($png); $w.Close()
+$w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]$sizes.Count)           # ICONDIR: reserved, type=icon, count
+$offset = 6 + 16 * $sizes.Count
+for ($i = 0; $i -lt $sizes.Count; $i++) {                                           # one ICONDIRENTRY per size
+  $s = $sizes[$i] % 256                                                             # 256 is written as 0
+  $w.Write([byte]$s); $w.Write([byte]$s); $w.Write([byte]0); $w.Write([byte]0)
+  $w.Write([uint16]1); $w.Write([uint16]32); $w.Write([uint32]$pngs[$i].Length); $w.Write([uint32]$offset)
+  $offset += $pngs[$i].Length
+}
+foreach ($p in $pngs) { $w.Write($p) }
+$w.Close()
 
 # 2) Compile a windowed (no console) exe next to index.html.
 $out = Join-Path $site 'DataOrbit.exe'
