@@ -1,43 +1,75 @@
 # CLAUDE.md
 
-Working rules for the DataOrbit repository. Every contributor follows them, and so does any coding assistant a contributor uses (this file name is the one those tools read). Read this before changing anything. Details live in `CONTRIBUTING.md`, `docs/build-spec.md` and `docs/narration-style.md`.
+Working rules for the DataOrbit repository. Every contributor follows them, and so does any coding assistant a contributor uses. Area-specific rules load automatically from `.claude/rules/` when you touch those files (lessons, brand and CSS, CI). Deeper reference: `docs/architecture.md` (how the site fits together), `docs/build-spec.md` (lesson format), `docs/narration-style.md`, `CONTRIBUTING.md`.
 
 ## What DataOrbit is
 
-An interactive course of animated, narrated lessons on data engineering and AI, built as a static site: plain HTML, CSS and JavaScript, no build step, no backend. It serves two goals, and every change must serve at least one:
+An interactive course of animated, narrated lessons on data engineering and AI, built as a static site: plain HTML, CSS and JavaScript, no build step, no backend. Every change must serve at least one goal:
 
 1. **Real understanding** without walls of text: animations, step-by-step visuals, the concept map.
 2. **Fast interview refresh**: the "X vs Y, when to use each" answers, trick questions and spaced repetition.
 
 **Build things fully or not at all.** Nothing weak, partial or unneeded. Plan first, then build.
 
+## Commands
+
+Set up once (Python 3.10+): `python -m pip install -r tools/ci/requirements.txt` then `python -m playwright install chromium`.
+
+| Task | Command | Notes |
+|---|---|---|
+| Build | none | Static site. Only the Windows launcher builds: `powershell -ExecutionPolicy Bypass -File launcher/build.ps1` |
+| Run locally | `python -m http.server 8790` | Or `serve.ps1 -Port 8790`. Never port 8765 (the maintainer's launcher and saved progress) |
+| Test | `python tools/ci/check.py` | Lesson validator (runs every step), concept map audit, narration lint, English only. About 1 minute |
+| Lint | `python tools/ci/rules.py` | Binaries, audio, file sizes, emoji, JSON, script load order. Seconds. Narration lint is inside `check.py`; CI also runs `node --check` on every JS file and `actionlint` on workflows |
+| Typecheck | none | Plain browser JavaScript, no TypeScript |
+| Accessibility | `python tools/ci/audit.py` | Every page and step, desktop and phone, light and dark. About 4 minutes. Run for visual changes |
+| Screenshots | `python tools/ci/screenshots.py --lessons <id>` | Look at changed steps; the audit misses some overlaps |
+| Container | `docker build -t dataorbit .` | |
+
+Before every commit: `rules.py` and `check.py`; for visual changes also `audit.py` and a look at the screenshots. CI runs all of them on every pull request.
+
+## Folder map
+
+| Path | What goes there |
+|---|---|
+| `index.html` | App shell; loads every script in order |
+| `css/` | `style.css` (tokens, base), `v2.css` (layout, player), `map.css` (concept map) |
+| `js/` | App code: `app.js`, diagram engines, concept map, `fsrs.js`, `cues.js` |
+| `js/lessons/` | Course content, flat, by prefix: `<module>.js` data, `story-*` narration, `extras-*` knobs and sources, `interview-*` interview content |
+| `js/vendor/` | Third-party libraries. Do not edit |
+| `audio/` | Audio index files only; recordings (`audio/en/`) are not in git |
+| `tools/` | Browser QA tools: `validate.js`, `audit.js`, `lint-narration.html` |
+| `tools/ci/` | Python CI scripts and `audit-known.json` |
+| `tools/voice/` | Narration pipeline and audio download and publish scripts |
+| `launcher/` | Windows tray launcher source and icon |
+| `deploy/`, `Dockerfile` | nginx container and Kubernetes |
+| `docs/` | Living docs; `docs/research/` research, `docs/archive/` finished logs (read-only) |
+| `.github/` | Workflows, composite action, templates, Dependabot |
+| `.claude/` | Shared settings, path-scoped rules, skills |
+
+Full map, naming rules and "where new things go": `.claude/skills/repo-architect/structure.md`.
+
+**Structure rule:** follow this layout. **Before creating a new module, file family, tool, script, doc or folder, or before moving, renaming or deleting files, invoke `/repo-architect`.** It places new work correctly and requires a dry-run plan and the user's yes before any move or delete. Nothing new goes at the repository root.
+
+**Do not touch without the maintainer asking:** `js/vendor/`, the order of existing trick questions, `audio/en/` and the voice scripts, the license files and contributor agreement, `CODEOWNERS`, the branch ruleset and required check names, port 8765, `docs/archive/`.
+
 ## Git workflow (mandatory)
 
-- **Never push to `main`.** `main` is protected. All work happens on a branch and lands through a pull request.
-- **One topic per branch.** Commit only work that passes the checks below; never commit broken or half-done work.
-- **Pull requests:** link the issue, add screenshots for visual changes, and wait for the `checks` workflow to pass.
+- **Never push to `main`.** All work happens on a branch and lands through a squash-merged pull request.
+- **One topic per branch.** Commit only work that passes the checks; never commit broken or half-done work.
+- **Pull requests:** link the issue (`Closes #12`), add screenshots for visual changes (CI attaches them as the `screenshots` artifact), and wait for the checks.
 - **Only the maintainer, Mohammed Aldawod (@Mohammedaldaw), merges pull requests.** An assistant opens the pull request, makes the checks pass, reports that it is ready, and stops. It never merges, force-pushes, rewrites published history, or changes branch protection.
-- Do not commit generated narration audio (`audio/en/`, `audio/ar/`, `audio/samples/`), built binaries (`*.exe`), or secrets.
+- **Never weaken a check** to get a pull request through, and never add to `tools/ci/audit-known.json` to hide a new issue. Fix the cause, or open an issue and ask the maintainer.
+- Do not commit narration audio, built binaries (`*.exe`), or secrets.
 
 ## Writing style for branches, commits and pull requests
 
-Write like a person, short and to the point. No jargon, no prefixes such as `feat:`, `fix:` or `chore:`.
+Write like a person, short and to the point. No jargon, no prefixes such as `feat:`, `fix:` or `chore:` (CI rejects them in titles).
 
 - **Branch:** a few plain words joined by hyphens: `add-isolation-lesson`, `fix-map-crash`.
-- **Commit:** one short line that says what changed, under about 60 characters: `Add the isolation levels lesson`, `Fix the map crash after adding a module`. Add a second line only when the reason is not obvious.
+- **Commit:** one short line that says what changed, under about 60 characters: `Add the isolation levels lesson`. Add a second line only when the reason is not obvious.
 - **Pull request title:** the same style; it becomes the commit on `main`.
-- **Pull request description:** what changed and why in a few short bullets, plus screenshots for visual changes. No filler.
-## Checks to run before every commit
-
-```bash
-python -m pip install -r tools/ci/requirements.txt
-python -m playwright install chromium
-python tools/ci/check.py
-```
-
-This runs the lesson validator, the concept map audit, the narration lint and the English-only scan in a headless browser, exactly like CI. Also run `python tools/ci/rules.py` (seconds). For visual changes, run `python tools/ci/audit.py` (about 4 minutes; it fails on any issue not listed in `tools/ci/audit-known.json`) and look at the steps with `python tools/ci/screenshots.py --lessons <id>`: the audit does not catch every overlap.
-
-CI (`.github/workflows/checks.yml`) runs all of these on every pull request, plus the Docker image build, a check that trick questions were only appended, and a plain-title check. Required checks must pass before merge; never weaken a check or add to `audit-known.json` to get a pull request through. Fix the cause, or open an issue and ask the maintainer. After merge, `deploy.yml` publishes the site to GitHub Pages; pushing a `v*.*.*` tag runs `release.yml` (GitHub Release and Docker image on GHCR).
+- **Pull request description:** what changed and why in a few short bullets. No filler.
 
 ## Content rules
 
@@ -46,47 +78,9 @@ CI (`.github/workflows/checks.yml`) runs all of these on every pull request, plu
 - **Every fact must be true.** Use primary sources (official docs pinned to a version, specs, peer-reviewed papers, recognised books). Verify anything uncertain before writing it; leave it out if it cannot be verified. Version-stamp volatile facts (defaults, versions, prices) in the deep-dive text.
 - **Every number spoken must be visible on screen**, and on-screen data must agree with itself. Draw structures (blocks, files, partitions); do not describe them in a note.
 - Every lesson explains why the thing exists, when to use it versus the alternative (with real business cases), what it costs, and gives an interview-ready answer.
-- **Step budget:** about 8 to 11 steps per lesson. More material goes to the deep dive, the Interview tab, or a new lesson.
 - The running example is a food delivery app in Riyadh.
-
-## Brand and colours
-
-Everything DataOrbit makes, inside the site or outside it (app icon, launcher, screenshots, social images), uses this one palette. The source of truth is the `:root` variables in `css/style.css`; if a colour changes there, update this table in the same pull request.
-
-- **In CSS, use the variables**, never raw hex in components: `var(--accent)`, `var(--ink)`, `var(--panel)`. Every new colour needs a light and a dark value, defined in all three theme blocks of `style.css` (`:root`, the `prefers-color-scheme: dark` block, `[data-theme="dark"]`).
-- **One accent.** Coral is the only brand colour. Anything that says "this is DataOrbit" (logo, primary buttons, the current item) is the accent with the accent ink on top. Do not bring in a second brand colour (no teal, blue or purple logos).
-- **Meaning colours are for meaning only.** The `--t-*`, `--c-*` and `--z-*` colours label things inside lessons (a source, a write, an error, a bronze layer). Never use them for branding or decoration.
-- Outside the site (images, icons), use the dark values: the app is used mostly in dark mode, and coral on dark is the look people know.
-
-| Role | Variable | Light | Dark |
-|---|---|---|---|
-| Accent (brand) | `--accent` | `#B04A25` | `#E8794E` |
-| Text on accent | `--accent-ink` | `#FFFFFF` | `#1A120D` |
-| Accent tint | `--accent-soft` | `#F6E2D8` | `#3A2418` |
-| Page background | `--bg` | `#F5F2EC` | `#14130F` |
-| Panel / card | `--panel` | `#FFFDF9` | `#1F1D19` |
-| Main text | `--ink` | `#1F1D1A` | `#F1EDE5` |
-| Secondary text | `--ink-2` | `#57524A` | `#BDB6A9` |
-| Lines | `--line` | `#E2DDD3` | `#2E2B25` |
-| Focus ring | `--focus` | `#1F5FBF` | `#8AB8FF` |
-| Read / write / ok / warn / error | `--c-read` `--c-write` `--c-ok` `--c-warn` `--c-err` | `#2869B0` `#B04A25` `#23744A` `#8F6200` `#B83232` | `#69AEF5` `#E8794E` `#5CC68A` `#E6B04A` `#EF6B6B` |
-
-**The mark.** The app icon is **Planet D**: a solid D whose round hole holds a planet, in accent ink `#1A120D` on an accent `#E8794E` rounded square (corner radius 22 % of the side). It is drawn in `launcher/build.ps1`; rebuild with that script, never edit `launcher/app.ico` by hand. Keep the mark flat: no gradients, shadows or outlines. The site header logo and the favicon still use the older orbit glyph; when they change, they move to Planet D in these same colours.
-
-## Lesson data rules
-
-- Lessons live in `js/lessons/*.js` and push onto `window.DE_LESSONS`. New files must be added to `index.html` and `tools/lint-narration.html` in load order (lesson files, then `story-*`, `extras-*`, `interview-*`).
-- **Step state is cumulative:** going to step N replays steps 1 to N-1. Anything a step changes (labels, states, tables, visibility) must be reset by a later step that needs the original.
-- Show one docked table per step and hide the previous one; two tables overlap on narrow screens.
-- **Narration** (`DE_NARRATE` in a `story-*.js` file): exactly one line per step; at most 40 words; no digits, symbols, parentheses or dashes; `{n}` cue marks point at index n of that step's `do` array and must be in ascending order; no step starts with "So"; at most two steps per module start with "Now", "Here" or "This"; the last step is a habit, not a summary. Appending actions to the end of a `do` array keeps existing cue indexes valid; inserting does not.
-- **Trick questions** (`DE_INTERVIEW`) are spaced-repetition cards keyed by position: append new ones, never reorder or delete. To retire one, fix its text in place.
-- "Try it" controls (`DE_EXTRAS` knobs) use `from` and `to` to stay on the right steps; update them when steps are inserted.
-- New ideas go into the concept map (`js/graph-data.js`): concepts point at a real lesson step, links have a type (`needs`, `vs`, `feeds`, `part`, `solves`) and a sentence. New modules need a cluster entry, a `--m-<id>` colour in `css/map.css` (light and dark), and a place in `ROWS` in `js/map.js`.
+- Lesson format, narration and trick-question rules: `.claude/rules/lessons.md`. Colours and the logo: `.claude/rules/brand.md`.
 
 ## Voice
 
-**Do not regenerate narration audio** (`tools/gen-voice.ps1`, `tools/align-words.ps1`) unless the maintainer explicitly says "generate". Steps whose text changed play with captions until then; that is expected.
-
-## Local preview
-
-Serve the folder with any static server (`python -m http.server 8790`). Do not use port 8765: the maintainer's desktop launcher uses it, and saved progress is tied to it.
+**Do not regenerate narration audio** (`tools/voice/gen-voice.ps1`, `tools/voice/align-words.ps1`) unless the maintainer explicitly says "generate". Steps whose text changed play with captions until then; that is expected. `.claude/settings.json` makes Claude Code ask before running these scripts.

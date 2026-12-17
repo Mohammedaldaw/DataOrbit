@@ -66,8 +66,8 @@ The recorded narration (several hundred MB of generated audio) is not stored in 
 The recordings are published as `dataorbit-audio-en.zip` on the [GitHub Releases](https://github.com/Mohammedaldaw/DataOrbit/releases) page. Download and unpack them into `audio/` with:
 
 ```bash
-python tools/get_audio.py                                   # any platform
-powershell -ExecutionPolicy Bypass -File tools\get-audio.ps1   # Windows, no installs
+python tools/voice/get_audio.py                                   # any platform
+powershell -ExecutionPolicy Bypass -File tools\voice\get-audio.ps1   # Windows, no installs
 ```
 
 ## Project layout
@@ -80,9 +80,13 @@ js/engine.js, iso.js, scene3d.js   diagram engines (SVG isometric and Three.js)
 js/map.js, graph-data.js           concept map and its data
 js/fsrs.js            spaced repetition scheduler
 js/lessons/           lesson data, narration, extras ("try it" controls) and interview content
-tools/                validator, narration lint, accessibility and layout audit, voice tools
-docs/                 build spec, narration style, audits, research, screenshots
+tools/                validator, narration lint, accessibility and layout audit
+tools/ci/             the checks CI runs on every pull request
+tools/voice/          narration pipeline; download or publish the recordings
+launcher/             Windows tray launcher
+docs/                 architecture, build spec, narration style, lesson audit, research
 deploy/, Dockerfile   container and Kubernetes deployment
+.claude/              shared settings, rules and skills for Claude Code
 ```
 
 ## Quality checks
