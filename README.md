@@ -63,6 +63,13 @@ Progress, favorites and review schedules are saved in the browser, per site addr
 
 The recorded narration (several hundred MB of generated audio) is not stored in git. Without it, every lesson still works: the player shows the narration as captions. The small index files the player reads are in `audio/`.
 
+The recordings are published as `dataorbit-audio-en.zip` on the [GitHub Releases](https://github.com/Mohammedaldaw/DataOrbit/releases) page. Download and unpack them into `audio/` with:
+
+```bash
+python tools/get_audio.py                                   # any platform
+powershell -ExecutionPolicy Bypass -File tools\get-audio.ps1   # Windows, no installs
+```
+
 ## Project layout
 
 ```
@@ -80,21 +87,21 @@ deploy/, Dockerfile   container and Kubernetes deployment
 
 ## Quality checks
 
-Every pull request runs these checks in a headless browser (see `.github/workflows/checks.yml`):
+Every pull request runs these on GitHub (see `.github/workflows/checks.yml`):
 
-- **Lesson validator** (`tools/validate.js`): ids, references, quiz answers, trick questions, and every step of every lesson executed without errors.
-- **Concept map audit**: every link and concept points at something real.
-- **Narration lint** (`tools/lint-narration.html`): words per step, cue marks, style rules for spoken English.
+- **Repository rules**: no committed binaries or audio, no file over 2 MB, no emoji in the interface, valid JSON, every lesson file loaded, JavaScript that parses, valid workflow files.
+- **Lessons, concept map and narration**: the lesson validator (`tools/validate.js`) runs every step of every lesson; the concept map audit checks every link; the narration lint checks spoken-English style; trick questions are only ever appended.
+- **Accessibility and layout**: `tools/audit.js` on every page and lesson step, at desktop and phone width, in light and dark themes.
+- **Docker image**: the container builds and serves the site.
+- **Screenshots for review**: every step of each changed lesson, at desktop and phone width, attached to the run.
 
-Run them locally with Python 3.10 or later:
+After merge, the site deploys to GitHub Pages. Pushing a version tag creates a GitHub Release and publishes the Docker image to `ghcr.io/mohammedaldaw/dataorbit`. [CONTRIBUTING.md](CONTRIBUTING.md#checks) explains each check and how to run it locally; the core one is:
 
 ```bash
 python -m pip install -r tools/ci/requirements.txt
 python -m playwright install chromium
 python tools/ci/check.py
 ```
-
-For accessibility and layout, open the site and run `tools/audit.js` in the console (`await DEAudit.sweep()`).
 
 ## Contributing
 

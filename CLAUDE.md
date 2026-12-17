@@ -35,7 +35,9 @@ python -m playwright install chromium
 python tools/ci/check.py
 ```
 
-This runs the lesson validator, the concept map audit, the narration lint and the English-only scan in a headless browser, exactly like CI. For visual changes, also serve the site, open the changed steps at desktop and phone widths, and run `tools/audit.js` in the console (`await DEAudit.sweep()` or `DEAudit.page()`); the target is zero issues. Look at screenshots too: the audit does not catch every overlap.
+This runs the lesson validator, the concept map audit, the narration lint and the English-only scan in a headless browser, exactly like CI. Also run `python tools/ci/rules.py` (seconds). For visual changes, run `python tools/ci/audit.py` (about 4 minutes; it fails on any issue not listed in `tools/ci/audit-known.json`) and look at the steps with `python tools/ci/screenshots.py --lessons <id>`: the audit does not catch every overlap.
+
+CI (`.github/workflows/checks.yml`) runs all of these on every pull request, plus the Docker image build, a check that trick questions were only appended, and a plain-title check. Required checks must pass before merge; never weaken a check or add to `audit-known.json` to get a pull request through. Fix the cause, or open an issue and ask the maintainer. After merge, `deploy.yml` publishes the site to GitHub Pages; pushing a `v*.*.*` tag runs `release.yml` (GitHub Release and Docker image on GHCR).
 
 ## Content rules
 
