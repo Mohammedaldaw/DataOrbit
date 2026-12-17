@@ -1,112 +1,112 @@
-# DE Academy
+# DataOrbit
 
-Animated, narrated lessons on data engineering concepts. Plain HTML, CSS and JavaScript: no build step, no npm, no backend.
+**Learn data engineering and AI by watching systems run.** DataOrbit is an interactive course of animated, narrated lessons: every concept is a small system you can see working, step by step, with the numbers changing as it runs. Each lesson ends with a deep dive, a quiz and an interview tab, and a spaced-repetition queue keeps it all fresh.
 
-## Run it on your own PC
+[![checks](https://github.com/Mohammedaldaw/DataOrbit/actions/workflows/checks.yml/badge.svg)](https://github.com/Mohammedaldaw/DataOrbit/actions/workflows/checks.yml)
+![lessons](https://img.shields.io/badge/lessons-48-3463c9)
+![steps](https://img.shields.io/badge/animated_steps-437-6c4cb6)
+![no build](https://img.shields.io/badge/build_step-none-23744a)
 
-Double-click **`DE Academy.exe`** (or the "DE Academy" shortcut on the Desktop).
+<p align="center">
+  <img src="docs/screenshots/phase4/system-design-step04-architecture.jpg" alt="System design lesson: one log, two paths" width="48%">
+  <img src="docs/screenshots/phase4/nosql-step08-lsm-writes.jpg" alt="NoSQL lesson: the LSM-tree write path" width="48%">
+</p>
 
-- It serves this folder at **http://localhost:8765** and opens it in your default browser.
-- It stays in the system tray. Double-click the tray icon to open another tab; right-click → **Quit** to stop it.
-- Double-clicking again while it runs just opens a new tab; it never starts twice.
-- Progress (completed lessons, the step you stopped at, theme, voice settings) is saved by the browser for `localhost:8765`, so keep the port as it is and use the same browser.
-- Keep the exe inside this folder, next to `index.html`. Edits to lessons show up on the next page refresh, with no rebuild needed.
-
-Rebuild the exe after changing `launcher/DEAcademyLauncher.cs` (uses the C# compiler built into Windows):
-
-```powershell
-powershell -ExecutionPolicy Bypass -File launcher\build.ps1
-```
-
-Without the exe: `powershell -ExecutionPolicy Bypass -File serve.ps1` (port 8080, separate saved progress) or `python -m http.server 8765`.
-
-## Host it for the whole company (later)
-
-The site is static files, so any web server works. The `Dockerfile` and `deploy/k8s.yaml` are ready for that:
-
-- **Docker:** `docker build -t de-academy:1.0 .` then `docker run -p 8080:8080 de-academy:1.0`.
-- **Kubernetes:** `deploy/k8s.yaml` has a Deployment (2 replicas, health checks), a Service and an optional Ingress; set the Ingress host to your company domain.
-
-Hosted copies save progress per person in each person's browser.
-
-## Features
-
-- **Real 3D animations** (`js/scene3d.js`, Three.js r158 + GSAP 3.12.5, vendored in `js/vendor/`): rounded blocks with soft shadows, data packets flying along tube paths, hover lift, drag to rotate, wheel to zoom, double-click to reset. The **2.5D / 3D** button in the corner of the stage switches back to the SVG isometric view (`js/iso.js`), and machines without WebGL fall back to it automatically. Two ways through a lesson: step through it yourself with the big **Back / Next** buttons (or ← →); each step animates, shows its subtitles and then waits, and the last step's button is **Finish**. Or press **Play with voice** to have it narrated from step 1, moving on by itself. Nothing advances on its own otherwise, and step changes ease in and out.
-- **English and Saudi Arabic** (EN / عربي switch in the header): subtitles, notes and node info. Arabic subtitles are right-to-left.
-- **Speaker choice, separate from the site language:** the 🔊 EN / 🔊 سعودي buttons in the player pick the narrator, so you can read the site in English and listen to the Saudi narrator.
-- **Narration scripts** follow `docs/narration-style.md` (senior engineer talking to a teammate, humanized, white Najdi Arabic). The rewritten lines live in `js/lessons/narration-*.js` and override the original `say` text in the lesson files; remove those script tags from `index.html` to get the old scripts back.
-- **Recorded narration, open-source and MIT-licensed:** English uses Chatterbox (Resemble AI) cloned from the *The Explainer* sample. Arabic is white Saudi (سعودية بيضاء), voiced by OmniVoice in VoiceStudio with the "Saudi Najdi Clone" voice (the default for `-Lang ar`; non-commercial). Scripts follow the v3 storytelling guide in `docs/narration-style.md`; `js/lessons/pilot-row-vs-column.js` is the first lesson in that style. Other engines remain available: `-Engine habibi` (Habibi Saudi), `-Engine silma` (Fusha), `-Engine chatterbox -Lang ar` (NAMAA Saudi). An Arabic or English narrator never falls back to the other language's voice: without a recording, the step shows subtitles only and the narrator button says "text only". Files are in `audio/en/…` and `audio/ar/…`, listed in `audio/manifest.js`. Each file is tied to a hash of the text it was made from; an edited step plays silently with subtitles until regenerated. No browser voices are used. The models run in `..\tts-lab` (Python 3.11 venv, CUDA). To (re)generate:
-
-  ```powershell
-  powershell -ExecutionPolicy Bypass -File tools\gen-voice.ps1            # English
-  powershell -ExecutionPolicy Bypass -File tools\gen-voice.ps1 -Lang ar   # Saudi Arabic
-  ```
-
-  Only new or changed steps are generated; add `-Module …`, `-Lesson …`, or `-Force`. `-Engine voicestudio` still uses VoiceStudio/OmniVoice, which is licensed for non-commercial use only.
-- **Favorites:** star any lesson; the Favorites tab lists them.
-- Subtitles toggle (CC), speed and voice pickers, keyboard shortcuts (Space play/pause, ← → steps), clickable timeline; click any block in a diagram to see what it is.
-- Every lesson also has a **Deep dive** (tables, SQL, code), a **Quiz** and **Rules of thumb**. A global **Cheatsheet** collects all rules.
-- Progress is saved in your browser, and each lesson resumes at the step you left. Light and dark themes.
-- Full transcript under every animation; on phones the diagram pans sideways.
-- Accessibility: WCAG AA text contrast in both themes, visible keyboard focus, skip link, labelled controls, tab and step semantics, and animations that respect the OS "reduce motion" setting.
-
-## Quality audit
-
-`tools/audit.js` scans every page, every lesson step, both themes, and reports contrast failures, unlabelled controls, small touch targets, sideways scrolling, heading and landmark problems, and diagram layout bugs (overflowing labels, overlapping nodes, notes or tables off the canvas). In the browser console on the running site:
-
-```js
-const s = document.createElement('script'); s.src = 'tools/audit.js'; document.head.appendChild(s);
-await DEAudit.sweep()   // { summary, issues }
-```
-
-Run it at desktop and phone widths after every change; the target is zero issues.
-
-## Lessons
+## What is inside
 
 | Module | Lessons |
 |---|---|
-| Foundations | The data engineering lifecycle · OLTP vs OLAP · Row vs columnar storage · Normalization · Indexes · Transactions and ACID · SQL joins and fan-out · Window functions · Warehouse vs lake vs lakehouse · Distributed processing (Spark) |
-| Data modeling | Star vs snowflake · Slowly changing dimensions · Types of fact tables · Data Vault · Marts and the semantic layer |
-| Pipelines | ETL vs ELT · Ingesting from APIs · Change data capture · Medallion architecture · Idempotency and backfills · Orchestration with DAGs · dbt |
-| Streaming | Batch vs streaming · Kafka · Windows, event time and watermarks · Delivery semantics |
-| Storage at scale | Partitioning and file layout · Lakehouse table formats · Inside a cloud warehouse · Replication, failover and CAP · Cost optimization |
-| Quality and AI | Data quality and contracts · Governance, security and privacy · MCP and AI agents · Using AI well as a data engineer · Data pipelines for AI (RAG) |
+| 01 Foundations | Data engineering lifecycle · OLTP vs OLAP · Row vs columnar storage · Normalization · Indexes · Transactions and ACID · SQL joins · Window functions · Lake vs warehouse vs lakehouse · Distributed processing · SQL interview patterns · Join algorithms and EXPLAIN · Isolation levels and MVCC |
+| 02 Data modeling | Star vs snowflake · Slowly changing dimensions · Fact table types · Data Vault · Semantic layer |
+| 03 Pipelines | ETL vs ELT · API ingestion · Change data capture · Medallion layers · Idempotency and backfills · Orchestration · dbt |
+| 04 Streaming | Batch vs streaming · Kafka · Windows and watermarks · Delivery guarantees |
+| 05 Storage at scale | Partitioning · Lakehouse table formats · Cloud warehouses · Replication and CAP · Cost optimization · NoSQL data models and LSM-trees |
+| 06 AI foundations | ML basics and metrics · Embeddings and vector search · Transformers · LLM training · Inference and prompting · Feature stores and MLOps · LLM evaluation |
+| 07 Quality and AI | Data quality · Governance and privacy · MCP and agents · AI-assisted engineering · RAG pipelines |
+| 08 Interview practice | Data system design |
 
-## Adding a lesson
+Every lesson has:
 
-Lessons are data in `js/lessons/*.js`. Push an object onto `window.DE_LESSONS`:
+- **An animated diagram** (3D, with a 2.5D fallback) that changes step by step, with captions and recorded narration.
+- **A "try it" control** that changes one variable and shows the effect on the diagram.
+- **A deep dive** with tables, SQL and code, **a quiz**, and an **Interview tab**: a 30-second answer, X-vs-Y tables and trick questions.
+- A place on the **concept map**, which links ideas across lessons by how they relate.
 
-```js
-DE_LESSONS.push({
-  id: 'my-topic', module: 'pipelines', order: 6, icon: 'gear',
-  title: 'My topic', level: 'Beginner', minutes: 5, summary: '…',
-  metrics: [{ id: 'lat', label: 'Latency', v: '—' }],
-  zones:  [{ id: 'z1', x: 40, y: 40, w: 300, h: 200, label: 'Area', tone: 'src' }],      // optional
-  nodes:  [{ id: 'a', x: 150, y: 120, label: 'Source', sub: 'Postgres', icon: 'db', tone: 'src' }],
-  edges:  [{ id: 'e1', from: 'a', to: 'b', tone: 'write', label: 'optional' }],
-  tables: [{ id: 't1', x: 500, y: 300, w: 300, title: 'orders', cols: ['id'], rows: [['1']] }],
-  steps: [
-    { title: 'Step title', short: 'Short', say: 'Narration, one or more sentences.',
-      do: [ { flow: 'e1', label: 'INSERT', count: 2 }, { metric: 'lat', v: '4 ms', tone: 'ok' } ] }
-  ],
-  deep: [{ h: 'Heading', body: '<p>HTML</p>' }],
-  quiz: [{ q: 'Question?', a: ['A', 'B'], c: 1, why: 'Explanation' }],
-  rules: ['<b>Rule.</b>'], interview: 'One-paragraph answer.'
-});
+The **Review** page schedules quiz and trick questions with FSRS spaced repetition, and **Interview refresh** drills one module's trick questions in a single sitting.
+
+## Run it
+
+DataOrbit is plain HTML, CSS and JavaScript: no build step, no backend, no npm needed to use it. Serve the folder with any static server.
+
+```bash
+python -m http.server 8080          # then open http://localhost:8080
 ```
 
-The canvas is 1000 × 560. Positions are node centers. Step actions:
+On Windows without Python:
 
-| Action | Effect |
-|---|---|
-| `{show:[ids]}` / `{hide:[ids]}` | Fade items in or out (persists) |
-| `{focus:[ids]}` | Dim everything else (this step only) |
-| `{note:id, text, below, w}` | Speech bubble on a node or table (this step only) |
-| `{flow:edgeId, label, tone, count, gap, dur, delay, reverse, loop}` | Animate packets along an edge |
-| `{rows:tableId, set:[...], mark:[i]}` | Replace table rows; `{c:[...], t:'new'\|'del'\|'old'\|'hot'\|'bad'\|'read'}` styles a row |
-| `{metric:id, v, tone}` | Update a metric chip (`ok`, `warn`, `err`) |
-| `{state:nodeId, s:'ok'\|'warn'\|'err'\|'hot'\|''}` | Node status ring (persists) |
-| `{label:nodeId, text, sub}` / `{edgeLabel:edgeId, text}` | Change text (persists) |
+```powershell
+powershell -ExecutionPolicy Bypass -File serve.ps1
+```
 
-Icons: db, server, user, users, app, queue, file, bucket, chart, gear, table, stream, api, clock, shield, check, bot, log, layers, lock, search, dag, cube, alert, folder, key, filter, snow, star.
-Tones: src, store, proc, serve, user, stream. Edge tones: base, write, read, ok, warn, err, muted.
+With Docker:
+
+```bash
+docker build -t dataorbit .
+docker run -p 8080:8080 dataorbit
+```
+
+`deploy/k8s.yaml` runs the same image on Kubernetes (2 replicas, health checks, optional Ingress). On Windows, `launcher/build.ps1` builds a small tray app that serves the folder and opens it in the browser.
+
+Progress, favorites and review schedules are saved in the browser, per site address.
+
+### Narration audio
+
+The recorded narration (several hundred MB of generated audio) is not stored in git. Without it, every lesson still works: the player shows the narration as captions. The small index files the player reads are in `audio/`.
+
+## Project layout
+
+```
+index.html            app shell; loads everything below in order
+css/                  styles (light and dark themes)
+js/app.js             router, lesson player, quiz, review, interview tab
+js/engine.js, iso.js, scene3d.js   diagram engines (SVG isometric and Three.js)
+js/map.js, graph-data.js           concept map and its data
+js/fsrs.js            spaced repetition scheduler
+js/lessons/           lesson data, narration, extras ("try it" controls) and interview content
+tools/                validator, narration lint, accessibility and layout audit, voice tools
+docs/                 build spec, narration style, audits, research, screenshots
+deploy/, Dockerfile   container and Kubernetes deployment
+```
+
+## Quality checks
+
+Every pull request runs these checks in a headless browser (see `.github/workflows/checks.yml`):
+
+- **Lesson validator** (`tools/validate.js`): ids, references, quiz answers, trick questions, and every step of every lesson executed without errors.
+- **Concept map audit**: every link and concept points at something real.
+- **Narration lint** (`tools/lint-narration.html`): words per step, cue marks, style rules for spoken English.
+
+Run them locally with Python 3.10 or later:
+
+```bash
+python -m pip install -r tools/ci/requirements.txt
+python -m playwright install chromium
+python tools/ci/check.py
+```
+
+For accessibility and layout, open the site and run `tools/audit.js` in the console (`await DEAudit.sweep()`).
+
+## Contributing
+
+Contributions are welcome: new lessons, fixes, better explanations. Read [CONTRIBUTING.md](CONTRIBUTING.md) first; it covers the branch workflow, the lesson format, the checks, and the contributor agreement.
+
+## License
+
+© 2026 Mohammed Aldawod. All rights reserved except as licensed below.
+
+- **Code** (`js/`, `css/`, `tools/`, `launcher/`, `deploy/`, and other source files): [PolyForm Noncommercial 1.0.0](LICENSE). You may read, run, modify and share it for any noncommercial purpose.
+- **Lesson content** (lesson text, narration scripts, quizzes, interview material, diagrams, screenshots and audio): [CC BY-NC-SA 4.0](LICENSE-CONTENT.txt). Share and adapt it with credit, not for commercial use, under the same license.
+- **Commercial use** of either requires written permission from the author.
+- The DataOrbit name and logo are not licensed for use by other projects.
+
+Third-party libraries in `js/vendor/` keep their own licenses; see [NOTICE](NOTICE).
