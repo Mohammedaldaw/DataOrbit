@@ -51,7 +51,11 @@ static class DataOrbitLauncher
             }
             catch (HttpListenerException ex)
             {
-                MessageBox.Show("Port " + Port + " is already used by another program, so DataOrbit can't start.\n\n" + ex.Message,
+                // Another launcher (an older build, or one started another way) may already be serving the site.
+                // Then there is nothing wrong: just open it.
+                if (SiteAlreadyServed()) { OpenBrowser(); return; }
+                MessageBox.Show("Port " + Port + " is already used by another program, so DataOrbit can't start.\n\n" +
+                    "If an older DataOrbit or DE Academy launcher is in the tray, quit it and try again.\n\n" + ex.Message,
                     "DataOrbit", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
@@ -83,6 +87,20 @@ static class DataOrbitLauncher
     static void OpenBrowser()
     {
         try { Process.Start(new ProcessStartInfo(Url) { UseShellExecute = true }); } catch { }
+    }
+
+    // True when something on the port already answers with the DataOrbit page.
+    static bool SiteAlreadyServed()
+    {
+        try
+        {
+            var req = (HttpWebRequest)WebRequest.Create(Url);
+            req.Timeout = 2000; req.ReadWriteTimeout = 2000;
+            using (var resp = (HttpWebResponse)req.GetResponse())
+            using (var reader = new StreamReader(resp.GetResponseStream()))
+                return resp.StatusCode == HttpStatusCode.OK && reader.ReadToEnd().Contains("<title>DataOrbit</title>");
+        }
+        catch { return false; }
     }
 
     static Icon LoadIcon()

@@ -6,7 +6,9 @@ $site = Split-Path -Parent $here
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 if (-not (Test-Path $csc)) { $csc = "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe" }
 
-# 1) Draw the app icon, the "Planet D" mark: a white D on a teal rounded square, with a planet in the D's round hole.
+# 1) Draw the app icon, the "Planet D" mark: a D with a planet in its round hole, on a rounded square.
+#    Colours follow the site's brand pair (see "Brand and colours" in CLAUDE.md): the tile is the accent
+#    #E8794E and the mark is the accent ink #1A120D, the same pairing as the header logo.
 #    Everything is drawn on a 256-unit grid and redrawn at each icon size, so small sizes stay sharp.
 Add-Type -AssemblyName System.Drawing
 $ico = Join-Path $here 'app.ico'
@@ -20,15 +22,15 @@ function New-IconPng([int]$px) {
   $r = 112; $tile = New-Object System.Drawing.Drawing2D.GraphicsPath
   $tile.AddArc(0, 0, $r, $r, 180, 90); $tile.AddArc(256 - $r, 0, $r, $r, 270, 90)
   $tile.AddArc(256 - $r, 256 - $r, $r, $r, 0, 90); $tile.AddArc(0, 256 - $r, $r, $r, 90, 90); $tile.CloseFigure()
-  $g.FillPath((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(15, 118, 110))), $tile)   # #0F766E
+  $g.FillPath((New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(232, 121, 78))), $tile)   # accent #E8794E
   # the mark, at 70 % of the tile and nudged left so the D's weight sits in the optical centre
   $g.TranslateTransform(34, 38); $g.ScaleTransform(0.703, 0.703)
   $d = New-Object System.Drawing.Drawing2D.GraphicsPath ([System.Drawing.Drawing2D.FillMode]::Alternate)
   $d.AddLine(48, 40, 136, 40); $d.AddArc(48, 40, 176, 176, -90, 180); $d.AddLine(136, 216, 48, 216); $d.CloseFigure()
   $d.AddEllipse(88, 80, 96, 96)                                           # the round hole
-  $white = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::White)
-  $g.FillPath($white, $d)
-  $g.FillEllipse($white, 116, 108, 40, 40)                                # the planet
+  $ink = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(26, 18, 13))   # accent ink #1A120D
+  $g.FillPath($ink, $d)
+  $g.FillEllipse($ink, 116, 108, 40, 40)                                  # the planet
   $g.Dispose()
   $ms = New-Object System.IO.MemoryStream
   $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png); $bmp.Dispose()
