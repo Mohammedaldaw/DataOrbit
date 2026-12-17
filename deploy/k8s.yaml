@@ -1,5 +1,5 @@
 # Kubernetes manifests for DataOrbit.
-# Build and load the image first, for example:
+# Use the published image (ghcr.io/mohammedaldaw/dataorbit, one tag per release), or build and load your own:
 #   docker build -t dataorbit:1.0 .
 #   kind load docker-image dataorbit:1.0      (or push to your registry and change `image:`)
 # Then:
@@ -28,7 +28,7 @@ spec:
         runAsNonRoot: true
       containers:
         - name: web
-          image: dataorbit:1.0
+          image: ghcr.io/mohammedaldaw/dataorbit:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
