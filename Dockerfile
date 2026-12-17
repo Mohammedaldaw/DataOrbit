@@ -1,4 +1,4 @@
-# DE Academy: static site served by unprivileged nginx
+# DataOrbit: static site served by unprivileged nginx
 FROM nginxinc/nginx-unprivileged:1.27-alpine
 COPY deploy/nginx.conf /etc/nginx/conf.d/default.conf
 COPY index.html /usr/share/nginx/html/
