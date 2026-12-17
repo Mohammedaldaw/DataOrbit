@@ -1,7 +1,7 @@
 # Cut a release by pushing a version tag:   git tag v1.2.0 && git push origin v1.2.0
 # Creates the GitHub Release with notes from the merged pull requests, and publishes the Docker image to
 # ghcr.io/mohammedaldaw/dataorbit with the version and "latest" tags. Then attach the narration audio with
-# tools/publish-audio.ps1 (see "Releases" in CONTRIBUTING.md).
+# tools/voice/publish-audio.ps1 (see "Releases" in CONTRIBUTING.md).
 name: release
 
 on:

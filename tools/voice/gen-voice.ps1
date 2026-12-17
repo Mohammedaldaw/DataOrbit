@@ -2,8 +2,8 @@
 # Only steps whose text changed (or that have no audio yet) are generated, so re-running is cheap.
 #
 # Usage (from the repository root, with VoiceStudio installed):
-#   powershell -ExecutionPolicy Bypass -File tools\gen-voice.ps1                       English, all lessons
-#   powershell -ExecutionPolicy Bypass -File tools\gen-voice.ps1 -Lang ar              Saudi (Najdi) Arabic
+#   powershell -ExecutionPolicy Bypass -File tools\voice\gen-voice.ps1                       English, all lessons
+#   powershell -ExecutionPolicy Bypass -File tools\voice\gen-voice.ps1 -Lang ar              Saudi (Najdi) Arabic
 #   ... -Module foundations      only one module          ... -Lesson cdc     only one lesson
 #   ... -Limit 1                 stop after N new clips   ... -Force         redo everything (e.g. new voice)
 param(
@@ -27,7 +27,7 @@ if (-not $Engine) { $Engine = @{ en = 'chatterbox'; ar = 'voicestudio' }[$Lang] 
 if ($Engine -eq 'voicestudio' -and $Lang -eq 'ar' -and -not $Voice) { $Voice = 'Saudi Najdi Clone' }
 if (-not $Voice) { $Voice = @{ en = 'The Explainer'; ar = 'Saudi Narrator' }[$Lang] }
 if (-not $Language) { $Language = @{ en = 'English'; ar = 'najdi arabic' }[$Lang] }
-$site = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$site = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
 $cli = Join-Path $env:LOCALAPPDATA 'Programs\VoiceStudio\resources\cli\voicestudio.exe'
 if ($Engine -eq 'voicestudio' -and -not (Test-Path $cli)) { throw "VoiceStudio CLI not found at $cli" }
 $utf8 = New-Object Text.UTF8Encoding $false
@@ -37,7 +37,7 @@ $browser = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "
              "$env:ProgramFiles\BraveSoftware\Brave-Browser\Application\brave.exe", "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\Application\brave.exe") |
            Where-Object { Test-Path $_ } | Select-Object -First 1
 if (-not $browser) { throw 'Need Microsoft Edge or Brave to read the lesson files.' }
-$page = 'file:///' + ((Join-Path $site 'tools\export-narration.html') -replace '\\', '/')
+$page = 'file:///' + ((Join-Path $site 'tools\voice\export-narration.html') -replace '\\', '/')
 $dom = & $browser --headless=new --disable-gpu --allow-file-access-from-files "--user-data-dir=$env:TEMP\dea-export-profile" --dump-dom $page 2>$null | Out-String
 $m = [regex]::Match($dom, '<pre id="out">(.*?)</pre>', 'Singleline')
 if (-not $m.Success -or -not $m.Groups[1].Value) { throw 'Could not read narration from export-narration.html' }

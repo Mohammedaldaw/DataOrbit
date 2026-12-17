@@ -1,11 +1,11 @@
 # Word timings for cue marks: aligns every English clip whose text changed since the last run, then writes
-# audio/words-en.json and audio/words.js (window.DE_WORDS). Run after tools\gen-voice.ps1.
-#   powershell -ExecutionPolicy Bypass -File tools\align-words.ps1            all lessons
+# audio/words-en.json and audio/words.js (window.DE_WORDS). Run after tools\voice\gen-voice.ps1.
+#   powershell -ExecutionPolicy Bypass -File tools\voice\align-words.ps1            all lessons
 #   ... -Lesson kafka                                                        one lesson
 #   ... -CuedOnly                                                            only steps that carry cue marks
 param([string]$Lesson = '', [switch]$CuedOnly, [switch]$Force)
 $ErrorActionPreference = 'Stop'
-$site = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$site = Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))
 $lab = Join-Path (Split-Path -Parent $site) 'tts-lab'
 $py = Join-Path $lab '.venv\Scripts\python.exe'
 if (-not (Test-Path $py)) { throw "tts-lab environment not found at $lab" }
@@ -15,7 +15,7 @@ $utf8 = New-Object Text.UTF8Encoding $false
 $browser = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
              "$env:ProgramFiles\BraveSoftware\Brave-Browser\Application\brave.exe", "$env:LOCALAPPDATA\BraveSoftware\Brave-Browser\Application\brave.exe") |
            Where-Object { Test-Path $_ } | Select-Object -First 1
-$page = 'file:///' + ((Join-Path $site 'tools\export-narration.html') -replace '\\', '/')
+$page = 'file:///' + ((Join-Path $site 'tools\voice\export-narration.html') -replace '\\', '/')
 $ErrorActionPreference = 'Continue'   # Edge writes harmless warnings to stderr
 $dom = & $browser --headless=new --disable-gpu --allow-file-access-from-files "--user-data-dir=$env:TEMP\dea-export-profile" --dump-dom $page 2>$null | Out-String
 $ErrorActionPreference = 'Stop'
@@ -46,7 +46,7 @@ $jobFile = Join-Path $lab 'jobs-align-en.json'
 $env:HF_HOME = Join-Path $lab 'hf'; $env:HF_HUB_OFFLINE = '1'; $env:PYTHONIOENCODING = 'utf-8'; $env:PYTHONWARNINGS = 'ignore'
 if ($jobs.Count) {
   $ErrorActionPreference = 'Continue'
-  & $py (Join-Path $site 'tools\align_words.py') $jobFile $outJson 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -match '^ok|^error|Traceback|nothing' } | ForEach-Object { Write-Host $_ }
+  & $py (Join-Path $site 'tools\voice\align_words.py') $jobFile $outJson 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -match '^ok|^error|Traceback|nothing' } | ForEach-Object { Write-Host $_ }
   $ErrorActionPreference = 'Stop'
 }
 

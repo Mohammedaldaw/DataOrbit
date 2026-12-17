@@ -1,11 +1,11 @@
 """Downloads the recorded narration from a GitHub Release and unpacks it into audio/.
 
-    python tools/get_audio.py              # the latest release
-    python tools/get_audio.py --tag v1.2.0 # a specific release
+    python tools/voice/get_audio.py              # the latest release
+    python tools/voice/get_audio.py --tag v1.2.0 # a specific release
 
 The recordings (hundreds of MB of generated audio) are not stored in git. Without them every lesson still
 works with captions; with them the lessons play with the narrator's voice. Windows without Python:
-tools/get-audio.ps1 does the same. Standard library only.
+tools/voice/get-audio.ps1 does the same. Standard library only.
 """
 import argparse
 import json
@@ -18,7 +18,7 @@ import zipfile
 
 REPO = "Mohammedaldaw/DataOrbit"
 ASSET = "dataorbit-audio-en.zip"
-AUDIO = pathlib.Path(__file__).resolve().parents[1] / "audio"
+AUDIO = pathlib.Path(__file__).resolve().parents[2] / "audio"
 
 
 def get(url):

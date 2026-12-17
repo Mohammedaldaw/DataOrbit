@@ -1,11 +1,11 @@
 # Downloads the recorded narration from a GitHub Release and unpacks it into audio\ (Windows, no installs).
-# Usage:  powershell -ExecutionPolicy Bypass -File tools\get-audio.ps1 [-Tag v1.2.0]
-# Without the recordings every lesson still works with captions. tools/get_audio.py does the same with Python.
+# Usage:  powershell -ExecutionPolicy Bypass -File tools\voice\get-audio.ps1 [-Tag v1.2.0]
+# Without the recordings every lesson still works with captions. tools/voice/get_audio.py does the same with Python.
 param([string]$Tag = 'latest')
 $ErrorActionPreference = 'Stop'
 $repo = 'Mohammedaldaw/DataOrbit'
 $assetName = 'dataorbit-audio-en.zip'
-$audio = Join-Path (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)) 'audio'
+$audio = Join-Path (Split-Path -Parent (Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path))) 'audio'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 
 $api = if ($Tag -eq 'latest') { "https://api.github.com/repos/$repo/releases/latest" } else { "https://api.github.com/repos/$repo/releases/tags/$Tag" }
