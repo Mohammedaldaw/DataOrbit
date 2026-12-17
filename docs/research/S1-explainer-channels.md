@@ -170,7 +170,7 @@ Announcing the topic; defining by category ("X is a Y that..."); symmetric three
 | IOB seminar transcript: Starmer, The Quest of StatQuest | https://chenhsieh.github.io/IOB_seminar_transcript/spring2023/2023/04/26/Sp23-Dr.-Josh-Starmer-The-Quest-of-StatQuest!.html | talk transcript | 4 | Best primary source on his method: write every word, few ideas, tiny numbers. |
 | Posit Data Science Hangout: Starmer | https://opensource.posit.co/resources/videos/2026-01-19_teaching-out-loud-and-becoming-statquest-josh-starmer-data-science-hangout/ | talk transcript | 3 | Tools, thinks in pictures, simplicity. Auto-generated text. |
 | Analytics Vidhya: Joshua Starmer | https://www.analyticsvidhya.com/blog/2024/05/joshua-starmer/ | interview article | 2 | Thin; only general clarity statements. |
-| Docs/narration-style.md (project) | C:\Users\Administrator\Documents\projects\de-academy\docs\narration-style.md | internal | 5 | Baseline we compare against. |
+| Docs/narration-style.md (project) | docs/narration-style.md | internal | 5 | Baseline we compare against. |
 
 Pages that failed (not cited): Lex Fridman transcript via happyscribe (403), AMS Notices PDF (403), glasp Kurzgesagt (403), coconote/recapio StatQuest transcript (login wall/empty), rosetta StatQuest and ByteByteGo channel pages (404), TDS Starmer interview (403).
 

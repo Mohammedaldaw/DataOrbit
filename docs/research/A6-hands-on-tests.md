@@ -3,7 +3,7 @@
 **Committee member:** A6 (hands-on tester)
 **Date:** 2026-11-24
 **Machine:** Windows 11, PowerShell 5.1, RTX 4070 SUPER. No system Node; Python 3.11 through `tts-lab\bin\uv.exe`.
-**Prototypes:** `C:\Users\Administrator\Documents\projects\anim-lab\` (the de-academy site was not touched, except for adding this file).
+**Prototypes:** `../anim-lab\` (the de-academy site was not touched, except for adding this file).
 
 ## The test scene
 
@@ -26,7 +26,7 @@ All four prototypes build the same scene: six rows (`id 101` to `id 106`) leave 
 
 ## Screenshots / frames
 
-All are in `C:\Users\Administrator\Documents\projects\anim-lab\shots\`:
+All are in `../anim-lab\shots\`:
 
 | File | What |
 |---|---|
