@@ -190,7 +190,7 @@ svg { display: block; }
 .tl-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 8px; }
 .tl-steps { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: thin; scrollbar-color: var(--line-2) transparent; }
 .tabs, .seg { scrollbar-width: none; }
-.tl-step { flex: 1 0 88px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border: 1px solid transparent; border-radius: 10px; background: none; cursor: pointer; color: var(--ink-3); }
+.tl-step { flex: 1 0 88px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; border: 1px solid transparent; border-radius: 10px; background: none; cursor: pointer; color: var(--ink-2); }
 .tl-step:hover { background: var(--panel); }
 .tl-dot { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-family: var(--mono); font-size: 12px; border: 1.5px solid var(--line-2); background: var(--panel); }
 .tl-name { font-size: 11.5px; text-align: center; line-height: 1.25; }
