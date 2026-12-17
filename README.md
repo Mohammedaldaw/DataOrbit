@@ -8,8 +8,8 @@
 ![no build](https://img.shields.io/badge/build_step-none-23744a)
 
 <p align="center">
-  <img src="docs/screenshots/phase4/system-design-step04-architecture.jpg" alt="System design lesson: one log, two paths" width="48%">
-  <img src="docs/screenshots/phase4/nosql-step08-lsm-writes.jpg" alt="NoSQL lesson: the LSM-tree write path" width="48%">
+  <img src="docs/screenshots/readme/system-design.jpg" alt="System design lesson: one log, two paths" width="48%">
+  <img src="docs/screenshots/readme/lsm-tree.jpg" alt="NoSQL lesson: the LSM-tree write path" width="48%">
 </p>
 
 ## What is inside
