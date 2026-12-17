@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(./audio/en/**)",
+      "Read(./audio/ar/**)",
+      "Read(./audio/samples/**)",
+      "Read(./**/*.exe)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ],
+    "ask": [
+      "Bash(git push *)",
+      "Bash(gh pr merge *)",
+      "Bash(*gen-voice.ps1*)",
+      "Bash(*align-words.ps1*)",
+      "Bash(*publish-audio.ps1*)"
+    ]
+  }
+}
