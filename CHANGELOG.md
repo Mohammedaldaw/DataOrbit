@@ -8,6 +8,9 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 - Open-source repository setup: licenses (PolyForm Noncommercial 1.0.0 for code, CC BY-NC-SA 4.0 for content), contributor guide and agreement, code of conduct, security policy, issue and pull request templates.
 - Continuous integration: the lesson validator, concept map audit and narration lint run in a headless browser on every pull request.
 
+### Changed
+- Renamed the course from DE Academy to **DataOrbit**: new name and orbit mark in the app, favicon, Windows launcher, container and Kubernetes resources. Saved progress is kept.
+
 ## [1.0.0] - 2026-12-17
 
 The curriculum upgrade, run in four phases (details in `docs/upgrade-progress.md`).
