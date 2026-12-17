@@ -1,4 +1,4 @@
-/* DE Academy audit. Paste into the browser console on the running site, or load with:
+/* DataOrbit audit. Paste into the browser console on the running site, or load with:
      const s = document.createElement('script'); s.src = 'tools/audit.js'; document.head.appendChild(s);
    then:  await DEAudit.sweep()   → full scan of every page, lesson step, theme and two widths.
           DEAudit.page()          → scan only what is on screen now.

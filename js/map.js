@@ -1,4 +1,4 @@
-/* DE Academy concept map (the Map tab). Data: js/graph-data.js.
+/* DataOrbit concept map (the Map tab). Data: js/graph-data.js.
    A living network on a canvas: a soft physics simulation keeps every node drifting, sparks travel along links,
    and clicking a concept fires waves outward the way a neuron excites its neighbours (spreading activation).
    Modes: Explore, Problems (start from a business problem), Paths (playable goal walkthroughs, recordable),

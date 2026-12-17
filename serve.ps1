@@ -1,4 +1,4 @@
-# Serves DE Academy at http://localhost:8080 with no installs needed (Windows PowerShell).
+# Serves DataOrbit at http://localhost:8080 with no installs needed (Windows PowerShell).
 # Usage:  powershell -ExecutionPolicy Bypass -File serve.ps1 [-Port 8080]
 param([int]$Port = 8080)
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -8,7 +8,7 @@ $types = @{ '.html'='text/html; charset=utf-8'; '.css'='text/css; charset=utf-8'
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://localhost:$Port/")
 $listener.Start()
-Write-Host "DE Academy running at http://localhost:$Port/  (Ctrl+C to stop)"
+Write-Host "DataOrbit running at http://localhost:$Port/  (Ctrl+C to stop)"
 try {
   while ($listener.IsListening) {
     $ctx = $listener.GetContext()

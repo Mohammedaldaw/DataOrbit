@@ -1,4 +1,4 @@
-/* DE Academy concept map: the graph behind the Map tab (js/map.js draws it).
+/* DataOrbit concept map: the graph behind the Map tab (js/map.js draws it).
    Concept-map rules (Novak; Nesbit & Adesope 2006): every link has a type and a sentence that says HOW two ideas relate.
 
    nodes    every lesson becomes a node automatically (its module is its cluster; AI lessons get their own cluster).

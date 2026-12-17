@@ -1,4 +1,4 @@
-/* DE Academy lesson validator. In the browser console on the running site:
+/* DataOrbit lesson validator. In the browser console on the running site:
      const s = document.createElement('script'); s.src = 'tools/validate.js'; document.head.appendChild(s);
      await DEValidate()            // all lessons
      await DEValidate('modeling')  // one module

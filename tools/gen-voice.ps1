@@ -1,7 +1,7 @@
 # Generates narration audio for every lesson step with VoiceStudio, then writes audio/manifest.js.
 # Only steps whose text changed (or that have no audio yet) are generated, so re-running is cheap.
 #
-# Usage (from the de-academy folder, with VoiceStudio installed):
+# Usage (from the repository root, with VoiceStudio installed):
 #   powershell -ExecutionPolicy Bypass -File tools\gen-voice.ps1                       English, all lessons
 #   powershell -ExecutionPolicy Bypass -File tools\gen-voice.ps1 -Lang ar              Saudi (Najdi) Arabic
 #   ... -Module foundations      only one module          ... -Lesson cdc     only one lesson
