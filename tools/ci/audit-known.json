@@ -1,0 +1,16 @@
+{
+  "about": "Audit issues that already exist on main. CI lets these through so main stays green while they wait for a fix; anything else fails the build. Each entry points at the GitHub issue that tracks it. When you fix one, delete its entry in the same pull request.",
+  "known": [
+    {
+      "rule": "overflow-x",
+      "width": "phone",
+      "message": "page scrolls sideways at 375px",
+      "issue": "#12"
+    },
+    {
+      "rule": "contrast",
+      "message": "Isolation levels and MVCC",
+      "issue": "#13"
+    }
+  ]
+}

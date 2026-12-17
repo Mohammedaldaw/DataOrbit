@@ -1,10 +1,23 @@
+# Monthly dependency updates, grouped so each ecosystem arrives as one pull request instead of several.
 version: 2
 updates:
   - package-ecosystem: github-actions
-    directory: /
+    directories: ["/", "/.github/actions/*"]
     schedule:
       interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
   - package-ecosystem: pip
     directory: /tools/ci
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
     schedule:
       interval: monthly

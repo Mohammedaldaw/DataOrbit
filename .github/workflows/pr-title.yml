@@ -1,0 +1,40 @@
+# The pull request title becomes the commit on main (pull requests are squash-merged), so it follows
+# the project's plain style: short, no "feat:" or "fix:" prefixes, no trailing period.
+name: pull request title
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  title:
+    name: Plain pull request title
+    if: github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python3 - <<'EOF'
+          import os, re, sys
+          t = os.environ["TITLE"].strip()
+          problems = []
+          if re.match(r"^[A-Za-z]+(\([^)]*\))?!?:", t):
+              problems.append('starts with a prefix like "feat:" or "fix(map):"; just say what changed')
+          if len(t) > 72:
+              problems.append(f"is {len(t)} characters; keep it under about 60")
+          if t.endswith("."):
+              problems.append("ends with a period")
+          if t[:1].islower():
+              problems.append("starts with a lowercase letter")
+          if problems:
+              print(f'Title: "{t}"')
+              for p in problems:
+                  print(f"::error::The title {p}. Example: Add the isolation levels lesson")
+              sys.exit(1)
+          print(f'Title is fine: "{t}"')
+          EOF
