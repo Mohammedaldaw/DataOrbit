@@ -1,4 +1,4 @@
-// DE Academy launcher: double-click to serve the site on http://localhost:8765 and open it in the browser.
+// DataOrbit launcher: double-click to serve the site on http://localhost:8765 and open it in the browser.
 // Lives in the system tray (right-click the icon → Open / Quit). Starting it again just opens a new tab.
 // The port is fixed on purpose: the browser keys saved progress to the address, so it must never change.
 // Build: powershell -ExecutionPolicy Bypass -File launcher\build.ps1
@@ -12,7 +12,7 @@ using System.Text;
 using System.Threading;
 using System.Windows.Forms;
 
-static class DEAcademyLauncher
+static class DataOrbitLauncher
 {
     const int Port = 8765;
     static readonly string Url = "http://localhost:" + Port + "/";
@@ -33,14 +33,14 @@ static class DEAcademyLauncher
     {
         root = Path.GetFullPath(AppDomain.CurrentDomain.BaseDirectory);
         bool first;
-        using (var mutex = new Mutex(true, "Local\\DEAcademyLauncher", out first))
+        using (var mutex = new Mutex(true, "Local\\DataOrbitLauncher", out first))
         {
             if (!first) { OpenBrowser(); return; }          // already running: just open a tab
 
             if (!File.Exists(Path.Combine(root, "index.html")))
             {
-                MessageBox.Show("Keep \"DE Academy.exe\" inside the de-academy folder, next to index.html.\n\nLooked in: " + root,
-                    "DE Academy", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Keep \"DataOrbit.exe\" inside the DataOrbit folder, next to index.html.\n\nLooked in: " + root,
+                    "DataOrbit", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             try
@@ -51,8 +51,8 @@ static class DEAcademyLauncher
             }
             catch (HttpListenerException ex)
             {
-                MessageBox.Show("Port " + Port + " is already used by another program, so DE Academy can't start.\n\n" + ex.Message,
-                    "DE Academy", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Port " + Port + " is already used by another program, so DataOrbit can't start.\n\n" + ex.Message,
+                    "DataOrbit", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             new Thread(Serve) { IsBackground = true }.Start();
@@ -61,11 +61,11 @@ static class DEAcademyLauncher
             var tray = new NotifyIcon
             {
                 Icon = LoadIcon(),
-                Text = "DE Academy (localhost:" + Port + ")",
+                Text = "DataOrbit (localhost:" + Port + ")",
                 Visible = true
             };
             var menu = new ContextMenuStrip();
-            menu.Items.Add("Open DE Academy", null, delegate { OpenBrowser(); });
+            menu.Items.Add("Open DataOrbit", null, delegate { OpenBrowser(); });
             menu.Items.Add("Open lessons folder", null, delegate { Process.Start("explorer.exe", "\"" + root + "\""); });
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Quit", null, delegate { tray.Visible = false; listener.Stop(); Application.Exit(); });
@@ -73,7 +73,7 @@ static class DEAcademyLauncher
             tray.DoubleClick += delegate { OpenBrowser(); };
 
             OpenBrowser();
-            tray.ShowBalloonTip(3000, "DE Academy is running", "It stays in the tray. Right-click the icon to open it again or quit.", ToolTipIcon.Info);
+            tray.ShowBalloonTip(3000, "DataOrbit is running", "It stays in the tray. Right-click the icon to open it again or quit.", ToolTipIcon.Info);
             Application.Run();
             tray.Dispose();
         }
