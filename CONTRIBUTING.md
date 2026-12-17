@@ -5,14 +5,9 @@ Thanks for helping. This guide covers how work flows through the repo, how lesso
 ## Workflow
 
 1. **Open or pick an issue** first, so work is not duplicated. Small fixes can skip this.
-2. **Branch from `main`** with a short, typed name:
-   - `feat/<topic>` new lesson or feature
-   - `fix/<topic>` bug fix
-   - `content/<lesson-id>` lesson text, quiz or narration changes
-   - `docs/<topic>`, `chore/<topic>`, `ci/<topic>`
-3. **Commit in small, meaningful steps** using [Conventional Commits](https://www.conventionalcommits.org/):
-   `feat(lessons): add isolation levels lesson`, `fix(map): include interviews cluster in layout`.
-4. **Open a pull request** into `main`. Fill in the template, link the issue, and add screenshots for anything visual.
+2. **Branch from `main`** with a few plain words: `add-isolation-lesson`, `fix-map-crash`.
+3. **Commit in small steps**, each with one short plain line saying what changed: `Add the isolation levels lesson`. No prefixes like `feat:` or `chore:`, no jargon.
+4. **Open a pull request** into `main` with a plain title and a few short bullets on what changed and why. Link the issue, and add screenshots for anything visual.
 5. **Checks must pass.** The maintainer, Mohammed Aldawod (@Mohammedaldaw), reviews and merges every pull request; please never merge your own. Pull requests are squash-merged, and the branch is deleted after merge.
 
 `main` is protected: no direct pushes, no force pushes. If you work with an AI assistant, it must follow [CLAUDE.md](CLAUDE.md), which states these rules for assistants.

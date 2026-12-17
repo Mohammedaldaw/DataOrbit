@@ -1,13 +1,6 @@
 ## What and why
 
-<!-- One or two sentences: what this changes and why. Link the issue: Closes #123 -->
-
-## Type
-
-- [ ] New lesson or feature (`feat/`)
-- [ ] Lesson content or narration (`content/`)
-- [ ] Bug fix (`fix/`)
-- [ ] Docs, CI or chores (`docs/`, `ci/`, `chore/`)
+<!-- A few short bullets: what changed and why. Link the issue: Closes #123 -->
 
 ## Screenshots
 
