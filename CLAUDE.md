@@ -14,12 +14,19 @@ An interactive course of animated, narrated lessons on data engineering and AI, 
 ## Git workflow (mandatory)
 
 - **Never push to `main`.** `main` is protected. All work happens on a branch and lands through a pull request.
-- **Branch names:** `feat/<topic>`, `fix/<topic>`, `content/<lesson-id>`, `docs/<topic>`, `chore/<topic>`, `ci/<topic>`. One topic per branch.
-- **Commits:** small and meaningful, [Conventional Commits](https://www.conventionalcommits.org/) style, for example `feat(lessons): add isolation levels lesson`. Commit only work that passes the checks below; never commit broken or half-done work.
-- **Pull requests:** fill in the template, link the issue, add screenshots for visual changes, and wait for the `checks` workflow to pass.
+- **One topic per branch.** Commit only work that passes the checks below; never commit broken or half-done work.
+- **Pull requests:** link the issue, add screenshots for visual changes, and wait for the `checks` workflow to pass.
 - **Only the maintainer, Mohammed Aldawod (@Mohammedaldaw), merges pull requests.** An assistant opens the pull request, makes the checks pass, reports that it is ready, and stops. It never merges, force-pushes, rewrites published history, or changes branch protection.
 - Do not commit generated narration audio (`audio/en/`, `audio/ar/`, `audio/samples/`), built binaries (`*.exe`), or secrets.
 
+## Writing style for branches, commits and pull requests
+
+Write like a person, short and to the point. No jargon, no prefixes such as `feat:`, `fix:` or `chore:`.
+
+- **Branch:** a few plain words joined by hyphens: `add-isolation-lesson`, `fix-map-crash`.
+- **Commit:** one short line that says what changed, under about 60 characters: `Add the isolation levels lesson`, `Fix the map crash after adding a module`. Add a second line only when the reason is not obvious.
+- **Pull request title:** the same style; it becomes the commit on `main`.
+- **Pull request description:** what changed and why in a few short bullets, plus screenshots for visual changes. No filler.
 ## Checks to run before every commit
 
 ```bash
