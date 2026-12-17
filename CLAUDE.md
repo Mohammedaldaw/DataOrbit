@@ -1,0 +1,59 @@
+# CLAUDE.md
+
+Instructions for Claude Code (and any AI assistant or human) working in the DataOrbit repository. Read this before changing anything. Details live in `CONTRIBUTING.md`, `docs/build-spec.md` and `docs/narration-style.md`.
+
+## What DataOrbit is
+
+An interactive course of animated, narrated lessons on data engineering and AI, built as a static site: plain HTML, CSS and JavaScript, no build step, no backend. It serves two goals, and every change must serve at least one:
+
+1. **Real understanding** without walls of text: animations, step-by-step visuals, the concept map.
+2. **Fast interview refresh**: the "X vs Y, when to use each" answers, trick questions and spaced repetition.
+
+**Build things fully or not at all.** Nothing weak, partial or unneeded. Plan first, then build.
+
+## Git workflow (mandatory)
+
+- **Never push to `main`.** `main` is protected. All work happens on a branch and lands through a pull request.
+- **Branch names:** `feat/<topic>`, `fix/<topic>`, `content/<lesson-id>`, `docs/<topic>`, `chore/<topic>`, `ci/<topic>`. One topic per branch.
+- **Commits:** small and meaningful, [Conventional Commits](https://www.conventionalcommits.org/) style, for example `feat(lessons): add isolation levels lesson`. Commit only work that passes the checks below; never commit broken or half-done work.
+- **Pull requests:** fill in the template, link the issue, add screenshots for visual changes, and wait for the `checks` workflow to pass.
+- **Only the maintainer, Mohammed Aldawod (@Mohammedaldaw), merges pull requests.** An assistant opens the pull request, makes the checks pass, reports that it is ready, and stops. It never merges, force-pushes, rewrites published history, or changes branch protection.
+- Do not commit generated narration audio (`audio/en/`, `audio/ar/`, `audio/samples/`), built binaries (`*.exe`), or secrets.
+
+## Checks to run before every commit
+
+```bash
+python -m pip install -r tools/ci/requirements.txt
+python -m playwright install chromium
+python tools/ci/check.py
+```
+
+This runs the lesson validator, the concept map audit, the narration lint and the English-only scan in a headless browser, exactly like CI. For visual changes, also serve the site, open the changed steps at desktop and phone widths, and run `tools/audit.js` in the console (`await DEAudit.sweep()` or `DEAudit.page()`); the target is zero issues. Look at screenshots too: the audit does not catch every overlap.
+
+## Content rules
+
+- **English only.** No Arabic text, no `ar:` keys, no right-to-left layouts, no Arabic voices.
+- **No emoji in the interface.**
+- **Every fact must be true.** Use primary sources (official docs pinned to a version, specs, peer-reviewed papers, recognised books). Verify anything uncertain before writing it; leave it out if it cannot be verified. Version-stamp volatile facts (defaults, versions, prices) in the deep-dive text.
+- **Every number spoken must be visible on screen**, and on-screen data must agree with itself. Draw structures (blocks, files, partitions); do not describe them in a note.
+- Every lesson explains why the thing exists, when to use it versus the alternative (with real business cases), what it costs, and gives an interview-ready answer.
+- **Step budget:** about 8 to 11 steps per lesson. More material goes to the deep dive, the Interview tab, or a new lesson.
+- The running example is a food delivery app in Riyadh.
+
+## Lesson data rules
+
+- Lessons live in `js/lessons/*.js` and push onto `window.DE_LESSONS`. New files must be added to `index.html` and `tools/lint-narration.html` in load order (lesson files, then `story-*`, `extras-*`, `interview-*`).
+- **Step state is cumulative:** going to step N replays steps 1 to N-1. Anything a step changes (labels, states, tables, visibility) must be reset by a later step that needs the original.
+- Show one docked table per step and hide the previous one; two tables overlap on narrow screens.
+- **Narration** (`DE_NARRATE` in a `story-*.js` file): exactly one line per step; at most 40 words; no digits, symbols, parentheses or dashes; `{n}` cue marks point at index n of that step's `do` array and must be in ascending order; no step starts with "So"; at most two steps per module start with "Now", "Here" or "This"; the last step is a habit, not a summary. Appending actions to the end of a `do` array keeps existing cue indexes valid; inserting does not.
+- **Trick questions** (`DE_INTERVIEW`) are spaced-repetition cards keyed by position: append new ones, never reorder or delete. To retire one, fix its text in place.
+- "Try it" controls (`DE_EXTRAS` knobs) use `from` and `to` to stay on the right steps; update them when steps are inserted.
+- New ideas go into the concept map (`js/graph-data.js`): concepts point at a real lesson step, links have a type (`needs`, `vs`, `feeds`, `part`, `solves`) and a sentence. New modules need a cluster entry, a `--m-<id>` colour in `css/map.css` (light and dark), and a place in `ROWS` in `js/map.js`.
+
+## Voice
+
+**Do not regenerate narration audio** (`tools/gen-voice.ps1`, `tools/align-words.ps1`) unless the maintainer explicitly says "generate". Steps whose text changed play with captions until then; that is expected.
+
+## Local preview
+
+Serve the folder with any static server (`python -m http.server 8790`). Do not use port 8765: the maintainer's desktop launcher uses it, and saved progress is tied to it.
