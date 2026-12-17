@@ -1,4 +1,4 @@
-/* DE Academy app shell: routing, home, favorites, cheatsheet, and the lesson player.
+/* DataOrbit app shell: routing, home, favorites, cheatsheet, and the lesson player.
    Player, two ways to go through a lesson:
    - manual (default): each step animates and shows its subtitles, then waits; Back / Next (or ← →) move between steps.
    - voice: Play with voice narrates from step 1 with the recorded voices and moves on by itself until the end. */
@@ -88,7 +88,7 @@
     transcript: { en: 'Full transcript' }, noFav: { en: 'Tap ☆ on any lesson to keep it here.' },
     step: { en: 'Step' }, of: { en: 'of' }, auto: { en: 'Auto-playing' },
     narrating: { en: 'Narrating' }, paused: { en: 'Paused' },
-    noVoice: { en: 'Natural voice not found. Open DE Academy in Microsoft Edge to hear Andrew.' },
+    noVoice: { en: 'Natural voice not found. Open DataOrbit in Microsoft Edge to hear Andrew.' },
     done: { en: 'Done' }, takeQuiz: { en: 'Take the quiz' }, next: { en: 'Next' },
     complete: { en: 'Lesson complete' },
     narrator: { en: 'Narrator' },
@@ -204,7 +204,7 @@
   function header(active) {
     return `<a class="skip-link" href="#main">Skip to content</a>
     <header class="top">
-      <a class="brand" href="#/"><span class="brand-mark">${icon('layers', 18)}</span><span>DE Academy</span></a>
+      <a class="brand" href="#/"><span class="brand-mark">${icon('orbit', 18)}</span><span>DataOrbit</span></a>
       <nav class="topnav" aria-label="Main">
         <a href="#/" class="${active === 'learn' ? 'on' : ''}">${icon('layers', 15)} ${t('learn')}</a>
         <a href="#/map" class="${active === 'map' ? 'on' : ''}">${icon('dag', 15)} ${t('map')}</a>
@@ -261,7 +261,7 @@
     const fin = LESSONS.filter(l => done.has(l.id)).length;
     view.innerHTML = header('learn') + `
     <main class="home" id="main" tabindex="-1">
-      <h1 class="sr-only">DE Academy</h1>
+      <h1 class="sr-only">DataOrbit</h1>
       <div class="home-bar">
         <a class="btn primary big" href="#/lesson/${next.id}">${PLAY_SVG} ${fin ? t('cont') : t('start')}: <span>${esc(T(next.title))}</span></a>
         <div class="home-prog" title="${fin} / ${LESSONS.length}"><span>${fin}/${LESSONS.length}</span><div class="prog"><i style="width:${fin / LESSONS.length * 100}%"></i></div></div>
