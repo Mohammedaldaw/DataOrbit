@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Instructions for Claude Code (and any AI assistant or human) working in the DataOrbit repository. Read this before changing anything. Details live in `CONTRIBUTING.md`, `docs/build-spec.md` and `docs/narration-style.md`.
+Working rules for the DataOrbit repository. Every contributor follows them, and so does any coding assistant a contributor uses (this file name is the one those tools read). Read this before changing anything. Details live in `CONTRIBUTING.md`, `docs/build-spec.md` and `docs/narration-style.md`.
 
 ## What DataOrbit is
 
