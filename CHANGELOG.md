@@ -7,13 +7,26 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 ### Added
 - Open-source repository setup: licenses (PolyForm Noncommercial 1.0.0 for code, CC BY-NC-SA 4.0 for content), contributor guide and agreement, code of conduct, security policy, issue and pull request templates.
 - Continuous integration: the lesson validator, concept map audit and narration lint run in a headless browser on every pull request.
+- More checks on every pull request: repository rules, an accessibility and layout audit, a Docker smoke test, a trick-question append check, a plain-title check, and screenshots of changed lessons for review.
+- Deploys to GitHub Pages after checks pass on `main`; version tags create a GitHub Release and publish the Docker image to GHCR.
+- Narration recordings are published as a release asset, with `tools/voice/get_audio.py` and `get-audio.ps1` to download them.
+- Planet D app icon in the brand colours, and the brand palette documented for contributors.
+- Claude Code setup: shared settings, path-scoped rules, and the `/repo-architect` skill for keeping the folder layout clean.
 
 ### Changed
 - Renamed the course from DE Academy to **DataOrbit**: new name and orbit mark in the app, favicon, Windows launcher, container and Kubernetes resources. Saved progress is kept.
+- Voice and audio scripts moved to `tools/voice/`; research notes consolidated under `docs/research/curriculum/`; finished upgrade logs moved to `docs/archive/`.
+- The Windows launcher opens the running site instead of failing when port 8765 is already served.
+
+### Fixed
+- The voice export page skipped the 12 lessons added in the upgrade, so regenerating audio would have left them silent. `rules.py` now checks it.
+
+### Removed
+- Six old `narration-*.js` files that the `story-*.js` narration fully replaced (no lesson changes), the narrator blind-test page, and 52 screenshots from the finished upgrade.
 
 ## [1.0.0] - 2026-12-17
 
-The curriculum upgrade, run in four phases (details in `docs/upgrade-progress.md`).
+The curriculum upgrade, run in four phases (details in `docs/archive/upgrade-progress.md`).
 
 ### Added
 - **12 new lessons:** SQL interview patterns, join algorithms and EXPLAIN, isolation levels and MVCC, NoSQL data models and LSM-trees, data system design, and seven AI foundations lessons (ML basics, vector search, transformers, LLM training, inference and prompting, feature stores and MLOps, LLM evaluation).

@@ -109,8 +109,8 @@ DE_EXTRAS({
 ## 4. Pipeline after editing narration
 
 1. Open `http://localhost:8765/tools/lint-narration.html` and confirm it says PASS.
-2. Run `powershell -ExecutionPolicy Bypass -File tools\gen-voice.ps1` to regenerate only the clips whose text changed.
-3. Run `powershell -ExecutionPolicy Bypass -File tools\align-words.ps1 -CuedOnly` to get word timings for cued steps. It writes `audio/words.js` and runs faster-whisper on the CPU, offline.
+2. Run `powershell -ExecutionPolicy Bypass -File tools\voice\gen-voice.ps1` to regenerate only the clips whose text changed.
+3. Run `powershell -ExecutionPolicy Bypass -File tools\voice\align-words.ps1 -CuedOnly` to get word timings for cued steps. It writes `audio/words.js` and runs faster-whisper on the CPU, offline.
 4. If a step has no alignment yet, its cues fall back to the word's share of the clip length. In captions mode they follow the reading pace.
 
 ## 5. Your report

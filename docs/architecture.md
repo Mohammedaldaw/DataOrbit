@@ -1,0 +1,43 @@
+# DataOrbit architecture
+
+How the site is put together, for anyone changing more than one lesson. The folder map and naming rules for new files are in `.claude/skills/repo-architect/structure.md`; the lesson format is in `build-spec.md`.
+
+## The site in one paragraph
+
+DataOrbit is a static site: `index.html` loads plain browser scripts in a fixed order, with no bundler, no modules and no backend. Lesson files push plain objects onto global arrays, later files enrich those objects in place, and `js/app.js` reads the finished data and renders everything through a hash router (`#/`, `#/lesson/<id>`, `#/map`, `#/review`, `#/cheatsheet`). Progress, favorites and review schedules live in the browser's `localStorage`, keyed by the site address.
+
+## Script load order (`index.html`)
+
+Order matters: each group relies on the ones before it.
+
+1. **Diagram engines:** `js/engine.js` (flat SVG), `js/iso.js` (isometric SVG), `js/vendor/three.min.js`, `js/vendor/gsap.min.js`, `js/scene3d.js` (3D).
+2. **Lesson data** (each starts with `window.DE_LESSONS = window.DE_LESSONS || []` and pushes lessons): `foundations.js`, `foundations2.js`, `modeling.js`, `pipelines.js`, `streaming.js`, `storage.js`, `quality-ai.js`, `foundations3.js`, `ai-foundations.js`, `interviews.js`.
+3. **`narrate.js`** defines the three enrichers: `DE_NARRATE`, `DE_EXTRAS`, `DE_INTERVIEW`.
+4. **Narration:** `story-*.js` call `DE_NARRATE({ lessonId: [{ en }, ...] })`, one line per step. `story-added.js` covers the lessons from step 2's later files.
+5. **Extras:** `extras-*.js` call `DE_EXTRAS` to attach the "Try it" knob and the sources list.
+6. **Interview:** `interview-*.js` call `DE_INTERVIEW` to attach the 30-second answer, comparison tables and trick questions (`lesson.iv`).
+7. **Runtime helpers:** `js/cues.js` (narration cue marks), `audio/manifest.js` (`DE_AUDIO`: which recorded clips exist, with text hashes), `audio/words.js` (`DE_WORDS`: word timings for highlighted captions), `js/fsrs.js` (spaced repetition).
+8. **Concept map:** `js/graph-data.js` (concepts and typed links), `js/map.js` (layout and rendering).
+9. **`js/app.js`** last: router, lesson player, quiz, review, Interview tab, settings.
+
+Two other pages load the same files and must stay in step (`tools/ci/rules.py` checks it):
+- `tools/lint-narration.html`: every file except `interview-*`; prints the narration lint report.
+- `tools/voice/export-narration.html`: lesson data and `story-*` only; prints each step's narration as JSON for the voice pipeline.
+
+## A lesson's life
+
+1. A lesson object (id, module, steps with `do` actions, deep dive, quiz, rules) is pushed in a lesson data file.
+2. `DE_NARRATE` replaces each step's spoken line; `DE_EXTRAS` and `DE_INTERVIEW` add the knob, sources and interview content.
+3. `app.js` renders the lesson. Going to step N replays steps 1 to N-1, so step state is cumulative.
+4. When a recorded clip exists in `DE_AUDIO` and its text hash matches the current narration, the player plays it; otherwise it shows captions. That is why text edits are safe before audio is regenerated.
+
+## Narration audio pipeline (maintainer only)
+
+`tools/voice/gen-voice.ps1` reads `export-narration.html`, synthesizes changed lines with the local TTS setup in the sibling `tts-lab` folder, and writes `audio/en/<lesson>/<step>.wav` and `audio/manifest*`. `align-words.ps1` (with `align_words.py`) writes word timings to `audio/words*`. Recordings are not committed: `publish-audio.ps1` attaches them to a GitHub Release as `dataorbit-audio-en.zip`, and `get-audio.ps1` / `get_audio.py` download them. Run the generators only when the maintainer says "generate".
+
+## Quality gates and delivery
+
+- **Pull requests** (`.github/workflows/checks.yml`): repository rules, the lesson validator, concept map audit, narration lint and English-only scan, the trick-question append check, the accessibility and layout audit, a Docker smoke test, screenshots of changed lessons, and a plain-title check (`pr-title.yml`). Details: `CONTRIBUTING.md`, "Checks".
+- **Merges to `main`** are squash-only and need the required checks. `deploy.yml` then publishes `index.html`, `css/`, `js/` and the audio index files (plus recordings, when a release has them) to GitHub Pages.
+- **Releases:** a `v*.*.*` tag runs `release.yml`, which creates the GitHub Release and publishes `ghcr.io/mohammedaldaw/dataorbit`. `deploy/k8s.yaml` runs that image.
+- **Windows:** `launcher/build.ps1` builds `DataOrbit.exe`, a tray app that serves the folder on port 8765.

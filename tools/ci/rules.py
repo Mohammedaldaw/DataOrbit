@@ -7,8 +7,8 @@
   3. No file over 2 MB in git (large assets belong in a release).
   4. No emoji in the interface (index.html, js/, css/).
   5. Every tracked .json file parses.
-  6. Lesson files are loaded: every js/lessons/*.js is in index.html, and all but the interview files
-     are in tools/lint-narration.html.
+  6. Lesson files are loaded: every js/lessons/*.js is in index.html; all but interview-* are in
+     tools/lint-narration.html; lesson data and narration files are in tools/voice/export-narration.html.
 Exits non-zero if anything fails.
 """
 import json
@@ -62,13 +62,17 @@ def main():
 
     index = (ROOT / "index.html").read_text(encoding="utf-8")
     lint = (ROOT / "tools/lint-narration.html").read_text(encoding="utf-8")
+    export = (ROOT / "tools/voice/export-narration.html").read_text(encoding="utf-8")
     for f in files:
         if f.startswith("js/lessons/") and f.endswith(".js"):
             name = f.split("/")[-1]
             if f"lessons/{name}" not in index:
                 failures.append(f"{f}: not loaded in index.html")
-            if f"lessons/{name}" not in lint and not name.startswith("interview"):   # the lint page checks narration only
+            if f"lessons/{name}" not in lint and not name.startswith("interview-"):   # the lint page checks narration only
                 failures.append(f"{f}: not loaded in tools/lint-narration.html")
+            # the voice export needs every lesson and its narration, not the extras or interview cards
+            if f"lessons/{name}" not in export and not name.startswith(("interview-", "extras-")):
+                failures.append(f"{f}: not loaded in tools/voice/export-narration.html, so its lessons would get no recorded voice")
 
     print(f"rules: {len(files)} tracked files checked")
     if failures:
