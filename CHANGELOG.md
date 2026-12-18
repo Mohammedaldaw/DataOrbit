@@ -10,7 +10,7 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 - More checks on every pull request: repository rules, an accessibility and layout audit, a Docker smoke test, a trick-question append check, a plain-title check, and screenshots of changed lessons for review.
 - Deploys to GitHub Pages after checks pass on `main`; version tags create a GitHub Release and publish the Docker image to GHCR.
 - Narration recordings are published as a release asset, with `tools/voice/get_audio.py` and `get-audio.ps1` to download them.
-- Planet D app icon in the brand colours, and the brand palette documented for contributors.
+- Planet D icon in the brand colours for the app, the site header and the browser tab, and the brand palette documented for contributors.
 - Claude Code setup: shared settings, path-scoped rules, and the `/repo-architect` skill for keeping the folder layout clean.
 
 ### Changed

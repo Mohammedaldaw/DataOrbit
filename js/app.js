@@ -204,7 +204,7 @@
   function header(active) {
     return `<a class="skip-link" href="#main">Skip to content</a>
     <header class="top">
-      <a class="brand" href="#/"><span class="brand-mark">${icon('orbit', 18)}</span><span>DataOrbit</span></a>
+      <a class="brand" href="#/"><span class="brand-mark"><svg aria-hidden="true" focusable="false" viewBox="48 40 176 176" width="15" height="15" fill="currentColor"><path fill-rule="evenodd" d="M48 40H136A88 88 0 0 1 136 216H48ZM184 128A48 48 0 1 0 88 128A48 48 0 1 0 184 128Z"/><circle cx="136" cy="128" r="20"/></svg></span><span>DataOrbit</span></a>
       <nav class="topnav" aria-label="Main">
         <a href="#/" class="${active === 'learn' ? 'on' : ''}">${icon('layers', 15)} ${t('learn')}</a>
         <a href="#/map" class="${active === 'map' ? 'on' : ''}">${icon('dag', 15)} ${t('map')}</a>
