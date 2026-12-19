@@ -24,6 +24,12 @@
 
   function htmlBg(el) {
     const stack = [];
+    // The map's selected mode gets its colour from a pill that slides behind it, not from a parent.
+    const ink = el.matches('.cmap-modes [aria-selected=true]') && el.parentElement.querySelector('.cmap-modes-ink');
+    if (ink) {
+      const i = ink.getBoundingClientRect(), r = el.getBoundingClientRect();
+      if (i.left <= r.left + 2 && i.right >= r.right - 2) stack.push(rgb(getComputedStyle(ink).backgroundColor));
+    }
     for (let e = el; e && e.nodeType === 1; e = e.parentElement) {
       const c = rgb(getComputedStyle(e).backgroundColor);
       if (c && c.a > 0) { stack.push(c); if (c.a >= 1) break; }
@@ -212,7 +218,32 @@
     const themeBefore = document.documentElement.dataset.theme;
     for (const theme of opts.themes) {
       document.documentElement.dataset.theme = theme;
-      for (const route of ['#/', '#/cheatsheet']) { location.hash = route; await sleep(150); all.push(...page(`${theme} ${route}`)); }
+      const labs = window.DE_SQL ? ['#/practice', '#/practice/sql', '#/practice/sql/free', '#/practice/sql/fan-out'] : [];
+      for (const route of ['#/', '#/cheatsheet', '#/map', '#/review', ...labs]) { location.hash = route; await sleep(150); all.push(...page(`${theme} ${route}`)); }
+      // the SQL lab: every step of a finished query
+      if (labs.length) {
+        location.hash = '#/practice/sql/free'; await sleep(150);
+        for (const c of document.querySelectorAll('.sq-chip')) { c.click(); await sleep(60); all.push(...page(`${theme} sql step ${c.textContent}`)); }
+      }
+      // the pipeline lab: every incident before, at the end of the failing run, and while fixing it
+      if (window.DE_PIPES) for (const r of ['', ...window.DE_PIPES.map(c => '/' + c.id)]) {
+        location.hash = '#/practice/pipeline' + r; await sleep(150); all.push(...page(`${theme} #/practice/pipeline${r}`));
+        if (!r) continue;
+        document.querySelector('[data-a="end"]').click(); document.querySelector('[data-d]').click(); document.querySelector('[data-a="hint"]').click();
+        await sleep(60); all.push(...page(`${theme} pipeline ${r.slice(1)} after the run`));
+      }
+      // the modeling lab: every exercise at the start, with everything in the first table, and solved
+      if (window.DE_MODELS) for (const x of [null, ...window.DE_MODELS]) {
+        location.hash = '#/practice/model' + (x ? '/' + x.id : ''); await sleep(150); all.push(...page(`${theme} model ${x ? x.id : 'list'}`));
+        if (!x) continue;
+        const put = (k, t) => { document.querySelector(`[data-c="${k}"]`).click(); document.querySelector(`[data-drop="${t}"]`).click(); }, want = x.cards ? Object.fromEntries(x.cards.map((c, i) => [i, c[1]])) : x.place;
+        document.querySelector(`[data-g="${x.grain.right}"]`).click();
+        for (const at of [() => x.tables[0].id, k => want[k]]) {
+          for (const k in want) put(k, at(k));
+          document.querySelector('[data-a="check"]').click(); await sleep(60); all.push(...page(`${theme} model ${x.id} checked`));
+        }
+        await sleep(2000);   // the rows finish moving
+      }
       for (const l of window.DE_LESSONS) {
         location.hash = '#/lesson/' + l.id; await sleep(150);
         const steps = document.querySelectorAll('.tl-step');

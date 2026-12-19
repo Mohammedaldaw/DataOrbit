@@ -53,6 +53,18 @@ jobs:
       - name: Validator, concept map, narration lint, English only
         run: python tools/ci/check.py
 
+      - name: SQL lab engine against SQLite, and every challenge
+        run: python tools/ci/sql.py
+
+      - name: Pipeline lab rules, and every incident
+        run: python tools/ci/pipeline.py
+
+      - name: Modeling lab, every column in every table
+        run: python tools/ci/model.py
+
+      - name: Practice page in a real browser
+        run: python tools/ci/practice.py
+
       - name: Trick questions only appended
         if: github.event_name == 'pull_request'
         run: |

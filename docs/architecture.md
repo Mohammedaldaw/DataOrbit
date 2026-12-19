@@ -31,6 +31,18 @@ Two other pages load the same files and must stay in step (`tools/ci/rules.py` c
 3. `app.js` renders the lesson. Going to step N replays steps 1 to N-1, so step state is cumulative.
 4. When a recorded clip exists in `DE_AUDIO` and its text hash matches the current narration, the player plays it; otherwise it shows captions. That is why text edits are safe before audio is regenerated.
 
+## The Practice page
+
+`#/practice` lists the labs, and `#/practice/<lab>/<item>` opens one. A lab pushes an object onto `window.DE_LABS` (the fields are described above `renderPractice` in `js/app.js`), and `app.js` mounts and unmounts it. Solved items are saved as FSRS cards, so they come back like quiz questions, on the Review page. Why the labs work the way they do, and what to build next: `research/interactive-learning/report.md`.
+
+The lab files load after the runtime helpers (step 7) and before the concept map.
+
+**SQL lab.** `js/sql-data.js` holds the tables and challenges, and `js/sql-lab.js` draws the page. `js/sql-engine.js` parses a query, runs the clauses in the order a database does, and keeps the rows after each one. It follows PostgreSQL where databases differ, and refuses what it does not support with a plain sentence. `tools/ci/sql.py` compares it with SQLite on hundreds of queries. Each answer is checked on the visible rows and on a hidden second data set, so typing the answer by hand does not pass. To add a challenge, append it to `js/sql-data.js`; `sql.py` checks that its solution is right and its usual mistake is wrong.
+
+**Pipeline lab.** `js/pipe-sim.js` simulates a queue with partitions, a consumer group, saved positions, crashes, retries and event-time windows, one second at a time. It is deterministic: the same settings always give the same run, so a fix is compared on the same orders. `js/pipe-lab.js` draws the recorded run on a canvas and tells it in words underneath. `js/pipe-data.js` holds the incidents; `tools/ci/pipeline.py` checks that each one fails at the start, passes with its fix and still fails with the tempting fix, and tries the simulator's rules on hundreds of random settings.
+
+**Modeling lab.** `js/model-data.js` holds one wide table per exercise and the tables it should become. `js/model-check.js` judges a column from the rows: it either clashes (one row would need two values) or repeats (stored, or added up, too often). `js/model-lab.js` is the page, and answers one report question from the wide table and from the finished model with the SQL lab's engine. `tools/ci/model.py` tries every column in every table. When you add an exercise, the sample rows must show why each wrong table is wrong, and that check tells you when they do not.
+
 ## Narration audio pipeline (maintainer only)
 
 `tools/voice/gen-voice.ps1` reads `export-narration.html`, synthesizes changed lines with the local TTS setup in the sibling `tts-lab` folder, and writes `audio/en/<lesson>/<step>.wav` and `audio/manifest*`. `align-words.ps1` (with `align_words.py`) writes word timings to `audio/words*`. Recordings are not committed: `publish-audio.ps1` attaches them to a GitHub Release as `dataorbit-audio-en.zip`, and `get-audio.ps1` / `get_audio.py` download them. Run the generators only when the maintainer says "generate".

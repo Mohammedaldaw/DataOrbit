@@ -51,6 +51,7 @@
     key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m11 12 9-9M16 7l3 3"/>',
     filter: '<path d="M3 4h18l-7 8v7l-4 2v-9z"/>',
     snow: '<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7"/>',
+    practice: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7.5 9.5l3 2.5-3 2.5M13 15h4"/>',
     star: '<path d="m12 2 3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z"/>'
   };
 
