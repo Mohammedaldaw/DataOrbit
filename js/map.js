@@ -601,8 +601,12 @@
         }
         const w13 = Math.max(...lines.map(wOf));
         const size = clamp(Math.min(13 * room / w13, 11 + 5 * k), 8.5, 16), w = w13 * size / 13 + 8;   // grows a little as you zoom in
-        const rect = [sx + pad, sy + pad, sx + pad + w, sy + pad + size * 1.3 * lines.length + size * 0.3];
-        titles.push([rect, lines, c, size]); placed.push(rect);
+        const tall = size * 1.3 * lines.length + size * 0.3;
+        // on a small screen the strip above the first nodes is thinner than the title, so the title moves up
+        // and sits across the card's top edge, like the name on a form, instead of covering them
+        const first = obstacles.reduce((m, o) => o[4].c === c && o[0] < sx + pad + w && o[2] > sx + pad ? Math.min(m, o[1]) : m, Infinity);
+        const ty = Math.min(sy + pad, Math.max(first - tall - 2, sy - tall + 4)), rect = [sx + pad, ty, sx + pad + w, ty + tall];
+        titles.push([rect, lines, c, size, ty < sy]); placed.push(rect);
       });
     }
     const spotsFor = (n, x, y, r, w, h, gap) => [
@@ -670,7 +674,8 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '700 12.5px Inter, system-ui, sans-serif';
     if ('letterSpacing' in ctx) ctx.letterSpacing = '1.6px';
-    titles.forEach(([r, lines, c, size]) => {
+    titles.forEach(([r, lines, c, size, across]) => {
+      if (across) { ctx.globalAlpha = ta; ctx.fillStyle = S.col.bg; ctx.fillRect(r[0] - 4, r[1], r[2] - r[0] + 2, r[3] - r[1]); }
       ctx.font = `700 ${size.toFixed(1)}px Inter, system-ui, sans-serif`;
       if ('letterSpacing' in ctx) ctx.letterSpacing = (1.6 * size / 13).toFixed(2) + 'px';
       ctx.globalAlpha = ta; ctx.fillStyle = S.col.cl[c];
