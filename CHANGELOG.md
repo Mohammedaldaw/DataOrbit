@@ -5,6 +5,7 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- A Practice page with a SQL lab: 28 challenges where you watch your own rows move through every clause. Answers are checked on a second set of data, and solved challenges come back on the review schedule.
 - Open-source repository setup: licenses (PolyForm Noncommercial 1.0.0 for code, CC BY-NC-SA 4.0 for content), contributor guide and agreement, code of conduct, security policy, issue and pull request templates.
 - Continuous integration: the lesson validator, concept map audit and narration lint run in a headless browser on every pull request.
 - More checks on every pull request: repository rules, an accessibility and layout audit, a Docker smoke test, a trick-question append check, a plain-title check, and screenshots of changed lessons for review.
@@ -19,6 +20,7 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 - The Windows launcher opens the running site instead of failing when port 8765 is already served.
 
 ### Fixed
+- Phone pages no longer scroll sideways: the header keeps every section as an icon, wide tables scroll on their own, and long code wraps.
 - The voice export page skipped the 12 lessons added in the upgrade, so regenerating audio would have left them silent. `rules.py` now checks it.
 
 ### Removed
