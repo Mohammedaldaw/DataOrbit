@@ -1,4 +1,4 @@
-/* DataOrbit concept map (the Map tab). Data: js/graph-data.js.
+/* DataOrbit concept map (the Map tab). Data: js/graph-data.js. Positions and link routes: js/map-layout.js.
    A living network on a canvas: a soft physics simulation keeps every node drifting, sparks travel along links,
    and clicking a concept fires waves outward the way a neuron excites its neighbours (spreading activation).
    Modes: Explore, Problems (start from a business problem), Paths (playable goal walkthroughs, recordable),
@@ -39,6 +39,8 @@
   const strHash = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
   const firstSentence = s => (String(s || '').match(/^.*?[.!?](\s|$)/) || [String(s || '')])[0].trim();
   const qp = (a, c, b, t) => (1 - t) * (1 - t) * a + 2 * (1 - t) * t * c + t * t * b;
+  const Layout = window.DEMapLayout;
+  const laidOut = [];   // one layout per arrangement; neither changes while the page is open, so compute each once
   const other = (e, n) => e.a === n ? e.b : e.a;
 
   /* ---------------- graph ---------------- */
@@ -63,50 +65,14 @@
   }
 
   /* ---------------- layout ----------------
-     An organized grid, not a floating cloud. Each module is a card; its lessons sit in a grid in learning order
-     (left to right, top to bottom), and each lesson's concepts fan out above it. Business problems get their own
-     column on the left, because a real engineer starts from what hurts. Every node has a fixed home; physics only
-     adds a gentle sway around it and an elastic return after you drag a node away. */
-  const SLOT_W = 380, SLOT_H = 340, PAD = 80, TITLE_H = 84, GAP = 150, FOOT = 70;   // PAD/FOOT: room inside the card for edge labels
-  const ROWS = [['foundations', 'modeling', 'pipelines', 'interviews'], ['streaming', 'storage', 'quality', 'ai']];
+     An organized grid, not a floating cloud: js/map-layout.js gives every node a fixed home and every link a route
+     around the things in its way. Physics only adds a gentle sway and an elastic return after you drag a node away. */
   function layout() {
-    const lessonsOf = c => S.nodes.filter(n => n.kind === 'lesson' && n.c === c).sort((a, b) => a.ord - b.ord);
-    const colsFor = n => n >= 7 ? 4 : n >= 3 ? 3 : Math.max(1, n);
-    const dims = {};
-    ROWS.flat().forEach(c => { const n = lessonsOf(c).length, cols = colsFor(n), rows = Math.ceil(n / cols);
-      dims[c] = { cols, rows, w: Math.max(cols * SLOT_W + PAD * 2, 820), h: TITLE_H + rows * SLOT_H + FOOT }; });   // 820: room for the longest module title
-    const rowW = ROWS.map(r => r.reduce((s, c) => s + dims[c].w, 0) + GAP * (r.length - 1));
-    const rowH = ROWS.map(r => Math.max(...r.map(c => dims[c].h)));
-    const maxW = Math.max(...rowW);
-    S.cells = {};
-    let y = 0;
-    ROWS.forEach((r, ri) => {
-      const extra = (maxW - rowW[ri]) / r.length;   // stretch shorter rows so both rows share the same edges
-      let x = 0;
-      r.forEach(c => {
-        const d = dims[c], w = d.w + extra;
-        S.cells[c] = { x0: x, y0: y, x1: x + w, y1: y + rowH[ri], label: S.cl[c].label };
-        const ls = lessonsOf(c), slotW = (w - PAD * 2) / d.cols;
-        ls.forEach((L, i) => {
-          const col = i % d.cols, row = Math.floor(i / d.cols);
-          L.hx = x + PAD + col * slotW + slotW / 2;
-          L.hy = y + TITLE_H + row * SLOT_H + SLOT_H * 0.64;
-        });
-        x += w + GAP;
-      });
-      y += rowH[ri] + GAP;
-    });
-    // concepts: a fan above their lesson, wider when there are more of them
-    S.nodes.filter(n => n.kind === 'lesson').forEach(L => {
-      const cs = S.nodes.filter(n => n.kind === 'concept' && n.l === L.id);
-      const m = cs.length, R = 108 + 9 * Math.max(0, m - 2), step = Math.min(0.78, 2.5 / Math.max(m, 1));
-      cs.forEach((cn, i) => { const a = -Math.PI / 2 + (i - (m - 1) / 2) * step; cn.hx = L.hx + Math.cos(a) * R; cn.hy = L.hy + Math.sin(a) * R; });
-    });
-    // business problems: one tidy column, left of everything
-    const probs = S.nodes.filter(n => n.kind === 'problem');
-    const totalH = y - GAP, colW = 760, x0 = -colW - GAP, spacing = (totalH - TITLE_H - PAD) / probs.length;
-    S.cells.problem = { x0, y0: 0, x1: x0 + colW, y1: totalH, label: 'Business problems' };
-    probs.forEach((p, i) => { p.hx = x0 + 60; p.hy = TITLE_H + spacing * (i + 0.5); });
+    const which = Math.max(0, Layout.pick(S.nodes, G.clusters, S.W, S.H - 130));   // 130: the toolbar and legend
+    const laid = laidOut[which] = laidOut[which] || Layout.compute(S.nodes, S.links, G.clusters, which);
+    S.cells = laid.cells;
+    S.nodes.forEach(n => { [n.hx, n.hy] = laid.home[n.id]; n.side = laid.sides[n.id]; n.hang = laid.hang[n.id] || 0; });
+    S.links.forEach((e, i) => { e.path = laid.paths[i]; });
     // start each node at its card's centre, so the opening animation blooms outward into the grid
     S.nodes.forEach(n => {
       const cell = S.cells[n.c];
@@ -253,25 +219,40 @@
   }
 
   /* ---------------- drawing ---------------- */
-  function edgeGeom(a, b, bend) {
-    const dx = b.x - a.x, dy = b.y - a.y;
-    return { ax: a.x, ay: a.y, bx: b.x, by: b.y, cx: (a.x + b.x) / 2 - dy * bend, cy: (a.y + b.y) / 2 + dx * bend, len: Math.hypot(dx, dy) || 1 };
+  // A line is { pts, frac, len }: its points, how far along each one is (0 to 1), and its length.
+  function edgeGeom(a, b, bend) {   // a simple curve between two nodes, for lines that have no route of their own
+    const dx = b.x - a.x, dy = b.y - a.y, cx = (a.x + b.x) / 2 - dy * bend, cy = (a.y + b.y) / 2 + dx * bend, pts = [];
+    for (let i = 0; i <= 24; i++) pts.push([qp(a.x, cx, b.x, i / 24), qp(a.y, cy, b.y, i / 24)]);
+    return Layout.measure(pts);
+  }
+  // A link's route, stretched to wherever its two nodes are right now (swaying, or dragged away from home).
+  function linkGeom(e) {
+    const { a, b, path } = e;
+    if (!path || a.pin || b.pin) return edgeGeom(a, b, e.bend);
+    const ax = a.x - a.hx, ay = a.y - a.hy, bx = b.x - b.hx, by = b.y - b.hy;
+    if (Math.abs(ax) + Math.abs(ay) + Math.abs(bx) + Math.abs(by) < 0.6) return path;
+    const pts = path.pts.map((p, i) => { const t = path.frac[i], u = 1 - t; return [p[0] + ax * u + bx * t, p[1] + ay * u + by * t]; });
+    return { pts, frac: path.frac, len: path.len };
+  }
+  function pointAt(g, t) {
+    t = clamp(t, 0, 1);
+    let lo = 1, hi = g.frac.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (g.frac[m] < t) lo = m + 1; else hi = m; }
+    const f0 = g.frac[lo - 1], f = (t - f0) / (g.frac[lo] - f0 || 1), p = g.pts[lo - 1], q = g.pts[lo];
+    return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
   }
   function strokeCurve(ctx, g, from, to) {
-    ctx.beginPath();
-    if (from === 0 && to === 1) { ctx.moveTo(g.ax, g.ay); ctx.quadraticCurveTo(g.cx, g.cy, g.bx, g.by); }
-    else {
-      const steps = 24; ctx.moveTo(qp(g.ax, g.cx, g.bx, from), qp(g.ay, g.cy, g.by, from));
-      for (let i = 1; i <= steps; i++) { const t = from + (to - from) * i / steps; ctx.lineTo(qp(g.ax, g.cx, g.bx, t), qp(g.ay, g.cy, g.by, t)); }
-    }
+    const s = pointAt(g, from), e = pointAt(g, to);
+    ctx.beginPath(); ctx.moveTo(s[0], s[1]);
+    for (let i = 0; i < g.pts.length; i++) if (g.frac[i] > from && g.frac[i] < to) ctx.lineTo(g.pts[i][0], g.pts[i][1]);
+    ctx.lineTo(e[0], e[1]);
     ctx.stroke();
   }
   // A notched arrowhead whose tip touches the target node, outlined in the background colour so it reads on top of
-  // other lines. Its direction comes from the curve's exact tangent, so it always points into the node.
+  // other lines. It points along the last stretch of the line, so it always points into the node.
   function arrowHead(ctx, g, tEnd, size, color, k) {
-    const x = qp(g.ax, g.cx, g.bx, tEnd), y = qp(g.ay, g.cy, g.by, tEnd);
-    const dx = 2 * (1 - tEnd) * (g.cx - g.ax) + 2 * tEnd * (g.bx - g.cx), dy = 2 * (1 - tEnd) * (g.cy - g.ay) + 2 * tEnd * (g.by - g.cy);
-    const ang = Math.atan2(dy, dx), w = 0.42;
+    const [x, y] = pointAt(g, tEnd), [qx, qy] = pointAt(g, Math.max(0, tEnd - size * 0.7 / g.len));
+    const ang = Math.atan2(y - qy, x - qx), w = 0.42;
     const bx = x - Math.cos(ang) * size * 0.68, by = y - Math.sin(ang) * size * 0.68;   // the notch
     ctx.beginPath();
     ctx.moveTo(x, y);
@@ -287,11 +268,26 @@
   // A second head near the start of a link, used on links leaving the node you are looking at:
   // the far end may be off screen, so this shows "out" right where your eye is.
   function arrowNear(ctx, g, ra, size, color, k) {
+    if (g.len < size * 7) return;   // a short link shows its real head already
     const t = clamp((ra + size * 2.8) / g.len, 0.05, 0.45);
     arrowHead(ctx, g, t, size, color, k);
   }
   // how far back along the curve (as a fraction) the line should stop, so it ends inside the arrowhead's notch
   const arrowBack = (g, size) => (size * 0.6) / g.len;
+  // Where a link's type chip goes: as near the middle as it can be while staying on screen and off nodes and other chips.
+  function chipSpot(g, k) {
+    let first = null;
+    for (const t of [0.5, 0.42, 0.58, 0.34, 0.66, 0.27, 0.73, 0.2, 0.8]) {
+      const p = pointAt(g, t), [sx, sy] = toScreen(p[0], p[1]), box = [sx - 34, sy - 11, sx + 34, sy + 11];
+      if (sx < 40 || sx > S.W - 40 || sy < 70 || sy > S.H - 70) continue;
+      first = first || [p, box];
+      if (S.chips.some(c => overlaps(c, box))) continue;
+      if (S.nodes.some(n => { const [nx, ny] = toScreen(n.x, n.y), r = nodeR(n, k) * k + 4; return nx + r > box[0] && nx - r < box[2] && ny + r > box[1] && ny - r < box[3]; })) continue;
+      S.chips.push(box); return p;
+    }
+    if (first) S.chips.push(first[1]);
+    return first ? first[0] : pointAt(g, 0.5);
+  }
   function chip(ctx, x, y, text, color, alpha, k) {
     ctx.font = `600 ${10.5 / k}px Inter, system-ui, sans-serif`;
     const w = ctx.measureText(text).width + 12 / k, h = 17 / k;
@@ -330,7 +326,13 @@
     S.intro = intro;   // cluster titles are drawn in the label pass, so they take part in the overlap check
 
     // links
-    S.heads = [];
+    S.heads = []; S.chips = [];
+    const me = S.hover || S.sel;
+    if (me && me.side === 0) {   // chips leave room for the name of the node you are looking at
+      const [sx, sy] = toScreen(me.x, me.y), hw = me.label.length * 4.4 + 8, top = sy + nodeR(me, k) * k;
+      S.chips.push([sx - hw, top, sx + hw, top + 32]);
+    }
+    const chips = [];   // drawn after every line, so no line crosses a chip
     for (const e of S.links) {
       const rev = S.t0 == null ? 0 : E.inOutCubic(clamp((now - S.t0 - Math.max(e.a.delay, e.b.delay) - 380) / 850, 0, 1));
       const show = e.chShow ? E.inOutCubic(clamp((now - e.chShow) / 900, 0, 1)) : 0;
@@ -341,7 +343,7 @@
       const cross = e.a.c !== e.b.c ? 0.14 : 1;   // links between clusters stay faint until you focus on them
       const alpha = (base * cross + 0.72 * e.hl) * (1 - 0.82 * dimE) * vis;
       if (alpha < 0.01) continue;
-      const g = edgeGeom(e.a, e.b, e.bend), c = e.chShow ? col.accent : col.lt[e.t], T = TYPES[e.t];
+      const g = linkGeom(e), c = e.chShow ? col.accent : col.lt[e.t], T = TYPES[e.t];
       const tEnd = 1 - (nodeR(e.b, k) * e.b.sc + 3 / k) / g.len;
       const aSize = (7 + 17 * e.hl) / k;   // 7 px at rest, 24 px when the link is highlighted
       const lineEnd = T.arrow ? tEnd - arrowBack(g, aSize) : 1;
@@ -363,21 +365,26 @@
         ctx.globalAlpha = alpha;
       }
       if (e.hl > 0.25 || show > 0.5) {
-        const mx = qp(g.ax, g.cx, g.bx, 0.5), my = qp(g.ay, g.cy, g.by, 0.5);
-        chip(ctx, mx, my, T.label, c, Math.max(e.hl, show) * (1 - 0.8 * dimE), k);
+        const [mx, my] = chipSpot(g, k);
+        chips.push([mx, my, T.label, c, Math.max(e.hl, show) * (1 - 0.8 * dimE)]);
       }
       ctx.globalAlpha = 1;
     }
+    chips.forEach(([x, y, text, c, a]) => {
+      chip(ctx, x, y, text, c, a, k);
+      const [sx, sy] = toScreen(x, y); S.heads.push([sx - 32, sy - 10, sx + 32, sy + 10]);   // names keep clear of chips too
+    });
 
     // goal path: a glowing highway that draws itself between consecutive stops
     if (S.path) S.path.edges.forEach(pe => {
       const p = E.inOutCubic(clamp((now - pe.t0) / 900, 0, 1));
-      const g = edgeGeom(pe.a, pe.b, 0.18);
+      const g = pe.link ? linkGeom(pe.link) : edgeGeom(pe.a, pe.b, 0.18), rev = pe.link && pe.link.a !== pe.a;
+      const line = () => rev ? strokeCurve(ctx, g, 1 - p, 1) : strokeCurve(ctx, g, 0, p);
       ctx.strokeStyle = col.accent; ctx.setLineDash([]);
-      ctx.globalAlpha = 0.18; ctx.lineWidth = 12 / k; strokeCurve(ctx, g, 0, p);
+      ctx.globalAlpha = 0.18; ctx.lineWidth = 12 / k; line();
       ctx.globalAlpha = 0.95; ctx.lineWidth = 3 / k;
-      if (p >= 1 && !S.calm) { ctx.setLineDash([10 / k, 8 / k]); ctx.lineDashOffset = -now * 0.04 / k; }
-      strokeCurve(ctx, g, 0, p);
+      if (p >= 1 && !S.calm) { ctx.setLineDash([10 / k, 8 / k]); ctx.lineDashOffset = (rev ? 1 : -1) * now * 0.04 / k; }
+      line();
       ctx.setLineDash([]); ctx.globalAlpha = 1;
     });
 
@@ -393,7 +400,7 @@
         strokeCurve(ctx, g, 0, p * (TYPES[u.t].arrow ? tEnd - arrowBack(g, aSize) : 1));
         ctx.setLineDash([]);
         if (p >= 1 && TYPES[u.t].arrow) arrowHead(ctx, g, tEnd, aSize, c, k);
-        if (p >= 1) chip(ctx, qp(g.ax, g.cx, g.bx, 0.5), qp(g.ay, g.cy, g.by, 0.5), TYPES[u.t].label, c, fade, k);
+        if (p >= 1) chip(ctx, ...pointAt(g, 0.5), TYPES[u.t].label, c, fade, k);
         ctx.globalAlpha = 1;
       });
       if (S.linkDrag) {   // rubber band that sags a little, like a cable
@@ -411,10 +418,10 @@
       const p = clamp((now - s.t0) / s.dur, 0, 1), fade = p >= 1 ? 1 - clamp(((now - s.t0) / s.dur - 1) / 0.25, 0, 1) : 1;
       const vis = Math.max(s.e.a.sc, 0) * (1 - Math.max(s.e.a.dim, s.e.b.dim) * 0.85);
       if (vis < 0.05) continue;
-      const g = edgeGeom(s.e.a, s.e.b, s.e.bend);
+      const g = linkGeom(s.e);
       for (let i = 5; i >= 0; i--) {
         let t = E.inOutCubic(clamp(p - i * 0.035, 0, 1)); if (!s.fwd) t = 1 - t;
-        const x = qp(g.ax, g.cx, g.bx, t), y = qp(g.ay, g.cy, g.by, t);
+        const [x, y] = pointAt(g, t);
         const r = (2.6 + 2.4 * s.a) * (1 - i * 0.14) / k;
         if (i === 0) {
           const gr = ctx.createRadialGradient(x, y, 0, x, y, r * 4.5);
@@ -594,23 +601,30 @@
         }
         const w13 = Math.max(...lines.map(wOf));
         const size = clamp(Math.min(13 * room / w13, 11 + 5 * k), 8.5, 16), w = w13 * size / 13 + 8;   // grows a little as you zoom in
-        const rect = [sx + pad, sy + pad, sx + pad + w, sy + pad + size * 1.3 * lines.length + size * 0.3];
-        titles.push([rect, lines, c, size]); placed.push(rect);
+        const tall = size * 1.3 * lines.length + size * 0.3;
+        // on a small screen the strip above the first nodes is thinner than the title, so the title moves up
+        // and sits across the card's top edge, like the name on a form, instead of covering them
+        const first = obstacles.reduce((m, o) => o[4].c === c && o[0] < sx + pad + w && o[2] > sx + pad ? Math.min(m, o[1]) : m, Infinity);
+        const ty = Math.min(sy + pad, Math.max(first - tall - 2, sy - tall + 4)), rect = [sx + pad, ty, sx + pad + w, ty + tall];
+        titles.push([rect, lines, c, size, ty < sy]); placed.push(rect);
       });
     }
-    const spotsFor = (x, y, r, w, h, gap) => [
-      [x - w / 2, y + r + gap], [x + r + gap, y - h / 2], [x - r - gap - w, y - h / 2], [x - w / 2, y - r - gap - h]
+    const spotsFor = (n, x, y, r, w, h, gap) => [
+      [x - w / 2, y + r + gap + drop(n, r)], [x + r + gap, y - h / 2], [x - r - gap - w, y - h / 2], [x - w / 2, y - r - gap - h],
+      [x - w / 2, y + r + gap]   // 4: right under the node, even if that hides a concept of its own
     ];
     // Labels below or above a node may slide sideways to stay inside the card (a node near the card's edge
     // would otherwise lose its name), as long as the label still sits under or over the node.
     const slide = (si, lx, w, x, r, box) => {
-      if (!box || (si !== 0 && si !== 3)) return lx;
+      if (!box || si === 1 || si === 2) return lx;
       const lo = Math.max(box[0], x + r - w + 4), hi = Math.min(box[2] - w, x - r - 4);
       return lo <= hi ? clamp(lx, lo, hi) : lx;
     };
+    // Zoomed out, a lesson's name moves from under its dot to under its whole orbit, so it never hides its own concepts.
+    const drop = (n, r) => n.hang > 0 && n.h < 0.3 ? clamp((0.62 - k) / 0.2, 0, 1) * Math.max(0, n.hang * k + 5 - r) : 0;
     const tryPlace = (n, x, y, r, size, lh, box, order, opts) => {
       for (const [lines, tw] of labelShapes(ctx, n, size)) {   // one line first; two lines only if one line fits nowhere
-        const w = tw + 14, h = lines.length * lh + 8, spots = spotsFor(x, y, r, w, h, 5);
+        const w = tw + 14, h = lines.length * lh + 8, spots = spotsFor(n, x, y, r, w, h, 5);
         for (const si of order) {
           const ly = spots[si][1], lx = slide(si, spots[si][0], w, x, r, box), dx = lx - spots[si][0];
           // a label already showing in this spot gets a few pixels of slack, so drift alone never flips it off and on
@@ -628,31 +642,40 @@
     for (const [pri, n] of cand) {
       const [x, y] = toScreen(n.x, n.y), r = n.drawR * k;
       const size = labelSize(n, k), lh = size * 1.25, box = boxOf(n);
-      // preferred spot first: lessons below, concepts above (they fan out above their lesson), problems to the right
-      const pref = n.kind === 'concept' ? [3, 1, 2, 0] : n.kind === 'problem' ? [1, 0, 3, 2] : [0, 1, 2, 3];
-      const order = (n.lblPos != null ? [n.lblPos, ...pref] : pref).filter((v, i, a) => a.indexOf(v) === i);
+      // preferred spot first: the side facing away from the lesson (js/map-layout.js), then the others
+      const pref = [n.side, ...(n.side === 0 ? [3, 1, 2] : n.side === 3 ? [0, 1, 2] : [3, 0, 3 - n.side])];
+      if (n.kind === 'lesson') pref.push(4);
+      // keep the current spot so names don't jump around, unless the zoom has changed enough to choose again
+      const settled = Math.abs(S.tgt.k / k - 1) < 0.01, stale = settled && n.lblK && Math.abs(n.lblK / k - 1) > 0.12;
+      if (stale || !n.lblK) n.lblK = k;
+      const order = (n.lblPos != null && !stale ? [n.lblPos, ...pref] : pref).filter((v, i, a) => a.indexOf(v) === i);
       const named = pri >= 60;   // hovered, selected, or part of the group you are focusing on: these must be named
       let got = tryPlace(n, x, y, r, size, lh, box, order, {});
       // a focused node may let its label sit over an arrowhead rather than go unnamed
       if (!got && named) got = tryPlace(n, x, y, r, size, lh, box, order, { heads: true });
-      if (!got && named) {   // last resort: its preferred spot, slid inside the card
-        const [lines, tw] = labelShapes(ctx, n, size)[labelShapes(ctx, n, size).length - 1];
-        const w = tw + 14, h = lines.length * lh + 8, si = pref.find(s => s === 0 || s === 3) ?? 0, sp = spotsFor(x, y, r, w, h, 5)[si];
-        const lx = box ? clamp(sp[0], box[0], Math.max(box[0], box[2] - w)) : sp[0];
-        got = { si, lines, w, h, dx: lx - sp[0] };
+      if (!got && named) {   // last resort: whichever spot covers the least of the names already placed, slid inside the card
+        let least = Infinity;
+        for (const [lines, tw] of labelShapes(ctx, n, size)) for (const si of pref) {
+          const w = tw + 14, h = lines.length * lh + 8, sp = spotsFor(n, x, y, r, w, h, 5)[si];
+          const lx = box ? clamp(sp[0], box[0], Math.max(box[0], box[2] - w)) : sp[0], ly = sp[1];
+          const hidden = placed.reduce((s, p) => s + Math.max(0, Math.min(p[2], lx + w) - Math.max(p[0], lx)) * Math.max(0, Math.min(p[3], ly + h) - Math.max(p[1], ly)), 0)
+            + obstacles.reduce((s, o) => s + (o[4].dim < 0.5 && overlaps(o, [lx, ly, lx + w, ly + h]) ? w * h : 0), 0);   // and stay off the nodes in focus
+          if (hidden < least - 1) { least = hidden; got = { si, lines, w, h, dx: lx - sp[0] }; }
+        }
       }
       // minimum dwell: a label that just appeared stays at least 1.5 s, one that just hid stays hidden 0.8 s
       if (!got && n.lblOn && S.now - n.lblSince < 1500 && n.lblRect) got = { si: n.lblPos, lines: n.lblLines, w: n.lblRect[2], h: n.lblRect[3], dx: n.lblDx || 0 };
       if (got && !n.lblOn && S.now - (n.lblSince || -1e9) < 800 && !named) got = null;
       if (!got) continue;
-      const sp = spotsFor(x, y, r, got.w, got.h, 5)[got.si], lx = sp[0] + got.dx, ly = sp[1];
+      const sp = spotsFor(n, x, y, r, got.w, got.h, 5)[got.si], lx = sp[0] + got.dx, ly = sp[1];
       n.lblRect = [lx, ly, got.w, got.h]; n.lblPos = got.si; n.lblDx = got.dx; n.lblLines = got.lines; n.lblSize = size; n.lblT = 1;
       placed.push([lx - 3, ly - 2, lx + got.w + 3, ly + got.h + 2]);
     }
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.font = '700 12.5px Inter, system-ui, sans-serif';
     if ('letterSpacing' in ctx) ctx.letterSpacing = '1.6px';
-    titles.forEach(([r, lines, c, size]) => {
+    titles.forEach(([r, lines, c, size, across]) => {
+      if (across) { ctx.globalAlpha = ta; ctx.fillStyle = S.col.bg; ctx.fillRect(r[0] - 4, r[1], r[2] - r[0] + 2, r[3] - r[1]); }
       ctx.font = `700 ${size.toFixed(1)}px Inter, system-ui, sans-serif`;
       if ('letterSpacing' in ctx) ctx.letterSpacing = (1.6 * size / 13).toFixed(2) + 'px';
       ctx.globalAlpha = ta; ctx.fillStyle = S.col.cl[c];
@@ -668,7 +691,7 @@
       if (n.lblA < 0.02 || !n.lblRect) continue;
       // keep the faded label glued to its node while it fades out
       const [x, y] = toScreen(n.x, n.y), r = n.drawR * k, [, , w, h] = n.lblRect, gap = 5;
-      const spot0 = [[x - w / 2, y + r + gap], [x + r + gap, y - h / 2], [x - r - gap - w, y - h / 2], [x - w / 2, y - r - gap - h]][n.lblPos || 0];
+      const spot0 = spotsFor(n, x, y, r, w, h, gap)[n.lblPos || 0];
       const spot = [spot0[0] + (n.lblDx || 0), spot0[1]];
       const a = n.lblA * Math.max(n.drawA, n.h > 0.3 ? 1 : 0);
       const hot = n.h > 0.3, c = S.col.cl[n.c];
@@ -1011,7 +1034,10 @@
     if (i < 0) i = 0;
     P.i = i;
     P.edges = P.edges.filter(pe => pe.idx < i);
-    if (i > 0 && !P.edges.some(pe => pe.idx === i - 1)) P.edges.push({ a: P.nodes[i - 1], b: P.nodes[i], t0: S.now, idx: i - 1 });
+    if (i > 0 && !P.edges.some(pe => pe.idx === i - 1)) {
+      const a = P.nodes[i - 1], b = P.nodes[i];
+      P.edges.push({ a, b, t0: S.now, idx: i - 1, link: a.adj.find(e => other(e, a) === b) });   // follow the real link when there is one
+    }
     const n = P.nodes[i], line = P.g.path[i][1];
     setTimeout(() => { if (S && S.path === P && P.i === i) fire(n, 1); }, i > 0 ? 650 : 0);
     flyTo(n.x, n.y, 1.35, 1.3);
@@ -1213,10 +1239,14 @@
     S = null;
   }
 
-  // For tools/validate-style checks: every link resolves and every concept points at a real lesson step.
+  // For tools/validate-style checks: every link resolves, every concept points at a real
+  // lesson step, and the layout is clean (nothing piled up, no line running through a node).
   function audit(lessonsById) {
+    const g0 = build({ byId: lessonsById, T: v => (v && v.en) || v });
+    const out0 = [];
+    for (let i = 0; i < Layout.count; i++) out0.push(...Layout.check(g0.nodes, g0.links, Layout.compute(g0.nodes, g0.links, G.clusters, i)).map(m => `arrangement ${i + 1}: ${m}`));
     const ids = new Set([...Object.keys(lessonsById), ...G.concepts.map(c => c.id), ...G.problems.map(p => p.id)]);
-    const out = [];
+    const out = out0;
     G.concepts.forEach(c => { const L = lessonsById[c.l]; if (!L) out.push(`concept ${c.id}: no lesson ${c.l}`); else if (!L.steps[c.s]) out.push(`concept ${c.id}: ${c.l} has no step ${c.s}`); });
     G.links.forEach(([a, t, b]) => { if (!ids.has(a)) out.push(`link: unknown ${a}`); if (!ids.has(b)) out.push(`link: unknown ${b}`); if (!TYPES[t]) out.push(`link: bad type ${t}`); });
     G.goals.forEach(g => g.path.forEach(([id]) => { if (!ids.has(id)) out.push(`goal ${g.id}: unknown ${id}`); }));

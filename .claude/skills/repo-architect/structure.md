@@ -8,7 +8,7 @@ The canonical layout. Anything outside it is either an entry point listed here o
 |---|---|---|
 | `index.html` | The app shell; loads every script in order | Entry point |
 | `css/` | `style.css` (theme tokens, base and flat diagram styles), `v2.css` (loaded after: full-width layout, home, player, stage, isometric scenes), `map.css` (concept map) | Colours only through variables (see `.claude/rules/brand.md`) |
-| `js/` | App code: `app.js` (router, player, quiz, review), `engine.js` / `iso.js` / `scene3d.js` (diagram engines), `map.js` + `graph-data.js` (concept map), `fsrs.js` (spaced repetition), `cues.js` (narration cues) | No build step: plain browser scripts, no `import` |
+| `js/` | App code: `app.js` (router, player, quiz, review), `engine.js` / `iso.js` / `scene3d.js` (diagram engines), `map.js` + `map-layout.js` + `graph-data.js` (concept map), `fsrs.js` (spaced repetition), `cues.js` (narration cues) | No build step: plain browser scripts, no `import` |
 | `js/lessons/` | Course content, flat, by file family (below) | Flat on purpose; families are the prefixes |
 | `js/vendor/` | Third-party libraries, unmodified (`gsap.min.js`, `three.min.js`) | Do not edit |
 | `audio/` | Index files in git (`manifest*.json`, `manifest.js`, `words*`); recordings in `audio/en/` are not in git | Recordings come from a release |
