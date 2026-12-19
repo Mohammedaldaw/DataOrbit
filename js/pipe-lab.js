@@ -35,7 +35,7 @@
     const R = S.run, C = S.col, c = S.ctx, t = Math.floor(S.t), f = S.t - t, F = R.frames[t], prev = R.frames[Math.max(0, t - 1)], P = R.cfg.partitions, W = S.W;
     S.over = F.wrote > S.paid[t];
     c.setTransform(S.dpr, 0, 0, S.dpr, 0, 0); c.clearRect(0, 0, W, S.H);
-    const tight = W < 560, rowH = P > 4 ? 44 : 56, top = 40, mid = top + P * rowH / 2, x0 = tight ? 46 : 92, xc = W - (tight ? 118 : 210), xw = W - (tight ? 34 : 62), laneR = xc - (tight ? 16 : 28);
+    const tight = W < 560, rowH = P > 4 ? 44 : 56, top = 40, mid = top + P * rowH / 2, x0 = tight ? 46 : 92, xc = W - (tight ? 118 : 210), xw = W - (tight ? 34 : 62), laneR = xc - (tight ? 34 : 40);
     const yOf = p => top + rowH * (p + 0.5), colorOf = o => o.bad ? C.err : o.rest === 0 && R.cfg.hot > 0.3 ? C.accent : C.read;
     text(tight ? 'App' : 'Customer app', x0 - (tight ? 44 : 88), 16, { s: 12, c: C.ink3 }); text('Queue', x0 + 4, 16, { c: C.ink3 }); text('Consumers', xc, 16, { a: 'center', c: C.ink3 }); text(tight ? 'Table' : 'Warehouse', xw, 16, { a: 'center', c: C.ink3 });
     const ax = tight ? 18 : 38; box(ax - 13, mid - 24, 26, 48, 6, C.bg2, C.line); box(ax - 8, mid - 18, 16, 30, 2, C.accent);
@@ -44,7 +44,7 @@
     for (let p = 0; p < P; p++) {
       const y = yOf(p), k = owner(p);
       box(x0, y - 14, laneR - x0, 28, 8, C.bg2, C.line); text(String(p + 1), x0 + 8, y, { s: 11, f: 'mono', c: C.ink3 });
-      if (k >= 0 && F.up[k]) { c.strokeStyle = F.stuck[k] ? C.err : C.ink3; c.lineWidth = 1.5; c.beginPath(); c.moveTo(laneR, y); c.bezierCurveTo(laneR + 14, y, xc - 34, cy[k], xc - 20, cy[k]); c.stroke(); }
+      if (k >= 0 && F.up[k]) { c.strokeStyle = F.stuck[k] ? C.err : C.ink3; c.lineWidth = 1.5; c.beginPath(); c.moveTo(laneR, y); c.bezierCurveTo((laneR + xc - 20) / 2, y, (laneR + xc - 20) / 2, cy[k], xc - 20, cy[k]); c.stroke(); }
     }
     for (let p = 0; p < P; p++) {   // after every lane, so an order on its way is never hidden behind one
       const y = yOf(p), gap = 12, fits = Math.max(1, Math.floor((laneR - x0 - 60) / gap)), from = F.done[p], to = F.size[p], moved = F.done[p] - prev.done[p];
@@ -64,7 +64,7 @@
     // warehouse, filling up
     const wh = Math.min(120, P * rowH - 4), share = R.sum.truth ? Math.min(1, F.wrote / R.sum.truth) : 0, ww = tight ? 44 : 66;
     box(xw - ww / 2, mid - wh / 2, ww, wh, 10, C.bg2, C.line); box(xw - ww / 2 + 3, mid + wh / 2 - 3 - (wh - 6) * share, ww - 6, (wh - 6) * share, 7, S.over ? C.err : C.ok);
-    text(`${F.rows}`, xw, mid, { a: 'center', w: 700, s: 14, f: 'mono', c: C.ink });
+    text(`${F.rows}`, xw, mid - wh / 2 - 10, { a: 'center', w: 700, s: 14, f: 'mono', c: C.ink });
     // orders on their way from a consumer to the warehouse, or to where they went wrong
     for (let b = 0; b < 3; b++) {
       const G = R.frames[t - b]; if (!G) continue;
