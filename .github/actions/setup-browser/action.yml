@@ -10,15 +10,19 @@ runs:
         cache-dependency-path: tools/ci/requirements.txt
 
     - name: Install Playwright
+      id: playwright
       shell: bash
-      run: python -m pip install -r tools/ci/requirements.txt
+      run: |
+        python -m pip install -r tools/ci/requirements.txt
+        echo "version=$(python -c 'from importlib.metadata import version; print(version("playwright"))')" >> "$GITHUB_OUTPUT"
 
+    # Each Playwright version needs its own browser build, so the key is the installed version, not requirements.txt
     - name: Cache Chromium
       id: chromium
       uses: actions/cache@v6
       with:
         path: ~/.cache/ms-playwright
-        key: chromium-${{ runner.os }}-${{ hashFiles('tools/ci/requirements.txt') }}
+        key: chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
 
     - name: Install Chromium
       shell: bash
