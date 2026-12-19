@@ -143,6 +143,7 @@
   (window.DE_LABS = window.DE_LABS || []).push({
     id: 'model', title: 'Modeling lab', icon: 'layers', blurb: 'One wide table, and empty tables waiting for its columns. Build the star, get the grain right, keep history, and see what breaks when a column is in the wrong place.',
     progress: a => { const k = a.store.get('modelCards', {}); return { done: ALL.filter(c => k[c.id]).length, total: ALL.length, unit: 'solved', due: ALL.filter(c => isDue(k[c.id])).length }; },
+    due: a => { const k = a.store.get('modelCards', {}); return ALL.filter(c => isDue(k[c.id])).map(c => ({ id: c.id, title: c.title })); },
     has: sub => !sub || !!byId[sub],
     mount(root, a, sub) { api = a; S = { root, fly: [] }; if (sub) open(sub); else list(); },
     unmount() { if (!S) return; S.fly.forEach(g => g.remove()); S = null; }

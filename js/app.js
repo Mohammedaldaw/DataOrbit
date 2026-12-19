@@ -68,7 +68,9 @@
     });
     return { due, fresh: fresh.slice(0, 10) };
   }
-  const dueCount = () => { const q = reviewQueue(); return q.due.length + q.fresh.length; };
+  // solved lab items whose review day has come: [{ lab, title, href }]
+  const labsDue = () => (window.DE_LABS || []).flatMap(l => l.due({ store }).map(x => ({ lab: l.title, title: x.title, href: `#/practice/${l.id}/${x.id}` })));
+  const dueCount = () => { const q = reviewQueue(); return q.due.length + q.fresh.length + labsDue().length; };
   const toggleFav = id => { favs.has(id) ? favs.delete(id) : favs.add(id); store.set('favs', [...favs]); };
   if (settings.theme) document.documentElement.dataset.theme = settings.theme;
 
@@ -115,6 +117,7 @@
     revDue: { en: 'due' }, revNew: { en: 'new from favorites' },
     revBack: { en: 'Comes back' }, openLesson: { en: 'Open the lesson' },
     map: { en: 'Map' }, practice: { en: 'Practice' },
+    revLabs: { en: 'Due in the labs' }, revLabsSub: { en: 'You solved these before. Can you still do it without a hint?' },
     prLead: { en: 'Reading and watching only go so far. These labs make you do the work, and show you what happened.' },
     knobTry: { en: 'Try it: pick a value and watch the diagram.' }
   };
@@ -350,7 +353,9 @@
     const { due, fresh } = reviewQueue();
     const queue = [...due.map(k => [k, t('revDue')]), ...fresh.map(k => [k, t('revNew')])];
     if (queue.length) $('#revCount').textContent = `${due.length} ${t('revDue')} · ${fresh.length} ${t('revNew')}`;
-    drill(box, queue, () => `<p class="empty">${queue.length ? t('revDone') : t('revEmpty')}</p>`);
+    const labs = labsDue();
+    drill(box, queue, () => queue.length || !labs.length ? `<p class="empty">${queue.length ? t('revDone') : t('revEmpty')}</p>` : '');
+    if (labs.length) box.insertAdjacentHTML('afterend', `<section class="pr-track"><h2>${t('revLabs')}</h2><p>${t('revLabsSub')}</p><ul>${labs.map(x => `<li><a href="${x.href}" class="due"><span class="tick" aria-hidden="true"></span><span>${esc(x.title)}</span><small>${esc(x.lab)}</small></a></li>`).join('')}</ul></section>`);
   }
 
   function runRefresh(box, modId) {
@@ -833,7 +838,7 @@
   /* ---------- practice ----------
      #/practice                 the labs
      #/practice/<lab>[/<item>]  one lab. A lab registers itself in window.DE_LABS:
-       { id, title, icon, blurb, progress(api) -> { done, total, unit, due }, has(item), titleOf(item), mount(root, api, item), unmount() } */
+       { id, title, icon, blurb, progress(api) -> { done, total, unit, due }, due(api) -> [{ id, title }], has(item), titleOf(item), mount(root, api, item), unmount() } */
   let openLab = null;
   function renderPractice(id, item) {
     stopPlayer();

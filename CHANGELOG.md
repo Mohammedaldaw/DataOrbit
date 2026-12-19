@@ -8,6 +8,7 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 - A Practice page with a SQL lab: 28 challenges where you watch your own rows move through every clause. Answers are checked on a second set of data, and solved challenges come back on the review schedule.
 - A pipeline lab: seven incidents, from duplicates after a crash to a Friday night with everything at once. Watch the pipeline fail, say why, change the settings and run it again on the same orders.
 - A modeling lab: take one wide table apart into a star, two grains, an SCD type 2 dimension, third normal form, or bronze, silver and gold. A wrong column shows what it would break, and the finished model answers the same question as the wide table.
+- Solved lab challenges show up on the Review page on the day they are due, next to the quiz cards.
 - Open-source repository setup: licenses (PolyForm Noncommercial 1.0.0 for code, CC BY-NC-SA 4.0 for content), contributor guide and agreement, code of conduct, security policy, issue and pull request templates.
 - Continuous integration: the lesson validator, concept map audit and narration lint run in a headless browser on every pull request.
 - More checks on every pull request: repository rules, an accessibility and layout audit, a Docker smoke test, a trick-question append check, a plain-title check, and screenshots of changed lessons for review.

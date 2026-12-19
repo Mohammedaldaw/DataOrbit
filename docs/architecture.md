@@ -33,7 +33,7 @@ Two other pages load the same files and must stay in step (`tools/ci/rules.py` c
 
 ## The Practice page
 
-`#/practice` lists the labs, and `#/practice/<lab>/<item>` opens one. A lab pushes an object onto `window.DE_LABS` (the fields are described above `renderPractice` in `js/app.js`), and `app.js` mounts and unmounts it. Solved items are saved as FSRS cards, so they come back like quiz questions. Why the labs work the way they do, and what to build next: `research/interactive-learning/report.md`.
+`#/practice` lists the labs, and `#/practice/<lab>/<item>` opens one. A lab pushes an object onto `window.DE_LABS` (the fields are described above `renderPractice` in `js/app.js`), and `app.js` mounts and unmounts it. Solved items are saved as FSRS cards, so they come back like quiz questions, on the Review page. Why the labs work the way they do, and what to build next: `research/interactive-learning/report.md`.
 
 The lab files load after the runtime helpers (step 7) and before the concept map.
 

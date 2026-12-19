@@ -29,7 +29,6 @@ Research from December 2026 on one question: what would make DataOrbit teach bet
 
 In order of value for the effort. Each line is one pull request.
 
-- [ ] **Bring lab challenges into Review.** Due challenges show only on the Practice page today. One queue is easier to keep up with.
 - [ ] **Storage lab.** Choose partitions, file sizes and sort order for a table, then watch how many files each query opens and what it costs.
 - [ ] **Mixed practice.** A ten-minute session that mixes quiz cards, SQL and incidents from different modules. Dunlosky et al. rate mixing topics "moderate utility".
 - [ ] **Mock interview.** Four timed questions in a row: explain, compare, write SQL, design. Then grade yourself against a checklist.

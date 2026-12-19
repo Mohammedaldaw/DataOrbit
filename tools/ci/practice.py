@@ -167,6 +167,31 @@ def model_lab(page, expect):
     expect(f"{len(models)} of {len(models)} solved" in page.inner_text('.pr-lab[href$="model"]'), "solved exercises stay solved after a reload")
 
 
+def review(page, expect):
+    """Solved lab items come back on the Review page once their day arrives, and leave it when solved again."""
+    page.goto(f"{BASE}/#/review")
+    page.reload()
+    page.wait_for_selector(".review")
+    expect(page.locator(".review .pr-track").count() == 0, "nothing solved today is due yet")
+    badge = page.locator('.topnav a[href="#/review"] .count')
+    before = int(badge.inner_text()) if badge.count() else 0
+    page.evaluate("""() => ['sqlCards', 'pipeCards', 'modelCards'].forEach(n => {
+      const key = 'dea.' + n, all = JSON.parse(localStorage.getItem(key)); Object.values(all)[0].due = Date.now() - 1000; localStorage.setItem(key, JSON.stringify(all)); })""")
+    page.reload()
+    page.wait_for_selector(".review .pr-track")
+    expect(not page.locator("#revBox .empty").count() and page.locator(".review .pr-track li").count() == 3, "one due item per lab shows in Review")
+    expect(int(badge.inner_text()) == before + 3, "the Review count includes the labs")
+    page.click('.review .pr-track a[href*="/pipeline/"]')
+    page.wait_for_selector(".pp-lab")
+    page.click('[data-a="watch"]')
+    page.click('[data-d="0"]')
+    page.click('[data-k="sink"][data-i="1"]')
+    page.click('[data-a="run"]')
+    page.goto(f"{BASE}/#/review")
+    page.wait_for_selector(".review")
+    expect(page.locator(".review .pr-track li").count() == 2, "solving it again takes it off the list")
+
+
 def animation(browser, expect, failures):
     """With motion on, a run plays by itself, can be paused, and leaving the page stops it."""
     page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
@@ -210,6 +235,7 @@ def main():
             sql_lab(page, expect)
             pipeline_lab(page, expect)
             model_lab(page, expect)
+            review(page, expect)
             animation(browser, expect, failures)
             browser.close()
     finally:

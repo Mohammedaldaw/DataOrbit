@@ -198,6 +198,7 @@
   (window.DE_LABS = window.DE_LABS || []).push({
     id: 'pipeline', title: 'Pipeline lab', icon: 'stream', blurb: 'A live pipeline with something wrong in it. Crashes, rushes, skew, bad messages and late data: watch it fail, find the cause, fix it.',
     progress: a => { const k = a.store.get('pipeCards', {}); return { done: ALL.filter(c => k[c.id]).length, total: ALL.length, unit: 'fixed', due: ALL.filter(c => isDue(k[c.id])).length }; },
+    due: a => { const k = a.store.get('pipeCards', {}); return ALL.filter(c => isDue(k[c.id])).map(c => ({ id: c.id, title: c.title })); },
     has: sub => !sub || !!byId[sub],
     mount(root, a, sub) {
       api = a; S = { root, raf: 0 }; if (!sub) { list(); return; } incident(sub);

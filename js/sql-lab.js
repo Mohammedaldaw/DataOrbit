@@ -283,6 +283,7 @@
   (window.DE_LABS = window.DE_LABS || []).push({
     id: 'sql', title: 'SQL lab', icon: 'db', blurb: 'Write real queries over a food delivery app and watch every clause move your rows. From a first WHERE to sessions, streaks and building a star schema.',
     progress: a => { const k = a.store.get('sqlCards', {}); return { done: D.challenges.filter(c => k[c.id]).length, total: D.challenges.length, unit: 'solved', due: D.challenges.filter(c => isDue(k[c.id])).length }; },
+    due: a => { const k = a.store.get('sqlCards', {}); return D.challenges.filter(c => isDue(k[c.id])).map(c => ({ id: c.id, title: c.title })); },
     has: sub => !sub || sub === 'free' || !!byId[sub],
     titleOf: sub => sub === 'free' ? FREE.title : sub ? byId[sub].title : 'SQL lab',
     mount(root, a, sub) { api = a; S = { root, timer: null }; sub ? lab(sub) : list(); },
