@@ -4,6 +4,7 @@
    DEModel.judge(exercise, placed) -> { column: { ok } | { kind: 'conflict', key, a, b } | { kind: 'repeat', ... } }
      conflict   one row of that table would need two different values
      repeat     it fits, but the same value is stored many times (and a number would be added up too often)
+   DEModel.reason(exercise, column, table, judged) -> one sentence of HTML
    DEModel.build(exercise, placed) -> { table: { cols: [[name, type]], rows, from } }   from: the flat row each row came from */
 (function () {
   'use strict';
@@ -44,5 +45,14 @@
   }
   const judge = (ex, placed) => Object.fromEntries(Object.entries(placed).map(([c, id]) => [c, ex.cards ? { ok: ex.cards[c][1] === id } : judgeOne(ex, c, id)]));
   const flat = ex => ({ cols: Object.entries(ex.cols).map(([c, t]) => [c, type(t)]), rows: ex.rows });
-  window.DEModel = { build, judge, flat };
+  // the damage in one sentence (HTML), for a column that judge() refused in table `id`
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), show = v => v === null ? 'NULL' : String(v);
+  function reason(ex, k, id, r) {
+    if (ex.cards) return `<b>${esc(ex.cards[k][0])}</b> is not ${esc(id)}. Was it left alone, cleaned, or shaped for one question?`;
+    const col = `<code>${esc(k)}</code>`, t = `<code>${esc(id)}</code>`;
+    if (r.kind === 'conflict') return `${col} cannot live in ${t}. The row for ${esc(r.key)} would need two values: <b>${esc(show(r.a))}</b> and <b>${esc(show(r.b))}</b>.`;
+    if (r.sum !== null) return `${col} repeats in ${t}. Add it up there and you get <b>${r.sum}</b>, but the true total is <b>${r.truth}</b>.`;
+    return `${col} repeats in ${t}. <b>${esc(show(r.value))}</b> would be written ${r.times} times. In its own table it is written ${r.once === 1 ? 'once' : r.once + ' times'}.`;
+  }
+  window.DEModel = { build, judge, reason, flat };
 })();

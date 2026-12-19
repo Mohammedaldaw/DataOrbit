@@ -184,3 +184,43 @@
 .md-rep { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; } .md-rep > div { min-width: 0; } .md-rep pre { margin: 0 0 10px; font-size: 12.5px; }
 .md-fly { position: fixed; z-index: 60; border-radius: 6px; background: color-mix(in srgb, var(--accent) 55%, transparent); pointer-events: none; }
 @media (max-width: 620px) { .md-chip { min-height: 40px; } }
+
+/* ---------- storage lab (js/store-lab.js) ---------- */
+.st-cv { display: block; width: 100%; }
+.pp-legend .n { --k: var(--line-2); } .pp-legend .n::before { border-radius: 2px; } .st-key .h::before { border-radius: 2px; } .pp-legend span span::before { display: none; }
+.st-scale, .st-wait { margin: 4px 0 12px; color: var(--ink-3); font-size: 13px; }
+.st-res { display: grid; gap: 8px; margin: 12px 0 16px; }
+.st-q { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 4px 12px; align-items: baseline; width: 100%; padding: 10px 14px; border: 1.5px solid var(--line-2); border-radius: 12px; background: var(--bg); color: var(--ink-2); font: 14px/1.4 var(--sans); text-align: left; cursor: pointer; }
+.st-q b { color: var(--ink); } .st-q i { color: var(--ink); font: 600 14px var(--mono); } .st-q small { grid-column: 1 / -1; color: var(--ink-3); font-size: 13px; }
+.st-q:hover { border-color: var(--ink-3); } .st-q[aria-pressed="true"] { border-color: var(--accent); }
+.st-sql { margin: 0 0 12px; font-size: 13px; }
+.st-how summary { min-height: 28px; color: var(--ink-2); font-size: 14px; cursor: pointer; } .st-how p { margin: 6px 0 0; color: var(--ink-3); font-size: 13.5px; }
+@media (max-width: 620px) { .st-q { grid-template-columns: repeat(3, minmax(0, 1fr)); } .st-q b { grid-column: 1 / -1; } }
+
+/* ---------- mock interview and mixed practice (js/mock-lab.js, js/mix-lab.js) ---------- */
+.pr-page .btn.big { white-space: normal; }
+.mk-bar { display: flex; align-items: center; gap: 14px; min-height: 44px; } .mk-n { margin: 0; color: var(--ink-3); font-size: 14px; } .mk-n b { color: var(--c-warn); }
+.mk-clock { margin: 0 0 0 auto; font: 700 22px var(--mono); font-variant-numeric: tabular-nums; } .mk-clock.over { color: var(--c-warn); }
+.mk-prog { display: block; height: 5px; margin: 6px 0 22px; }
+.pr-page .mk-q, .pr-page .mx-q { font-size: 23px; line-height: 1.35; outline: 0; } .pr-page h1:focus { outline: 0; }
+.mk-how { color: var(--ink-2); } .mk-up { min-height: 24px; margin: 0; color: var(--c-warn); font-weight: 600; }
+.mk-in { display: block; width: 100%; padding: 12px 14px; border: 1.5px solid var(--line-2); border-radius: 14px; background: var(--panel); color: var(--ink); font: 16px/1.55 var(--sans); resize: vertical; }
+.mk-in:focus { border-color: var(--accent); outline: 2px solid var(--focus); outline-offset: 1px; } .mk-in.code { font: 14px/1.65 var(--mono); font-variant-ligatures: none; }
+.mk-err { color: var(--c-err); } .mk-out { margin-bottom: 16px; } .mk .sq-scroll { max-height: 300px; overflow: auto; margin-bottom: 14px; }
+.mk-plan { list-style: none; display: grid; gap: 0; margin: 0 0 16px; padding: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.mk-plan li { display: flex; justify-content: space-between; padding: 10px 16px; } .mk-plan li + li { border-top: 1px solid var(--line); } .mk-plan span { color: var(--ink-3); }
+.mk-was { border-left: 4px solid var(--c-warn); padding-left: 14px; margin: 16px 0; } .mk-was p { margin: 0; } .mk-was ul, .mk-miss ul { margin: 6px 0; padding-left: 20px; }
+.mk-card { margin: 0 0 18px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); } .mk-card h2 { margin: 6px 0 14px; font-size: 18px; line-height: 1.4; }
+.mk-mine { margin: 0 0 14px; padding: 10px 14px; border-radius: 10px; background: var(--bg-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.mk-card fieldset { min-width: 0; margin: 0 0 12px; padding: 0; border: 0; } .mk-card legend { margin-bottom: 4px; font-weight: 600; }
+.mk-tick { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; cursor: pointer; }
+.mk-tick input { appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border: 1.5px solid var(--line-2); border-radius: 7px; background: var(--bg); cursor: pointer; } .mk-tick input:checked { border-color: var(--c-ok); background: var(--c-ok); box-shadow: inset 0 0 0 5px var(--panel); }
+.mk-card summary { padding: 7px 0; font-weight: 600; cursor: pointer; } .mk-card details p { margin: 4px 0 10px; color: var(--ink-2); }
+.mk-verdict { padding-left: 12px; border-left: 4px solid var(--c-warn); } .mk-verdict.ok { border-color: var(--c-ok); }
+.mk-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 14px; margin-bottom: 12px; } .mk-two > div { min-width: 0; } .mk-two pre { margin: 0; font-size: 12.5px; }
+.mk-parts { list-style: none; display: grid; gap: 12px; margin: 18px 0; padding: 0; } .mk-parts li { display: grid; grid-template-columns: 96px minmax(0, 1fr) 96px; gap: 14px; align-items: center; } .mk-parts .prog { display: block; grid-column: auto; height: 8px; } .mk-parts b { font-size: 14px; }
+.mk-miss h2 { margin: 24px 0 8px; font-size: 18px; } .mk-miss > div { padding: 10px 0; border-top: 1px solid var(--line); } .mk-miss a { display: inline-block; padding: 4px 0; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.mx-lead { margin: 0 0 8px; font-size: 17px; } .mx-note { margin: 0 0 14px; color: var(--ink-2); font-size: 14.5px; }
+.mx-opts { display: grid; gap: 10px; margin: 16px 0; } .mx-opts small { display: block; color: var(--ink-3); font-size: 13.5px; }
+.mx-opts .q-opt { height: auto; text-align: left; } .mx-opts pre { margin: 0; padding: 0; border: 0; background: none; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; } .mx-opts pre code { white-space: inherit; }
+.mx-why:empty { display: none; } .mx-why { padding: 4px 16px; border: 1px solid var(--line-2); border-left: 4px solid var(--accent); border-radius: 12px; background: var(--panel); scroll-margin: 20px; } .mx-rows { max-height: 220px; overflow: auto; }

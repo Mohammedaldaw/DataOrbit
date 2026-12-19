@@ -62,6 +62,9 @@ jobs:
       - name: Modeling lab, every column in every table
         run: python tools/ci/model.py
 
+      - name: Storage lab against a real table, and every exercise
+        run: python tools/ci/storage.py
+
       - name: Practice page in a real browser
         run: python tools/ci/practice.py
 

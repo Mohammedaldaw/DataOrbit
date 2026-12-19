@@ -54,21 +54,13 @@
   }
 
   /* ---------------- checking ---------------- */
-  function why(k, r) {
-    const X = S.x, at = S.at[k];
-    if (X.cards) return `<b>${esc(label(k))}</b> is not ${esc(at)}. Was it left alone, cleaned, or shaped for one question?`;
-    const col = `<code>${esc(k)}</code>`, t = `<code>${esc(at)}</code>`;
-    if (r.kind === 'conflict') return `${col} cannot live in ${t}. The row for ${esc(r.key)} would need two values: <b>${esc(show(r.a))}</b> and <b>${esc(show(r.b))}</b>.`;
-    if (r.sum !== null) return `${col} repeats in ${t}. Add it up there and you get <b>${r.sum}</b>, but the true total is <b>${r.truth}</b>.`;
-    return `${col} repeats in ${t}. <b>${esc(show(r.value))}</b> would be written ${r.times} times. In its own table it is written ${r.once === 1 ? 'once' : r.once + ' times'}.`;
-  }
   function say(kind, html) { const v = $('.sq-verdict'); v.className = 'sq-verdict ' + kind; v.innerHTML = html; v.hidden = !html; }
   function check() {
     const X = S.x, left = items(X).filter(k => !S.at[k]).length;
     if (left) { say('warn', `<p><b>Not finished.</b> ${left} still ${left === 1 ? 'needs' : 'need'} a place.</p>`); look('.sq-verdict'); return; }
     S.pick = null; S.tries++; S.result = window.DEModel.judge(X, S.at);
     const wrong = Object.entries(S.result).filter(([, r]) => !r.ok);
-    if (wrong.length) { board(); say('no', `<p><b>${wrong.length === 1 ? 'One is' : wrong.length + ' are'} in the wrong place.</b></p><ul class="md-why">${wrong.map(([k, r]) => `<li>${why(k, r)}</li>`).join('')}</ul>`); look('.sq-verdict'); return; }
+    if (wrong.length) { board(); say('no', `<p><b>${wrong.length === 1 ? 'One is' : wrong.length + ' are'} in the wrong place.</b></p><ul class="md-why">${wrong.map(([k, r]) => `<li>${window.DEModel.reason(X, k, S.at[k], r)}</li>`).join('')}</ul>`); look('.sq-verdict'); return; }
     S.done = true; board(); $('.md-check').hidden = true; $('.md-tray').hidden = true; $('.md-hintrow').hidden = true; solved();
   }
   function solved() {

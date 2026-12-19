@@ -43,6 +43,12 @@ The lab files load after the runtime helpers (step 7) and before the concept map
 
 **Modeling lab.** `js/model-data.js` holds one wide table per exercise and the tables it should become. `js/model-check.js` judges a column from the rows: it either clashes (one row would need two values) or repeats (stored, or added up, too often). `js/model-lab.js` is the page, and answers one report question from the wide table and from the finished model with the SQL lab's engine. `tools/ci/model.py` tries every column in every table. When you add an exercise, the sample rows must show why each wrong table is wrong, and that check tells you when they do not.
 
+**Storage lab.** `js/store-sim.js` lays a table out as files for a partitioning, sort order, file size and format, and works out which files each query opens. `js/store-lab.js` draws every partition and file on a canvas and lists the same numbers as text. `js/store-data.js` holds the exercises. `tools/ci/storage.py` builds a real table row by row, measures each file's min and max, and checks that the simulator opens the same files.
+
+**Mixed practice.** `js/mix-build.js` turns lesson quizzes and the other labs into "which one is right?" questions, so it has no content of its own. Wrong options for pipelines and storage are run in the simulators first, so none of them works by accident. `js/mix-lab.js` runs the session. Quiz answers update the lesson's own cards.
+
+**Mock interview.** `js/mock-data.js` holds the questions, checklists and answers, and `js/mock-lab.js` the timed interview and the grading. Queries are checked like in the SQL lab.
+
 ## Narration audio pipeline (maintainer only)
 
 `tools/voice/gen-voice.ps1` reads `export-narration.html`, synthesizes changed lines with the local TTS setup in the sibling `tts-lab` folder, and writes `audio/en/<lesson>/<step>.wav` and `audio/manifest*`. `align-words.ps1` (with `align_words.py`) writes word timings to `audio/words*`. Recordings are not committed: `publish-audio.ps1` attaches them to a GitHub Release as `dataorbit-audio-en.zip`, and `get-audio.ps1` / `get_audio.py` download them. Run the generators only when the maintainer says "generate".
