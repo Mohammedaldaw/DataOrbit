@@ -59,6 +59,9 @@ jobs:
       - name: Pipeline lab rules, and every incident
         run: python tools/ci/pipeline.py
 
+      - name: Modeling lab, every column in every table
+        run: python tools/ci/model.py
+
       - name: Practice page in a real browser
         run: python tools/ci/practice.py
 

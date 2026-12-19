@@ -5,6 +5,7 @@
 SQL lab: solve a challenge by typing, see a wrong answer explained, spend hints, answer the "Ask me first" questions,
 walk every step of every solution, and check that progress survives a reload.
 Pipeline lab: every incident fails, gets diagnosed, refuses the tempting fix, and is solved with the controls on the page.
+Modeling lab: every exercise by mouse, one by keyboard and one by dragging; wrong columns explained, the answer accepted.
 Exits non-zero if anything fails.
 """
 import sys
@@ -105,6 +106,67 @@ def pipeline_lab(page, expect):
     expect(f"{len(pipes)} of {len(pipes)} fixed" in page.inner_text(".pr-labs"), "fixed incidents stay fixed after a reload")
 
 
+def model_lab(page, expect):
+    models = page.evaluate("DE_MODELS.map(x => ({ id: x.id, right: x.grain.right, tables: x.tables.map(t => t.id), want: x.cards ? Object.fromEntries(x.cards.map((c, i) => [i, c[1]])) : x.place, cards: !!x.cards }))")
+
+    def open_(x):
+        page.goto(f"{BASE}/#/practice/model/{x['id']}")
+        page.wait_for_selector(f'.md-lab [data-g="{x["right"]}"]')
+
+    def put(k, t):
+        page.click(f'[data-c="{k}"]')
+        page.click(f'[data-drop="{t}"]')
+
+    for x in models:
+        open_(x)
+        expect(not page.is_visible(".md-work"), f"{x['id']}: the first question comes first")
+        page.click(f'[data-g="{(x["right"] + 1) % 3}"]')
+        expect("Not quite" in page.inner_text(".pp-why") and not page.is_visible(".md-work"), f"{x['id']}: a wrong first answer is explained")
+        page.click(f'[data-g="{x["right"]}"]')
+        page.click('[data-a="check"]')
+        expect("Not finished" in page.inner_text(".sq-verdict"), f"{x['id']}: an empty model is not checked")
+        for k in x["want"]:
+            put(k, x["tables"][0])
+        page.click('[data-a="check"]')
+        wrong = sum(t != x["tables"][0] for t in x["want"].values())
+        expect(page.locator(".md-why li").count() == wrong == page.locator(".md-chip.no").count(), f"{x['id']}: every wrong column gets a reason")
+        for k, t in x["want"].items():
+            if t != x["tables"][0]:
+                put(k, t)
+        page.click('[data-a="check"]')
+        expect("That is the model" in page.inner_text(".sq-verdict"), f"{x['id']}: the right model is accepted")
+        if not x["cards"]:
+            expect(page.locator(".md-t .sq-t").count() == len(x["tables"]), f"{x['id']}: every table is filled")
+            a, b = (page.locator(".md-rep .sq-t tbody").nth(i).inner_text() for i in (0, 1))
+            expect(a == b and a.strip() != "", f"{x['id']}: both reports agree on screen")
+
+    x = models[0]   # the whole exercise with the keyboard
+    open_(x)
+    page.focus(f'[data-g="{x["right"]}"]')
+    page.keyboard.press("Enter")
+    for k, t in x["want"].items():
+        page.focus(f'[data-c="{k}"]')
+        page.keyboard.press("Enter")
+        page.focus(f'[data-drop="{t}"]')
+        page.keyboard.press("Enter")
+    page.focus('[data-a="check"]')
+    page.keyboard.press("Enter")
+    expect("That is the model" in page.inner_text(".sq-verdict"), "the modeling lab works with the keyboard alone")
+
+    x = models[1]   # dragging, and the answer button
+    open_(x)
+    page.reload()
+    page.click(f'[data-g="{x["right"]}"]')
+    k, t = next(iter(x["want"].items()))
+    page.drag_and_drop(f'[data-c="{k}"]', f'[data-t="{t}"]')
+    expect(page.locator(f'[data-t="{t}"] [data-c="{k}"]').count() == 1, "a column can be dragged into its table")
+    for _ in range(4):
+        page.click('[data-a="hint"]')
+    expect(page.locator(".sq-hints li").count() == 3 and page.locator(".md-tray [data-c]").count() == 0, "three hints, then the answer")
+    page.goto(f"{BASE}/#/practice")
+    expect(f"{len(models)} of {len(models)} solved" in page.inner_text('.pr-lab[href$="model"]'), "solved exercises stay solved after a reload")
+
+
 def animation(browser, expect, failures):
     """With motion on, a run plays by itself, can be paused, and leaving the page stops it."""
     page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
@@ -147,6 +209,7 @@ def main():
             page.wait_for_selector(".pr-lab")
             sql_lab(page, expect)
             pipeline_lab(page, expect)
+            model_lab(page, expect)
             animation(browser, expect, failures)
             browser.close()
     finally:

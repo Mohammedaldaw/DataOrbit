@@ -82,6 +82,7 @@ js/fsrs.js            spaced repetition scheduler
 js/lessons/           lesson data, narration, extras ("try it" controls) and interview content
 js/sql-*.js           SQL lab: challenges, engine, page
 js/pipe-*.js          pipeline lab: simulator, incidents, page
+js/model-*.js         modeling lab: exercises, checker, page
 tools/                validator, narration lint, accessibility and layout audit
 tools/ci/             the checks CI runs on every pull request
 tools/voice/          narration pipeline; download or publish the recordings
@@ -97,7 +98,7 @@ Every pull request runs these on GitHub (see `.github/workflows/checks.yml`):
 
 - **Repository rules**: no committed binaries or audio, no file over 2 MB, no emoji in the interface, valid JSON, every lesson file loaded, JavaScript that parses, valid workflow files.
 - **Lessons, concept map and narration**: the lesson validator (`tools/validate.js`) runs every step of every lesson; the concept map audit checks every link; the narration lint checks spoken-English style; trick questions are only ever appended.
-- **Practice labs**: the SQL engine is compared with SQLite, the pipeline simulator is tried on hundreds of random settings, every challenge and incident is solved, and the Practice page is used in a real browser.
+- **Practice labs**: the SQL engine is compared with SQLite, the pipeline simulator is tried on hundreds of random settings, every challenge, incident and exercise is solved, and the Practice page is used in a real browser.
 - **Accessibility and layout**: `tools/audit.js` on every page and lesson step, at desktop and phone width, in light and dark themes.
 - **Docker image**: the container builds and serves the site.
 - **Screenshots for review**: every step of each changed lesson, at desktop and phone width, attached to the run.

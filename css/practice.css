@@ -1,4 +1,4 @@
-/* Practice page and its labs (js/app.js renderPractice, js/sql-lab.js, js/pipe-lab.js). Loaded after v2.css. */
+/* Practice page and its labs (js/app.js renderPractice, js/sql-lab.js, js/pipe-lab.js, js/model-lab.js). Loaded after v2.css. */
 .pr-page { max-width: 780px; margin: 0 auto; }
 .pr-page h1 { font-size: 28px; }
 .pr-lead { color: var(--ink-2); font-size: 16px; margin: 8px 0 18px; max-width: 62ch; }
@@ -156,3 +156,31 @@
 .pp-story ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; } .pp-story li { display: flex; gap: 10px; align-items: baseline; }
 .pp-story button { flex: none; min-width: 58px; min-height: 28px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg); color: var(--ink-2); font: 600 12px var(--mono); cursor: pointer; }
 .pp-story button:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ---------- modeling lab (js/model-lab.js) ---------- */
+.md-lab [hidden] { display: none; }
+@media (min-width: 1021px) { .md-lab .sq-left { position: sticky; top: 74px; } .md-lab .sq-right { position: static; max-height: none; } }
+.md-lab .md-tables, .md-lab .md-work, .md-lab .sq-right, .md-lab .sq-verdict { scroll-margin-top: 112px; }
+.md-flat { max-height: 250px; overflow: auto; }
+.md-head { display: flex; align-items: baseline; gap: 12px; margin-top: 18px; } .md-head h2 { font-size: 17px; } .md-left { color: var(--ink-3); font-size: 13.5px; }
+.md-how { margin: 2px 0 10px; color: var(--ink-3); font-size: 14px; }
+.md-tray { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 40px; margin-bottom: 14px; } .md-tray p { margin: 0; color: var(--ink-2); }
+.md-chip { min-height: 34px; padding: 5px 12px; border: 1.5px solid var(--line-2); border-radius: 9px; background: var(--bg); color: var(--ink); font: 600 13px var(--mono); cursor: grab; }
+.md-chip.card { font: 500 14px/1.4 var(--sans); text-align: left; }
+.md-chip:hover { border-color: var(--ink-3); } .md-chip:disabled { cursor: default; }
+.md-chip.ok { border-color: var(--c-ok); } .md-chip.no { border-color: var(--c-err); color: var(--c-err); }
+.md-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.md-tables { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 12px; align-items: start; }
+.md-tables.three { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+.md-t { min-width: 0; padding: 12px; border: 1.5px solid var(--line-2); border-radius: 14px; background: var(--bg); transition: border-color .15s; }
+.md-tables.armed .md-t { border-style: dashed; border-color: var(--ink-3); cursor: pointer; }
+.md-tables.armed .md-t:hover, .md-t.over { border-color: var(--accent) !important; }
+.md-drop { display: block; width: 100%; padding: 0 0 8px; border: 0; background: none; color: inherit; text-align: left; cursor: inherit; }
+.md-drop b { display: block; font: 700 14px var(--mono); } .md-drop small { color: var(--ink-3); font-size: 13px; }
+.md-in { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 34px; }
+.md-key { padding: 5px 10px; border-radius: 8px; background: var(--bg-2); color: var(--ink-2); font: 600 12.5px/1.6 var(--mono); border-left: 3px solid var(--c-warn); }
+.md-key.fk { border-left-color: var(--line-2); font-weight: 400; }
+.md-why { margin: 0 0 12px; padding-left: 20px; } .md-why li { margin: 6px 0; } .md-all { margin-top: 18px; color: var(--ink-2); font-size: 14.5px; }
+.md-rep { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; } .md-rep > div { min-width: 0; } .md-rep pre { margin: 0 0 10px; font-size: 12.5px; }
+.md-fly { position: fixed; z-index: 60; border-radius: 6px; background: color-mix(in srgb, var(--accent) 55%, transparent); pointer-events: none; }
+@media (max-width: 620px) { .md-chip { min-height: 40px; } }

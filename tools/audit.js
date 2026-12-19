@@ -232,6 +232,18 @@
         document.querySelector('[data-a="end"]').click(); document.querySelector('[data-d]').click(); document.querySelector('[data-a="hint"]').click();
         await sleep(60); all.push(...page(`${theme} pipeline ${r.slice(1)} after the run`));
       }
+      // the modeling lab: every exercise at the start, with everything in the first table, and solved
+      if (window.DE_MODELS) for (const x of [null, ...window.DE_MODELS]) {
+        location.hash = '#/practice/model' + (x ? '/' + x.id : ''); await sleep(150); all.push(...page(`${theme} model ${x ? x.id : 'list'}`));
+        if (!x) continue;
+        const put = (k, t) => { document.querySelector(`[data-c="${k}"]`).click(); document.querySelector(`[data-drop="${t}"]`).click(); }, want = x.cards ? Object.fromEntries(x.cards.map((c, i) => [i, c[1]])) : x.place;
+        document.querySelector(`[data-g="${x.grain.right}"]`).click();
+        for (const at of [() => x.tables[0].id, k => want[k]]) {
+          for (const k in want) put(k, at(k));
+          document.querySelector('[data-a="check"]').click(); await sleep(60); all.push(...page(`${theme} model ${x.id} checked`));
+        }
+        await sleep(2000);   // the rows finish moving
+      }
       for (const l of window.DE_LESSONS) {
         location.hash = '#/lesson/' + l.id; await sleep(150);
         const steps = document.querySelectorAll('.tl-step');
