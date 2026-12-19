@@ -3,7 +3,9 @@
     python tools/ci/practice.py
 
 SQL lab: solve a challenge by typing, see a wrong answer explained, spend hints, answer the "Ask me first" questions,
-walk every step of every solution, and check that progress survives a reload. Exits non-zero if anything fails.
+walk every step of every solution, and check that progress survives a reload.
+Pipeline lab: every incident fails, gets diagnosed, refuses the tempting fix, and is solved with the controls on the page.
+Exits non-zero if anything fails.
 """
 import sys
 
@@ -64,6 +66,67 @@ def sql_lab(page, expect):
     expect("Yes, 10" in page.inner_text(".sq-guess"), "a right guess is confirmed")
 
 
+def pipeline_lab(page, expect):
+    knobs = page.evaluate("DE_PIPE_KNOBS")
+    pipes = page.evaluate("DE_PIPES.map(c => ({ id: c.id, start: c.start, fix: c.fix, trap: c.trap.set, right: c.diagnose.right }))")
+
+    def apply(settings):
+        for k, v in settings.items():
+            i = next(i for i, o in enumerate(knobs[k]["options"]) if o[0] == v and type(o[0]) is type(v))
+            page.click(f'[data-k="{k}"][data-i="{i}"]')
+        page.click('[data-a="run"]')   # reduced motion: the run ends at once
+
+    for c in pipes:
+        page.goto(f"{BASE}/#/practice/pipeline/{c['id']}")
+        page.wait_for_selector(".pp-first button")
+        expect(not page.is_visible(".pp-ask") and not page.is_visible(".pp-fix"), f"{c['id']}: nothing is given away before the run")
+        page.click('[data-a="watch"]')
+        expect(page.is_visible(".pp-ask") and not page.is_visible(".pp-fix"), f"{c['id']}: the diagnosis comes before the controls")
+        expect(page.locator(".pp-goals .no").count() >= 1, f"{c['id']}: a goal is missed at the start")
+        expect(page.locator(".pp-story li").count() >= 1, f"{c['id']}: what happened is told in words")
+        page.click(f'[data-d="{c["right"]}"]')
+        expect("Yes." in page.inner_text(".pp-why"), f"{c['id']}: the right diagnosis is confirmed")
+        apply(c["trap"])
+        expect("Not yet" in page.inner_text(".sq-verdict"), f"{c['id']}: the tempting fix is refused")
+        page.click('[data-a="reset"]')
+        apply(c["fix"])
+        expect("Fixed" in page.inner_text(".sq-verdict") and page.locator(".pp-goals .no").count() == 0, f"{c['id']}: the fix is accepted")
+        drawn = page.evaluate("() => { const c = document.querySelector('.pp-cv'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) n += d[i] > 0; return n; }")
+        expect(drawn > 5000, f"{c['id']}: the pipeline is drawn")
+
+    page.goto(f"{BASE}/#/practice/pipeline/{pipes[0]['id']}")
+    page.click('[data-a="end"]')
+    page.click(f'[data-d="{pipes[0]["right"]}"]')
+    for _ in range(4):
+        page.click('[data-a="hint"]')
+    expect(page.locator(".sq-hints li").count() == 3 and page.locator(".pp-fix .sq-sol").count() == 1, "three hints, then the fix")
+    page.reload()
+    page.goto(f"{BASE}/#/practice")
+    expect(f"{len(pipes)} of {len(pipes)} fixed" in page.inner_text(".pr-labs"), "fixed incidents stay fixed after a reload")
+
+
+def animation(browser, expect, failures):
+    """With motion on, a run plays by itself, can be paused, and leaving the page stops it."""
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
+    page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
+    page.goto(f"{BASE}/#/practice/pipeline/too-much-revenue")
+    page.click('[data-a="watch"]')
+    page.wait_for_function("+document.querySelector('.pp-time').value > 8")
+    page.click('[data-a="pause"]')
+    at = page.input_value(".pp-time")
+    page.wait_for_timeout(300)
+    expect(page.input_value(".pp-time") == at and not page.is_visible(".pp-ask"), "pause holds the run")
+    page.click('[data-a="speed"]')
+    page.click('[data-a="pause"]')
+    page.wait_for_function("!document.querySelector('.pp-ask').hidden", timeout=30_000)
+    expect(page.locator(".pp-goals .no").count() == 1, "the run ends with a verdict on the goals")
+    page.evaluate("document.querySelector('[data-a=pause]').click()")
+    page.evaluate("location.hash = '#/practice'")
+    page.wait_for_selector(".pr-lab")
+    page.wait_for_timeout(200)
+    page.close()
+
+
 def main():
     failures, passed = [], [0]
 
@@ -83,6 +146,8 @@ def main():
             page.goto(f"{BASE}/#/practice")
             page.wait_for_selector(".pr-lab")
             sql_lab(page, expect)
+            pipeline_lab(page, expect)
+            animation(browser, expect, failures)
             browser.close()
     finally:
         server.shutdown()

@@ -225,6 +225,13 @@
         location.hash = '#/practice/sql/free'; await sleep(150);
         for (const c of document.querySelectorAll('.sq-chip')) { c.click(); await sleep(60); all.push(...page(`${theme} sql step ${c.textContent}`)); }
       }
+      // the pipeline lab: every incident before, at the end of the failing run, and while fixing it
+      if (window.DE_PIPES) for (const r of ['', ...window.DE_PIPES.map(c => '/' + c.id)]) {
+        location.hash = '#/practice/pipeline' + r; await sleep(150); all.push(...page(`${theme} #/practice/pipeline${r}`));
+        if (!r) continue;
+        document.querySelector('[data-a="end"]').click(); document.querySelector('[data-d]').click(); document.querySelector('[data-a="hint"]').click();
+        await sleep(60); all.push(...page(`${theme} pipeline ${r.slice(1)} after the run`));
+      }
       for (const l of window.DE_LESSONS) {
         location.hash = '#/lesson/' + l.id; await sleep(150);
         const steps = document.querySelectorAll('.tl-step');

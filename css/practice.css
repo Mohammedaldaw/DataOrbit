@@ -1,4 +1,4 @@
-/* Practice page and its labs (js/app.js renderPractice, js/sql-lab.js). Loaded after v2.css. */
+/* Practice page and its labs (js/app.js renderPractice, js/sql-lab.js, js/pipe-lab.js). Loaded after v2.css. */
 .pr-page { max-width: 780px; margin: 0 auto; }
 .pr-page h1 { font-size: 28px; }
 .pr-lead { color: var(--ink-2); font-size: 16px; margin: 8px 0 18px; max-width: 62ch; }
@@ -124,3 +124,35 @@
   .deep :not(pre) > code { overflow-wrap: anywhere; }
   .btn.big { white-space: normal; }
 }
+
+/* ---------- pipeline lab (js/pipe-lab.js) ---------- */
+.pp-lab [hidden] { display: none; }
+.pp-ask, .pp-lab .sq-verdict, .pp-lab .sq-right { scroll-margin-top: 112px; }
+.pp-lab h2 { font-size: 17px; margin: 22px 0 8px; }
+.pp-ask { margin: 14px 0; } .pp-ask > div { display: grid; gap: 8px; margin-top: 10px; }
+.pp-why { margin: 12px 0 0; padding-left: 14px; border-left: 4px solid var(--c-read); color: var(--ink-2); }
+.pp-knobs { display: grid; gap: 12px; }
+.pp-knob > span { display: block; margin-bottom: 5px; color: var(--ink-2); font-size: 14px; font-weight: 600; }
+.pp-seg { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); }
+.pp-seg button { min-width: 42px; min-height: 36px; padding: 6px 13px; border: 1px solid transparent; border-radius: 9px; background: none; color: var(--ink-2); font: 500 14px var(--sans); cursor: pointer; }
+.pp-seg button:hover { color: var(--ink); border-color: var(--line-2); }
+.pp-seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.pp-goals { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.pp-goals li { display: flex; gap: 11px; }
+.pp-goals small { display: block; color: var(--ink-3); font-size: 13.5px; }
+.pp-goals .ok .tick { background: var(--c-ok); border-color: var(--c-ok); color: var(--panel); }
+.pp-goals .no .tick { border-color: var(--c-err); } .pp-goals .no small { color: var(--c-err); }
+.pp-count { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; color: var(--ink-3); font-size: 13px; }
+.pp-count b { display: block; color: var(--ink); font: 700 23px/1.3 var(--mono); font-variant-numeric: tabular-nums; }
+.pp-count .bad b { color: var(--c-err); }
+.pp-cv { display: block; width: 100%; }
+.pp-lag { height: 34px; margin-top: 8px; border-bottom: 1px solid var(--line-2); }
+.pp-lag svg { display: block; width: 100%; height: 100%; } .pp-lag path { fill: color-mix(in srgb, var(--c-read) 30%, transparent); }
+.pp-time { display: block; width: 100%; height: 26px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.pp-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0 0; color: var(--ink-3); font-size: 13px; }
+.pp-legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; background: var(--k, var(--c-read)); }
+.pp-legend .h { --k: var(--accent); } .pp-legend .w { --k: var(--c-ok); } .pp-legend .d, .pp-legend .b { --k: var(--c-err); } .pp-legend .l { --k: var(--c-warn); }
+.pp-legend .b::before { border-radius: 1px; transform: rotate(45deg); }
+.pp-story ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; } .pp-story li { display: flex; gap: 10px; align-items: baseline; }
+.pp-story button { flex: none; min-width: 58px; min-height: 28px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg); color: var(--ink-2); font: 600 12px var(--mono); cursor: pointer; }
+.pp-story button:hover { border-color: var(--accent); color: var(--accent); }

@@ -56,6 +56,9 @@ jobs:
       - name: SQL lab engine against SQLite, and every challenge
         run: python tools/ci/sql.py
 
+      - name: Pipeline lab rules, and every incident
+        run: python tools/ci/pipeline.py
+
       - name: Practice page in a real browser
         run: python tools/ci/practice.py
 
