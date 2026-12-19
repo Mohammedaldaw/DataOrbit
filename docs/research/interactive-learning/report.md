@@ -23,12 +23,13 @@ Research from December 2026 on one question: what would make DataOrbit teach bet
 2. **SQL lab.** 28 challenges from a first WHERE to sessions, streaks, SCD type 2 joins and building a star schema. Your own rows move through every clause. Answers are checked on a second, hidden set of data, so a lucky answer does not pass.
 3. **Pipeline lab.** Seven incidents: duplicates, lost orders, a rush, skew, a poison message, late data, and all of them at once. Watch it fail, commit to a diagnosis, fix it.
 
+4. **Modeling lab.** Five exercises: one big table to a star, two grains, a customer who moved, third normal form, and bronze, silver, gold. The learner places every column, and a wrong one is explained from the rows themselves: which row would need two values, or how far off the total would be.
+
 ## Roadmap
 
 In order of value for the effort. Each line is one pull request.
 
 - [ ] **Bring lab challenges into Review.** Due challenges show only on the Practice page today. One queue is easier to keep up with.
-- [ ] **Modeling lab.** Drag columns of one flat table into facts and dimensions, then query your own model. It covers "turn this table into a star", a standard interview task.
 - [ ] **Storage lab.** Choose partitions, file sizes and sort order for a table, then watch how many files each query opens and what it costs.
 - [ ] **Mixed practice.** A ten-minute session that mixes quiz cards, SQL and incidents from different modules. Dunlosky et al. rate mixing topics "moderate utility".
 - [ ] **Mock interview.** Four timed questions in a row: explain, compare, write SQL, design. Then grade yourself against a checklist.
