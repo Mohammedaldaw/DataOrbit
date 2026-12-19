@@ -17,7 +17,7 @@ Order matters: each group relies on the ones before it.
 5. **Extras:** `extras-*.js` call `DE_EXTRAS` to attach the "Try it" knob and the sources list.
 6. **Interview:** `interview-*.js` call `DE_INTERVIEW` to attach the 30-second answer, comparison tables and trick questions (`lesson.iv`).
 7. **Runtime helpers:** `js/cues.js` (narration cue marks), `audio/manifest.js` (`DE_AUDIO`: which recorded clips exist, with text hashes), `audio/words.js` (`DE_WORDS`: word timings for highlighted captions), `js/fsrs.js` (spaced repetition).
-8. **Concept map:** `js/graph-data.js` (concepts and typed links), `js/map.js` (layout and rendering).
+8. **Concept map:** `js/graph-data.js` (concepts and typed links), `js/map-layout.js` (where every node sits and how every link is routed around the others), `js/map.js` (drawing and interaction).
 9. **`js/app.js`** last: router, lesson player, quiz, review, Interview tab, settings.
 
 Two other pages load the same files and must stay in step (`tools/ci/rules.py` checks it):

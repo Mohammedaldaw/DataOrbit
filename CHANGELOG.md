@@ -21,6 +21,7 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 - Claude Code setup: shared settings, path-scoped rules, and the `/repo-architect` skill for keeping the folder layout clean.
 
 ### Changed
+- The concept map has a new layout: concepts orbit their lesson, lessons fill the whole card, and every line finds its own way around the nodes. No line runs through a node any more, and lines cross half as often.
 - Renamed the course from DE Academy to **DataOrbit**: new name and orbit mark in the app, favicon, Windows launcher, container and Kubernetes resources. Saved progress is kept.
 - Voice and audio scripts moved to `tools/voice/`; research notes consolidated under `docs/research/curriculum/`; finished upgrade logs moved to `docs/archive/`.
 - The Windows launcher opens the running site instead of failing when port 8765 is already served.
