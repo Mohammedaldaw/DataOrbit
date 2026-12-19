@@ -6,11 +6,6 @@
       "width": "phone",
       "message": "page scrolls sideways at 375px",
       "issue": "#12"
-    },
-    {
-      "rule": "contrast",
-      "message": "Isolation levels and MVCC",
-      "issue": "#13"
     }
   ]
 }
