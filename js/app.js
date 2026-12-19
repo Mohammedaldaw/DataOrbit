@@ -68,7 +68,9 @@
     });
     return { due, fresh: fresh.slice(0, 10) };
   }
-  const dueCount = () => { const q = reviewQueue(); return q.due.length + q.fresh.length; };
+  // solved lab items whose review day has come: [{ lab, title, href }]
+  const labsDue = () => (window.DE_LABS || []).flatMap(l => l.due({ store }).map(x => ({ lab: l.title, title: x.title, href: `#/practice/${l.id}/${x.id}` })));
+  const dueCount = () => { const q = reviewQueue(); return q.due.length + q.fresh.length + labsDue().length; };
   const toggleFav = id => { favs.has(id) ? favs.delete(id) : favs.add(id); store.set('favs', [...favs]); };
   if (settings.theme) document.documentElement.dataset.theme = settings.theme;
 
@@ -114,7 +116,9 @@
     revDone: { en: 'Review done for now.' }, revNext: { en: 'Next question' },
     revDue: { en: 'due' }, revNew: { en: 'new from favorites' },
     revBack: { en: 'Comes back' }, openLesson: { en: 'Open the lesson' },
-    map: { en: 'Map' },
+    map: { en: 'Map' }, practice: { en: 'Practice' },
+    revLabs: { en: 'Due in the labs' }, revLabsSub: { en: 'You solved these before. Can you still do it without a hint?' },
+    prLead: { en: 'Reading and watching only go so far. These labs make you do the work, and show you what happened.' },
     knobTry: { en: 'Try it: pick a value and watch the diagram.' }
   };
   const t = k => T(UI[k]);
@@ -206,11 +210,12 @@
     <header class="top">
       <a class="brand" href="#/"><span class="brand-mark"><svg aria-hidden="true" focusable="false" viewBox="48 40 176 176" width="15" height="15" fill="currentColor"><path fill-rule="evenodd" d="M48 40H136A88 88 0 0 1 136 216H48ZM184 128A48 48 0 1 0 88 128A48 48 0 1 0 184 128Z"/><circle cx="136" cy="128" r="20"/></svg></span><span>DataOrbit</span></a>
       <nav class="topnav" aria-label="Main">
-        <a href="#/" class="${active === 'learn' ? 'on' : ''}">${icon('layers', 15)} ${t('learn')}</a>
-        <a href="#/map" class="${active === 'map' ? 'on' : ''}">${icon('dag', 15)} ${t('map')}</a>
-        <a href="#/favorites" class="${active === 'fav' ? 'on' : ''}">${star(active === 'fav')} ${t('favorites')}${favs.size ? `<span class="count">${favs.size}</span>` : ''}</a>
-        <a href="#/review" class="${active === 'review' ? 'on' : ''}">${icon('check', 15)} ${t('review')}${(n => n ? `<span class="count">${n}</span>` : '')(dueCount())}</a>
-        <a href="#/cheatsheet" class="${active === 'cheat' ? 'on' : ''}">${icon('log', 15)} ${t('cheat')}</a>
+        <a href="#/" class="${active === 'learn' ? 'on' : ''}">${icon('layers', 15)} <span class="nav-t">${t('learn')}</span></a>
+        <a href="#/map" class="${active === 'map' ? 'on' : ''}">${icon('dag', 15)} <span class="nav-t">${t('map')}</span></a>
+        <a href="#/practice" class="${active === 'practice' ? 'on' : ''}">${icon('practice', 15)} <span class="nav-t">${t('practice')}</span></a>
+        <a href="#/favorites" class="${active === 'fav' ? 'on' : ''}">${star(active === 'fav')} <span class="nav-t">${t('favorites')}</span>${favs.size ? `<span class="count">${favs.size}</span>` : ''}</a>
+        <a href="#/review" class="${active === 'review' ? 'on' : ''}">${icon('check', 15)} <span class="nav-t">${t('review')}</span>${(n => n ? `<span class="count">${n}</span>` : '')(dueCount())}</a>
+        <a href="#/cheatsheet" class="${active === 'cheat' ? 'on' : ''}">${icon('log', 15)} <span class="nav-t">${t('cheat')}</span></a>
       </nav>
       <div class="top-right">
         <label class="search">${icon('search', 15)}<input id="q" type="search" placeholder="${t('search')}" aria-label="Search lessons" autocomplete="off"></label>
@@ -348,7 +353,9 @@
     const { due, fresh } = reviewQueue();
     const queue = [...due.map(k => [k, t('revDue')]), ...fresh.map(k => [k, t('revNew')])];
     if (queue.length) $('#revCount').textContent = `${due.length} ${t('revDue')} · ${fresh.length} ${t('revNew')}`;
-    drill(box, queue, () => `<p class="empty">${queue.length ? t('revDone') : t('revEmpty')}</p>`);
+    const labs = labsDue();
+    drill(box, queue, () => queue.length || !labs.length ? `<p class="empty">${queue.length ? t('revDone') : t('revEmpty')}</p>` : '');
+    if (labs.length) box.insertAdjacentHTML('afterend', `<section class="pr-track"><h2>${t('revLabs')}</h2><p>${t('revLabsSub')}</p><ul>${labs.map(x => `<li><a href="${x.href}" class="due"><span class="tick" aria-hidden="true"></span><span>${esc(x.title)}</span><small>${esc(x.lab)}</small></a></li>`).join('')}</ul></section>`);
   }
 
   function runRefresh(box, modId) {
@@ -828,6 +835,25 @@
     window.DEMap.mount($('#cmapRoot'), { byId, mastery, T, esc, icon, store, sub });
   }
 
+  /* ---------- practice ----------
+     #/practice                 the labs
+     #/practice/<lab>[/<item>]  one lab. A lab registers itself in window.DE_LABS:
+       { id, title, icon, blurb, progress(api) -> { done, total, unit, due }, due(api) -> [{ id, title }], has(item), titleOf(item), mount(root, api, item), unmount() } */
+  let openLab = null;
+  function renderPractice(id, item) {
+    stopPlayer();
+    const labs = window.DE_LABS || [], lab = labs.find(l => l.id === id), api = { store, esc, rich, icon, toast, whenText, byId, T, LESSONS, recordAnswer };
+    if (id && (!lab || !lab.has(item))) { location.hash = lab ? `#/practice/${id}` : '#/practice'; return; }
+    view.innerHTML = header('practice') + `<main class="home" id="main" tabindex="-1"><div id="labRoot"></div></main>`;
+    wireHeader();
+    const root = $('#labRoot');
+    if (lab) { openLab = lab; lab.mount(root, api, item); return; }
+    root.innerHTML = `<div class="pr-page"><h1>${t('practice')}</h1><p class="pr-lead">${t('prLead')}</p><div class="pr-labs">${labs.map(l => {
+      const p = l.progress(api);
+      return `<a class="pr-lab" href="#/practice/${l.id}"><span class="ic">${icon(l.icon, 26)}</span><span><h2>${esc(l.title)}</h2><p>${esc(l.blurb)}</p><span class="prog" style="display:block"><i style="width:${p.done / p.total * 100}%"></i></span><small>${p.done} of ${p.total} ${esc(p.unit)}${p.due ? ` · ${p.due} due again` : ''}</small></span></a>`;
+    }).join('')}</div></div>`;
+  }
+
   /* ---------- router ---------- */
   function route() {
     document.documentElement.lang = 'en';
@@ -835,10 +861,12 @@
     window.scrollTo(0, 0);
     if (window.DEMap) window.DEMap.unmount();
     document.body.classList.remove('on-map');
+    if (openLab) { openLab.unmount(); openLab = null; }
     if (parts[0] === 'map') renderMap(parts[1]);
     else if (parts[0] === 'lesson' && parts[1]) renderLesson(parts[1], parts[2]);
     else if (parts[0] === 'favorites') renderFavorites();
     else if (parts[0] === 'cheatsheet') renderCheatsheet();
+    else if (parts[0] === 'practice') renderPractice(parts[1], parts[2]);
     else if (parts[0] === 'review') renderReview(parts[1], parts[2]);
     else renderHome();
     if (pendingToast) { const [k, kind] = pendingToast; pendingToast = null; toast(t(k), kind); }
