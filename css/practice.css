@@ -200,7 +200,7 @@
 
 /* ---------- mock interview and mixed practice (js/mock-lab.js, js/mix-lab.js) ---------- */
 .pr-page .btn.big { white-space: normal; }
-.mk-bar { display: flex; align-items: center; gap: 14px; min-height: 44px; } .mk-n { margin: 0; color: var(--ink-3); font-size: 14px; } .mk-n b { color: var(--c-warn); }
+.mk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 44px; } .mk-n { margin: 0; color: var(--ink-3); font-size: 14px; } .mk-n b { color: var(--c-warn); }
 .mk-clock { margin: 0 0 0 auto; font: 700 22px var(--mono); font-variant-numeric: tabular-nums; } .mk-clock.over { color: var(--c-warn); }
 .mk-prog { display: block; height: 5px; margin: 6px 0 22px; }
 .pr-page .mk-q, .pr-page .mx-q { font-size: 23px; line-height: 1.35; outline: 0; } .pr-page h1:focus { outline: 0; }

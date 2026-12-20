@@ -197,6 +197,9 @@ def phone(browser, expect, failures):
         expect(page.evaluate("document.documentElement.scrollWidth") <= 360, f"phone: #/{route} fits the screen")
         names = page.evaluate("[...document.querySelectorAll('.topnav .nav-t')].filter(e => e.getBoundingClientRect().width > 12 && e.scrollWidth <= e.closest('a').clientWidth).length")
         expect(names == page.locator(".topnav a").count(), f"phone: every menu name shows on #/{route}")
+    go(page, "practice/mock/modeling", '[data-a="start"]')
+    page.click('[data-a="start"]')
+    expect(page.evaluate("document.documentElement.scrollWidth") <= 360, "phone: the interview's top row fits the screen")
     page.close()
 
 
