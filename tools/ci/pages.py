@@ -160,6 +160,35 @@ def no_dead_ends(page, expect):
     expect(page.locator('.home-tabs a[href="#/"]').count() == 1, "Favorites leads back to all lessons")
 
 
+def map_reasons(page, expect):
+    """Pressing a connection, in the panel or as a line on the map, says why it exists."""
+    go(page, "map/covering", ".cp-row")
+    n = page.locator(".cp-row").count()
+    for i in range(n):
+        page.locator(".cp-open").nth(i).click()
+        expect(page.locator(".cp-why:visible").count() == 1 and len(page.inner_text(".cp-why:visible")) > 90, f"connection {i + 1} explains itself")
+    expect(page.locator(".cp-open").nth(n - 1).get_attribute("aria-expanded") == "true", "the open reason is announced")
+    page.locator(".cp-open").nth(n - 1).click()
+    expect(page.locator(".cp-why:visible").count() == 0, "a second press closes it")
+    page.locator(".cp-open").nth(0).click()
+    label = page.inner_text(".cp-why:visible .btn").replace("Go to ", "")
+    page.click(".cp-why:visible .btn")
+    expect(page.inner_text(".cp-head h2") == label, "and leads to the other idea")
+    # press the middle of a line, with nothing selected
+    page.click(".cp-close")
+    page.evaluate("DEMap.advance(4000)")
+    spot = page.evaluate("""() => { const S = DEMap.state(), r = document.querySelector('.cmap-canvas').getBoundingClientRect();
+      for (const e of S.links) { if (!e.path || e.a.kind === 'problem' || e.b.kind === 'problem') continue;
+        const p = e.path.pts[e.path.pts.length >> 1], x = (p[0] - S.cam.x) * S.cam.k + S.W / 2, y = (p[1] - S.cam.y) * S.cam.k + S.H / 2;
+        const near = S.nodes.some(n => Math.hypot(n.x - p[0], n.y - p[1]) * S.cam.k < 30), el = document.elementFromPoint(r.left + x, r.top + y);
+        if (!near && el && el.classList.contains('cmap-canvas')) return [r.left + x, r.top + y]; } return null; }""")
+    expect(spot is not None, "a line can be reached on the overview")
+    page.mouse.move(*spot)
+    page.mouse.click(*spot)
+    page.wait_for_selector(".cp-why:visible")
+    expect("when" in page.inner_text(".cp-ask:visible").lower() or page.inner_text(".cp-ask:visible").endswith("?"), "pressing a line asks and answers why it is there")
+
+
 def phone(browser, expect, failures):
     page = browser.new_page(viewport={"width": 360, "height": 780}, reduced_motion="reduce")
     page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
@@ -188,7 +217,7 @@ def main():
             page.set_default_timeout(15_000)
             page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
             go(page, "practice", ".pr-lab")
-            for part in (ways_back, scrolling, unfinished, search, no_dead_ends):
+            for part in (ways_back, scrolling, unfinished, search, no_dead_ends, map_reasons):
                 part(page, expect)
             phone(browser, expect, failures)
             browser.close()

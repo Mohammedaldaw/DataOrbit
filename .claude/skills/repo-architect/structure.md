@@ -8,7 +8,7 @@ The canonical layout. Anything outside it is either an entry point listed here o
 |---|---|---|
 | `index.html` | The app shell; loads every script in order | Entry point |
 | `css/` | `style.css` (theme tokens, base and flat diagram styles), `v2.css` (loaded after: full-width layout, home, player, stage, isometric scenes), `map.css` (concept map) | Colours only through variables (see `.claude/rules/brand.md`) |
-| `js/` | App code: `app.js` (router, player, quiz, review), `engine.js` / `iso.js` / `scene3d.js` (diagram engines), `map.js` + `map-layout.js` + `graph-data.js` (concept map), `fsrs.js` (spaced repetition), `find.js` (search), `practice-index.js` (every lab exercise in one list), `cues.js` (narration cues) | No build step: plain browser scripts, no `import` |
+| `js/` | App code: `app.js` (router, player, quiz, review), `engine.js` / `iso.js` / `scene3d.js` (diagram engines), `map.js` + `map-layout.js` + `graph-data.js` + `graph-why.js` (concept map), `fsrs.js` (spaced repetition), `find.js` (search), `practice-index.js` (every lab exercise in one list), `cues.js` (narration cues) | No build step: plain browser scripts, no `import` |
 | `js/lessons/` | Course content, flat, by file family (below) | Flat on purpose; families are the prefixes |
 | `js/vendor/` | Third-party libraries, unmodified (`gsap.min.js`, `three.min.js`) | Do not edit |
 | `js/<lab>-*.js` | Practice labs, one prefix per lab: `sql-data.js` (content), `sql-engine.js`, `sql-lab.js` (page); `pipe-data.js`, `pipe-sim.js`, `pipe-lab.js`; `model-data.js`, `model-check.js`, `model-lab.js`; `store-sim.js`, `store-data.js`, `store-lab.js`; `mix-build.js`, `mix-lab.js`; `mock-data.js`, `mock-lab.js`; styles in `css/practice.css` | A lab registers in `window.DE_LABS` |

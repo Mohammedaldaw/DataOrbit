@@ -58,7 +58,7 @@
     G.links.forEach(([a, t, b, s]) => {
       const A = byId[a], B = byId[b];
       if (!A || !B || !TYPES[t]) { console.warn('[map] skipped link', a, t, b); return; }
-      const e = { a: A, b: B, t, s, hl: 0, bend: (strHash(a + b) % 2 ? 1 : -1) * 0.14, i: links.length };
+      const e = { a: A, b: B, t, s, why: (window.DE_GRAPH_WHY || {})[`${a}>${b}`] || '', hl: 0, bend: (strHash(a + b) % 2 ? 1 : -1) * 0.14, i: links.length };
       links.push(e); A.adj.push(e); B.adj.push(e);
     });
     return { nodes, byId, links };
@@ -176,7 +176,7 @@
     if (S.path) return new Set(S.path.nodes);
     if (S.typeFocus) { const s = new Set(); S.links.forEach(e => { if (e.t === S.typeFocus) { s.add(e.a); s.add(e.b); } }); return s; }
     const n = S.hover || S.sel;
-    if (!n) return null;
+    if (!n) return S.hoverLink ? new Set([S.hoverLink.a, S.hoverLink.b]) : null;
     const s = new Set([n]); n.adj.forEach(e => s.add(other(e, n)));
     if (S.hoverLink) { s.add(S.hoverLink.a); s.add(S.hoverLink.b); }
     return s;
@@ -748,6 +748,21 @@
     }
     return best;
   }
+  // The line under the pointer. With a concept selected only its own lines count, because the others are faded out.
+  function hitLink(sx, sy) {
+    if (S.ch || S.path) return null;
+    const [wx, wy] = toWorld(sx, sy), lim = 7 / S.cam.k;
+    let best = null, bd = lim;
+    for (const e of S.sel ? S.sel.adj : S.typeFocus ? S.links.filter(l => l.t === S.typeFocus) : S.links) {
+      if (!visibleNode(e.a) || !visibleNode(e.b)) continue;
+      const p = linkGeom(e).pts;
+      for (let i = 1; i < p.length; i++) {
+        const [x1, y1] = p[i - 1], dx = p[i][0] - x1, dy = p[i][1] - y1, t = clamp(((wx - x1) * dx + (wy - y1) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+        const d = Math.hypot(x1 + dx * t - wx, y1 + dy * t - wy); if (d < bd) { bd = d; best = e; }
+      }
+    }
+    return best;
+  }
   function wirePointer() {
     const cv = S.cv;
     let down = null;
@@ -772,7 +787,10 @@
         return;
       }
       const n = hit(sx, sy);
-      if (n !== S.hover) { S.hover = n; cv.style.cursor = n ? 'pointer' : ''; if (n) ring(n, 0.5); }
+      const line = n ? null : hitLink(sx, sy);
+      if (n !== S.hover) { S.hover = n; if (n) ring(n, 0.5); }
+      if (!S.ch) S.hoverLink = line || (n ? null : S.openLink);
+      cv.style.cursor = n || line ? 'pointer' : '';
     });
     const end = ev => {
       if (!down) return;
@@ -786,14 +804,16 @@
       }
       if (S.dragNode) { S.dragNode.vx = S.dragNode.vy = 0; S.dragNode = null; down = null; return; }
       if (!down.moved) {
+        const line = down.n ? null : hitLink(sx, sy);
         if (down.n) select(down.n, true);
+        else if (line) selectLink(line);
         else if (!S.ch) deselect();
       }
       down = null;
     };
     cv.addEventListener('pointerup', end);
     cv.addEventListener('pointercancel', () => { down = null; S.linkDrag = null; S.dragNode = null; });
-    cv.addEventListener('pointerleave', () => { if (!down) S.hover = null; });
+    cv.addEventListener('pointerleave', () => { if (!down) { S.hover = null; S.hoverLink = S.openLink; } });
     cv.addEventListener('dblclick', ev => { const [sx, sy] = pos(ev), n = hit(sx, sy); if (n && !S.ch) { const h = lessonHref(n); if (h) location.hash = h; } });
     cv.addEventListener('wheel', ev => {
       ev.preventDefault();
@@ -837,7 +857,7 @@
       </div>
       <div class="cmap-caption" hidden></div>
       <div class="cmap-picker glass" hidden></div>
-      <div class="cmap-hint">Drag to move around · scroll to zoom · click any concept</div>
+      <div class="cmap-hint">Drag to move around · scroll to zoom · click any concept or line</div>
       <button class="cmap-exitfocus" hidden>Exit focus (F)</button>`;
     S.cv = $('.cmap-canvas'); S.ctx = S.cv.getContext('2d');
     S.root.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
@@ -913,21 +933,27 @@
   }
 
   /* ---------------- selection panel ---------------- */
-  function select(n, doFire) {
+  // Press a line: both ends stay in view and the panel opens at the reason for it.
+  function selectLink(e) {
+    const keep = S.sel && (e.a === S.sel || e.b === S.sel) ? S.sel : e.a;
+    select(keep, false, e);
+    if (S.sel === keep) { fit([e.a, e.b], 1.1, 160); spark(e, true, S.now, 900, S.col.accent, 1, () => ring(e.b, 0.8, S.col.accent)); }
+  }
+  function select(n, doFire, link) {
     if (S.ch) return;
     if (S.path) stopPath();
-    S.sel = n;
+    S.sel = n; S.openLink = S.hoverLink = null;
     if (doFire) fire(n);
     S.root.classList.add('panel-open');
-    renderPanel(n);
-    flyTo(n.x, n.y, Math.max(S.tgt.k, n.kind === 'concept' ? 1.25 : 1.05), 1.1);
+    renderPanel(n, link);
+    if (!link) flyTo(n.x, n.y, Math.max(S.tgt.k, n.kind === 'concept' ? 1.25 : 1.05), 1.1);
     S.api.store.set('mapSel', n.id);
   }
   function deselect() {
-    S.sel = null; S.hoverLink = null;
+    S.sel = null; S.hoverLink = S.openLink = null;
     S.root.classList.remove('panel-open');
   }
-  function renderPanel(n) {
+  function renderPanel(n, link) {
     const p = $('.cmap-panel .sheet-body'), api = S.api;
     const L = n.l ? api.byId[n.l] : null;
     const clusterLabel = n.kind === 'problem' ? 'Business problem' : (S.cl[n.c] || {}).label;
@@ -948,22 +974,37 @@
         ${m != null ? `<div class="cp-mast"><div class="bar"><i style="width:${Math.round(m * 100)}%"></i></div><span>You remember about ${Math.round(m * 100)}%</span></div>` : ''}
       </div>
       <div class="cp-actions">${open}<button class="btn" data-act="refire">Fire again</button></div>
-      <h3>${rows.length} connections</h3>
+      <h3>${rows.length} connection${rows.length === 1 ? '' : 's'}</h3>
+      <p class="cp-tip">Press one, or a line on the map, to see why it is there.</p>
       <div class="cp-rows">${rows.map((e, i) => {
         const o = other(e, n), out = e.a === n, T = TYPES[e.t];
-        return `<button class="cp-row" data-link="${e.i}" data-go="${o.id}" style="--d:${i * 35}ms; --lc: var(--l-${e.t})">
-          <span class="cp-rel"><span class="cp-chip">${out ? T.fwd : T.back}</span><b>${esc(o.label)}</b></span>
-          <span class="cp-s">${esc(e.s)}</span></button>`;
+        return `<div class="cp-row" data-link="${e.i}" style="--d:${Math.min(i, 12) * 35}ms; --lc: var(--l-${e.t})">
+          <button class="cp-open" aria-expanded="false" aria-controls="cpw${e.i}"><span class="cp-rel"><span class="cp-chip">${out ? T.fwd : T.back}</span><b>${esc(o.label)}</b></span>
+          <span class="cp-s">${esc(e.s)}</span></button>
+          <div class="cp-why" id="cpw${e.i}" hidden><p class="cp-ask">${esc(window.DE_GRAPH_ASK(e.t, e.a.label, e.b.label))}</p><p>${esc(e.why)}</p><button class="btn sm" data-go="${o.id}">Go to ${esc(o.label)}</button></div></div>`;
       }).join('')}</div>`;
     p.querySelector('.cp-close').onclick = deselect;
     p.querySelector('[data-act="refire"]').onclick = () => fire(n);
     p.querySelectorAll('.cp-row').forEach(b => {
-      b.onmouseenter = () => { S.hoverLink = S.links[+b.dataset.link]; };
-      b.onmouseleave = () => { S.hoverLink = null; };
-      b.onclick = () => { S.hoverLink = null; select(S.byId[b.dataset.go], true); };
+      const e = S.links[+b.dataset.link];
+      b.onmouseenter = () => { S.hoverLink = e; };
+      b.onmouseleave = () => { S.hoverLink = S.openLink; };
+      b.querySelector('.cp-open').onclick = () => openRow(S.openLink === e ? null : e);
+      b.querySelector('[data-go]').onclick = ev => select(S.byId[ev.currentTarget.dataset.go], true);
     });
     p.scrollTop = 0;
+    if (link) openRow(link);
     p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap');
+  }
+
+  // One reason open at a time; its line stays lit on the map.
+  function openRow(e) {
+    S.openLink = S.hoverLink = e;
+    S.root.querySelectorAll('.cp-row').forEach(b => {
+      const on = !!e && +b.dataset.link === e.i;
+      b.classList.toggle('on', on); b.querySelector('.cp-why').hidden = !on; b.querySelector('.cp-open').setAttribute('aria-expanded', on);
+      if (on) b.scrollIntoView({ block: 'nearest', behavior: S.calm ? 'auto' : 'smooth' });
+    });
   }
 
   /* ---------------- search ---------------- */
@@ -1252,6 +1293,10 @@
     G.links.forEach(([a, t, b]) => { if (!ids.has(a)) out.push(`link: unknown ${a}`); if (!ids.has(b)) out.push(`link: unknown ${b}`); if (!TYPES[t]) out.push(`link: bad type ${t}`); });
     G.goals.forEach(g => g.path.forEach(([id]) => { if (!ids.has(id)) out.push(`goal ${g.id}: unknown ${id}`); }));
     G.challenges.forEach(c => c.nodes.forEach(id => { if (!ids.has(id)) out.push(`challenge ${c.id}: unknown ${id}`); }));
+    const why = window.DE_GRAPH_WHY || {}, keys = new Set(G.links.map(l => `${l[0]}>${l[2]}`));
+    if (keys.size !== G.links.length) out.push('two links join the same two ideas in the same direction');
+    keys.forEach(k => { if (!why[k] || why[k].length < 60) out.push(`no reason for link ${k} in js/graph-why.js`); });
+    Object.keys(why).forEach(k => { if (!keys.has(k)) out.push(`reason without a link: ${k}`); });
     const linked = new Set(G.links.flatMap(l => [l[0], l[2]]));
     ids.forEach(id => { if (!linked.has(id)) out.push(`orphan: ${id}`); });
     return out;

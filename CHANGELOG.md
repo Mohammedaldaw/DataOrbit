@@ -5,6 +5,7 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- The concept map says why. Press a connection, or a line on the map, and it explains the reason: what breaks without it, when to pick one over the other, what it is for. All 297 links have one.
 - A Back button on every lesson, lab, exercise and drill that names where it goes, and takes you to the spot you left. Exercises also have Previous, Next and their lesson.
 - Search finds lessons, ideas, exercises and interview questions from any page. Press `/` or Ctrl+K.
 - Lessons list the exercises that use their idea, and a finished quiz offers one of them instead of ending.
