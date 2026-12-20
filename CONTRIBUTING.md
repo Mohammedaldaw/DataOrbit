@@ -8,7 +8,7 @@ Thanks for helping. This guide covers how work flows through the repo, how lesso
 2. **Branch from `main`** with a few plain words: `add-isolation-lesson`, `fix-map-crash`.
 3. **Commit in small steps**, each with one short plain line saying what changed: `Add the isolation levels lesson`. No prefixes like `feat:` or `chore:`, no jargon.
 4. **Open a pull request** into `main` with a plain title and a few short bullets on what changed and why. Link the issue (`Closes #12`). For anything visual, CI takes the screenshots for you (see below); attach a few of them.
-5. **Checks must pass.** The maintainer, Mohammed Aldawod (@Mohammedaldaw), reviews and merges every pull request; please never merge your own. Pull requests are squash-merged, so the pull request title becomes the one commit on `main`, and the branch is deleted after merge.
+5. **Checks must pass.** The maintainer, Mohammed Aldawod (@Mohammedaldaw), reviews every pull request and decides when it merges; please never merge your own. Pull requests are squash-merged, so the pull request title becomes the one commit on `main`, and the branch is deleted after merge.
 
 `main` is protected: no direct pushes, no force pushes. If you work with an AI assistant, it must follow [CLAUDE.md](CLAUDE.md), which states these rules for assistants.
 

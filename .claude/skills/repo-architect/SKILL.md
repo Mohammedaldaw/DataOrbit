@@ -12,7 +12,7 @@ Hard rules in every mode:
 - **Never move, rename or delete an existing file without a dry-run plan and the user's explicit yes in chat.** Creating new files in the right place needs no approval.
 - Use `git mv` and `git rm` so history follows the file. Files outside git (ignored or untracked) cannot be recovered: say so in the plan.
 - Never touch the do-not-touch list in structure.md without the maintainer asking.
-- One topic per branch, plain branch and commit names (see CLAUDE.md). Never push to `main`, never merge.
+- One topic per branch, plain branch and commit names (see CLAUDE.md). Never push to `main`; merge only as CLAUDE.md allows.
 
 ## Mode 1: audit
 

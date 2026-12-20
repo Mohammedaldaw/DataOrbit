@@ -59,7 +59,7 @@ Full map, naming rules and "where new things go": `.claude/skills/repo-architect
 - **Never push to `main`.** All work happens on a branch and lands through a squash-merged pull request.
 - **One topic per branch.** Commit only work that passes the checks; never commit broken or half-done work.
 - **Pull requests:** link the issue (`Closes #12`), add screenshots for visual changes (CI attaches them as the `screenshots` artifact), and wait for the checks.
-- **Only the maintainer, Mohammed Aldawod (@Mohammedaldaw), merges pull requests.** An assistant opens the pull request, makes the checks pass, reports that it is ready, and stops. It never merges, force-pushes, rewrites published history, or changes branch protection.
+- **Only the maintainer, Mohammed Aldawod (@Mohammedaldaw), decides what merges.** An assistant opens the pull request, makes the checks pass, reports that it is ready, and asks. It squash-merges only after the maintainer approves that pull request in the session, and only with every required check green; one approval covers one pull request. It never bypasses or changes branch protection, force-pushes, or rewrites published history.
 - **Never weaken a check** to get a pull request through, and never add to `tools/ci/audit-known.json` to hide a new issue. Fix the cause, or open an issue and ask the maintainer.
 - Do not commit narration audio, built binaries (`*.exe`), or secrets.
 
