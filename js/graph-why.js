@@ -321,7 +321,7 @@
   window.DE_GRAPH_ASK = (t, a, b) => ({
     needs: `Why learn ${b} before ${a}?`,
     vs: `${a} or ${b}: what is the difference, and when do you use each?`,
-    part: `${a} in ${b}: what is it for?`,
+    part: `${a}: why is it part of ${b}?`,
     feeds: `Why does data go from ${a} to ${b}?`,
     solves: `"${b}": how does ${a} help?`
   })[t];
