@@ -451,3 +451,15 @@ svg.iso.dimmed .node:not(.focus), svg.iso.dimmed .edge:not(.focus), svg.iso.dimm
   .lb-left { flex: 1 1 100%; gap: 8px; } .lb-left h1 { order: 1; flex: 1 0 100%; } .lb-left .fav-btn { margin-left: auto; }
   .lesson-bar .tabs { width: 100%; display: grid; grid-template-columns: repeat(4, auto); } .lesson-bar .tab { justify-content: center; padding-inline: 6px; } .lesson-bar .tab svg { display: none; }
 }
+
+/* ---------- today: what to do now, at the top of the home page (js/coach.js) ---------- */
+.today { max-width: 780px; padding: 8px 0 18px; }
+.today h2 { font-size: 24px; margin-bottom: 10px; } .today-lead { margin: 0 0 18px; font-size: 17px; color: var(--ink-2); }
+.today-list { list-style: none; margin: 0 0 14px; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); overflow: hidden; }
+.today-list li + li { border-top: 1px solid var(--line); }
+.today-list a { display: flex; gap: 14px; padding: 13px 16px; } .today-list a:hover { background: var(--bg-2); } .today-list a:focus-visible { outline-offset: -3px; }
+.today-list b { display: block; font-weight: 600; } .today-list small { display: block; color: var(--ink-2); font-size: 14px; line-height: 1.45; }
+.today-list .done b { color: var(--ink-3); font-weight: 500; }
+.today .rev-actions { align-items: center; } .today-done { margin: 0 6px 0 0; font-weight: 600; }
+.today-save { margin: 14px 0 0; color: var(--ink-3); font-size: 14px; } .today-save a { text-decoration: underline; text-underline-offset: 3px; }
+.home-bar { border-top: 1px solid var(--line); padding-top: 16px; } .home-bar .home-tabs { margin: 0; }

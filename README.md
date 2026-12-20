@@ -34,6 +34,12 @@ Every lesson has:
 
 The **Review** page schedules quiz and trick questions with FSRS spaced repetition, and **Interview refresh** drills one module's trick questions in a single sitting.
 
+The **Practice** page has labs where you do the work: write SQL and watch your rows move, repair a failing pipeline, build a model, lay out files, explain how ideas connect, and sit a mock interview. **Today**, at the top of the home page, picks what is worth doing next from your own answers.
+
+### Why not just ask a chatbot?
+
+Ask one too. A chatbot is great at explaining, but it waits for you to know the question, it gives the answer when you ask, and it does not bring things back before you forget them. DataOrbit makes you try first, checks your work by running it, shows how the ideas fit together and why, and remembers what you missed. Then it writes a prompt with your missed questions and the checked answers, so you can talk them through with Claude or ChatGPT. The evidence behind this is in the [research report](docs/research/interactive-learning/report.md#why-not-just-ask-a-chatbot).
+
 ## Run it
 
 DataOrbit is plain HTML, CSS and JavaScript: no build step, no backend, no npm needed to use it. Serve the folder with any static server.
@@ -57,7 +63,7 @@ docker run -p 8080:8080 dataorbit
 
 `deploy/k8s.yaml` runs the same image on Kubernetes (2 replicas, health checks, optional Ingress). On Windows, `launcher/build.ps1` builds a small tray app that serves the folder and opens it in the browser.
 
-Progress, favorites and review schedules are saved in the browser, per site address.
+Progress, favorites and review schedules are saved in the browser, per site address. The Progress page saves them to a file you can load on another device.
 
 ### Narration audio
 
@@ -103,6 +109,7 @@ Every pull request runs these on GitHub (see `.github/workflows/checks.yml`):
 - **Repository rules**: no committed binaries or audio, no file over 2 MB, no emoji in the interface, valid JSON, every lesson file loaded, JavaScript that parses, valid workflow files.
 - **Lessons, concept map and narration**: the lesson validator (`tools/validate.js`) runs every step of every lesson; the concept map audit checks every link; the narration lint checks spoken-English style; trick questions are only ever appended.
 - **Pages**: every page has a title and a way back, search results open, unfinished sessions are kept, and nothing is cut off on a phone.
+- **The learner's record**: today's list, the recall number, the chatbot prompt, and saving and loading progress, with damaged files too.
 - **Practice labs**: the SQL engine is compared with SQLite, the pipeline simulator is tried on hundreds of random settings, the storage simulator is compared with a table really cut into files, every challenge, incident and exercise is solved, and the Practice page is used in a real browser.
 - **Accessibility and layout**: `tools/audit.js` on every page and lesson step, at desktop and phone width, in light and dark themes.
 - **Docker image**: the container builds and serves the site.

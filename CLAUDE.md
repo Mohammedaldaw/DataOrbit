@@ -22,6 +22,7 @@ Set up once (Python 3.10+): `python -m pip install -r tools/ci/requirements.txt`
 | Test | `python tools/ci/check.py` | Lesson validator (runs every step), concept map audit, narration lint, English only. About 1 minute |
 | Test the labs | `python tools/ci/sql.py`, `python tools/ci/pipeline.py`, `python tools/ci/model.py`, `python tools/ci/storage.py`, `python tools/ci/practice.py` | SQL engine against SQLite, pipeline simulator on random settings, storage simulator against a real table, every challenge, incident and modeling exercise; then the Practice page in a real browser. Under 2 minutes |
 | Test the pages | `python tools/ci/pages.py` | Back buttons, scroll position, search, kept sessions, dead ends, phone menu. Under 1 minute. To run checks side by side, give each its own `DATAORBIT_TEST_PORT` |
+| Test the learner's record | `python tools/ci/coach.py` | Today's list, recall, chatbot prompt, backup and restore, Connections. Under 1 minute |
 | Lint | `python tools/ci/rules.py` | Binaries, audio, file sizes, emoji, JSON, script load order. Seconds. Narration lint is inside `check.py`; CI also runs `node --check` on every JS file and `actionlint` on workflows |
 | Typecheck | none | Plain browser JavaScript, no TypeScript |
 | Accessibility | `python tools/ci/audit.py` | Every page and step, desktop and phone, light and dark. About 4 minutes. Run for visual changes |
@@ -36,7 +37,7 @@ Before every commit: `rules.py` and `check.py`; for visual changes also `audit.p
 |---|---|
 | `index.html` | App shell; loads every script in order |
 | `css/` | `style.css` (tokens, base), `v2.css` (layout, player), `map.css` (concept map), `practice.css` (labs) |
-| `js/` | App code: `app.js`, diagram engines, concept map, practice labs (`sql-*.js`, `pipe-*.js`, `model-*.js`, `store-*.js`, `mix-*.js`, `mock-*.js`, `practice-index.js`), search (`find.js`), `fsrs.js`, `cues.js` |
+| `js/` | App code: `app.js`, diagram engines, concept map, practice labs (`sql-*.js`, `pipe-*.js`, `model-*.js`, `store-*.js`, `mix-*.js`, `mock-*.js`, `link-lab.js`, `practice-index.js`), the daily plan and Progress page (`coach.js`, `progress.js`), search (`find.js`), `fsrs.js`, `cues.js` |
 | `js/lessons/` | Course content, flat, by prefix: `<module>.js` data, `story-*` narration, `extras-*` knobs and sources, `interview-*` interview content |
 | `js/vendor/` | Third-party libraries. Do not edit |
 | `audio/` | Audio index files only; recordings (`audio/en/`) are not in git |
@@ -52,6 +53,8 @@ Before every commit: `rules.py` and `check.py`; for visual changes also `audit.p
 Full map, naming rules and "where new things go": `.claude/skills/repo-architect/structure.md`.
 
 **Structure rule:** follow this layout. **Before creating a new module, file family, tool, script, doc or folder, or before moving, renaming or deleting files, invoke `/repo-architect`.** It places new work correctly and requires a dry-run plan and the user's yes before any move or delete. Nothing new goes at the repository root.
+
+**Experience:** every page has a way back and a next step, and gives the reason behind a fact. Run `/ux-sweep` after adding a page, lab or menu item.
 
 **Do not touch without the maintainer asking:** `js/vendor/`, the order of existing trick questions, `audio/en/` and the voice scripts, the license files and contributor agreement, `CODEOWNERS`, the branch ruleset and required check names, port 8765, `docs/archive/`.
 

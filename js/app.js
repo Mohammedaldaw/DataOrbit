@@ -227,6 +227,7 @@
         <a href="#/map" class="${active === 'map' ? 'on' : ''}">${icon('dag', 15)} <span class="nav-t">${t('map')}</span></a>
         <a href="#/practice" class="${active === 'practice' ? 'on' : ''}">${icon('practice', 15)} <span class="nav-t">${t('practice')}</span></a>
         <a href="#/review" class="${active === 'review' ? 'on' : ''}">${icon('check', 15)} <span class="nav-t">${t('review')}</span>${(n => n ? `<span class="count">${n}</span>` : '')(dueCount())}</a>
+        <a href="#/progress" class="${active === 'progress' ? 'on' : ''}">${icon('chart', 15)} <span class="nav-t">Progress</span></a>
         <a href="#/cheatsheet" class="${active === 'cheat' ? 'on' : ''}">${icon('log', 15)} <span class="nav-t">${t('cheat')}</span></a>
       </nav>
       <div class="top-right">
@@ -267,24 +268,43 @@
 
   /* ---------- pages ---------- */
   const homeTabs = fav => `<nav class="rev-modes home-tabs" aria-label="Which lessons"><a href="#/"${fav ? '' : ' class="on" aria-current="page"'}>All lessons</a><a href="#/favorites"${fav ? ' class="on" aria-current="page"' : ''}>${t('favorites')}${favs.size ? ` <span class="count">${favs.size}</span>` : ''}</a></nav>`;
+  // what js/coach.js and js/progress.js work with
+  const ctx = () => ({ store, LESSONS, MODULES, byId, T, esc, rich, icon, toast, mastery, due: reviewQueue().due.length + labsDue().length });
+  // The top of the home page: a welcome the first time, then today's list
+  function todayHtml(plan) {
+    if (!plan) {
+      const first = LESSONS[0];
+      return `<section class="today"><h2>Learn data engineering by doing it</h2><p class="today-lead">Watch an idea work, break it in a lab, then prove that you still know it next week.</p>
+        <div class="rev-actions"><a class="btn primary big" href="#/lesson/${first.id}">${PLAY_SVG} Start: <span>${esc(T(first.title))}</span></a><a class="btn big" href="#/practice/mix">I know some of this, test me</a></div></section>`;
+    }
+    const go = plan.find(x => !x.done), save = done.size >= 5 && Date.now() - store.get('savedAt', 0) > 30 * 864e5;
+    return `<section class="today"><h2>Today</h2><ul class="today-list">${plan.map(x => `<li><a href="${x.href}" class="${x.done ? 'done' : ''}"><span class="tick" aria-hidden="true">${x.done ? icon('check', 14) : ''}</span><span><b>${esc(x.title)}</b><small>${esc(x.done ? 'Done' : x.why)}</small></span></a></li>`).join('')}</ul>
+      <div class="rev-actions">${go ? `<a class="btn primary big" href="${go.href}">${PLAY_SVG} <span>${esc(go.title)}</span></a>` : '<p class="today-done">That was today\'s list.</p><button class="btn" id="moreToday">Give me another round</button>'}</div>
+      ${save ? '<p class="today-save">Your progress is only in this browser. <a href="#/progress">Save a copy</a></p>' : ''}</section>`;
+  }
   function renderHome() {
     stopPlayer(); setTitle('');
-    const next = LESSONS.find(l => !done.has(l.id)) || LESSONS[0];
+    const plan = window.DECoach.plan(ctx());
     const fin = LESSONS.filter(l => done.has(l.id)).length;
     view.innerHTML = header('learn') + `
     <main class="home" id="main" tabindex="-1">
       <h1 class="sr-only">DataOrbit</h1>
-      <div class="home-bar">
-        <a class="btn primary big" href="#/lesson/${next.id}">${PLAY_SVG} ${fin ? t('cont') : t('start')}: <span>${esc(T(next.title))}</span></a>
-        <div class="home-prog" title="${fin} / ${LESSONS.length}"><span>${fin}/${LESSONS.length}</span><div class="prog"><i style="width:${fin / LESSONS.length * 100}%"></i></div></div>
+      ${todayHtml(plan)}
+      <div class="home-bar">${homeTabs(false)}
+        <div class="home-prog"><span>${fin} of ${LESSONS.length}</span><div class="prog"><i style="width:${fin / LESSONS.length * 100}%"></i></div></div>
       </div>
-      ${homeTabs(false)}
       ${MODULES.map(m => {
         const ls = LESSONS.filter(l => l.module === m.id);
         return ls.length ? `<section class="module" id="mod-${m.id}"><h2><span class="mod-n">${m.n}</span><span>${esc(T(m.title))}</span><small>${ls.filter(l => done.has(l.id)).length}/${ls.length}</small></h2><div class="tiles">${ls.map(tile).join('')}</div></section>` : '';
       }).join('')}
     </main>`;
     wireHeader(); wireFavs();
+    const more = $('#moreToday'); if (more) more.onclick = () => { window.DECoach.plan(ctx(), true); route(); };
+  }
+  function renderProgress() {
+    stopPlayer(); setTitle('Progress');
+    view.innerHTML = header('progress') + `<main class="home" id="main" tabindex="-1"><div id="pgRoot"></div></main>`;
+    wireHeader(); window.DEProgress.mount($('#pgRoot'), ctx());
   }
 
   function renderFavorites() {
@@ -460,6 +480,7 @@
     const idx = LESSONS.indexOf(L), mod = MODULES.find(m => m.id === L.module);
     const prev = LESSONS[idx - 1], next = LESSONS[idx + 1], todo = window.DEPractice.forLesson(L.id);
     setTitle(T(L.title));
+    store.set('seen', Object.assign(store.get('seen', {}), { [L.id]: Date.now() }));
     view.innerHTML = header('learn') + `
     <main class="lesson" id="main" tabindex="-1">
       <div class="lesson-bar">
@@ -486,7 +507,7 @@
     const body = $('#tabBody');
     if (tab === 'deep') body.innerHTML = `<article class="deep">${(L.deep || []).map(s => `<section><h2>${esc(s.h)}</h2>${s.body}</section>`).join('')}${sourcesHtml(L)}</article>`;
     else if (tab === 'quiz') { body.innerHTML = renderQuiz(L); wireQuiz(L); }
-    else if (tab === 'interview') { body.innerHTML = interviewHtml(L); wireTricks(body); }
+    else if (tab === 'interview') { body.innerHTML = interviewHtml(L); wireTricks(body); $('#askBot').onclick = () => window.DEProgress.copy(window.DECoach.prompt(ctx(), L.id), ctx()); }
     else mountPlayer(L, body, startStep);
   }
 
@@ -505,6 +526,7 @@
         <tbody>${c.rows.map(r => `<tr>${r.map((v, i) => i === 0 ? `<th scope="row">${rich(v)}</th>` : `<td data-label="${esc(c.cols[i])}">${rich(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`)).join('')}
       ${iv.tricks.length ? sec(`${t('ivTricks')} <small>${iv.tricks.length}</small>`, `<div class="tricks">${iv.tricks.map((q, n) => trickCard(L.id, n, q)).join('')}</div>`) : ''}
       ${(L.rules || []).length ? sec(t('ivRules'), `<ol class="iv-rules">${L.rules.map(r => `<li>${r}</li>`).join('')}</ol>`) : ''}
+      ${sec('Practise out loud', `<p>Let a chatbot interview you on this lesson. The prompt carries the checked answers above, and tells it to ask first and explain later.</p><button class="btn" id="askBot">Copy a prompt for Claude or ChatGPT</button>`)}
     </div>`;
   }
 
@@ -874,10 +896,10 @@
     const root = $('#labRoot'), one = item && window.DEPractice.find(id, item);
     setTitle(one ? one.title : lab ? lab.title : t('practice'));
     if (lab) { openLab = lab; lab.mount(root, api, item); return; }
-    root.innerHTML = `<div class="pr-page"><h1>${t('practice')}</h1><p class="pr-lead">${t('prLead')}</p><div class="pr-labs">${labs.map(l => {
+    root.innerHTML = `<div class="pr-page"><h1>${t('practice')}</h1><p class="pr-lead">${t('prLead')}</p>${[['', 'Build and break things'], ['test', 'Test yourself']].map(([g, h]) => `<h2 class="pr-h">${h}</h2><div class="pr-labs">${labs.filter(l => (l.group || '') === g).map(l => {
       const p = l.progress(api);
-      return `<a class="pr-lab" href="#/practice/${l.id}"><span class="ic">${icon(l.icon, 26)}</span><span><h2>${esc(l.title)}</h2><p>${esc(l.blurb)}</p><span class="prog" style="display:block"><i style="width:${p.done / p.total * 100}%"></i></span><small>${p.done} of ${p.total} ${esc(p.unit)}${p.due ? ` · ${p.due} due again` : ''}</small></span></a>`;
-    }).join('')}</div></div>`;
+      return `<a class="pr-lab" href="#/practice/${l.id}"><span class="ic">${icon(l.icon, 26)}</span><span><h3>${esc(l.title)}</h3><p>${esc(l.blurb)}</p><span class="prog" style="display:block"><i style="width:${p.done / p.total * 100}%"></i></span><small>${p.done} of ${p.total} ${esc(p.unit)}${p.due ? ` · ${p.due} due again` : ''}</small></span></a>`;
+    }).join('')}</div>`).join('')}</div>`;
   }
 
   /* ---------- router ---------- */
@@ -910,6 +932,7 @@
     else if (parts[0] === 'favorites') renderFavorites();
     else if (parts[0] === 'cheatsheet') renderCheatsheet();
     else if (parts[0] === 'practice') renderPractice(parts[1], parts[2]);
+    else if (parts[0] === 'progress') renderProgress();
     else if (parts[0] === 'review') renderReview(parts[1], parts[2]);
     else renderHome();
     if (!same && move !== 'go') {
@@ -922,4 +945,5 @@
   }
   window.addEventListener('hashchange', route);
   route();
+  try { const r = sessionStorage.getItem('dea.restored'); if (r) { sessionStorage.removeItem('dea.restored'); toast(r, 'ok'); } } catch (e) { /* private mode */ }
 })();

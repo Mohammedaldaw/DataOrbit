@@ -5,6 +5,12 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Today: the home page opens with a short list made from your own answers. What is due, the idea underneath your last mistakes, the next lesson and one exercise.
+- A Progress page: how much you still know after a night or more, your weak spots, and a file with all your progress that you can load on another device.
+- Connections, a new lab: two ideas from the map, and you explain why they belong together. Missed ones come back in Review.
+- Nine more map challenges, thirteen in all. What you draw or miss also counts in Connections.
+- Prompts to take to a chatbot, with your missed questions, the checked answers, and rules that make it ask before it tells.
+- The `/ux-sweep` skill for reviewing the experience, with the design plugins that help.
 - The concept map says why. Press a connection, or a line on the map, and it explains the reason: what breaks without it, when to pick one over the other, what it is for. All 297 links have one.
 - A Back button on every lesson, lab, exercise and drill that names where it goes, and takes you to the spot you left. Exercises also have Previous, Next and their lesson.
 - Search finds lessons, ideas, exercises and interview questions from any page. Press `/` or Ctrl+K.

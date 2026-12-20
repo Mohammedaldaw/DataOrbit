@@ -77,7 +77,7 @@
   }
 
   (window.DE_LABS = window.DE_LABS || []).push({
-    id: 'mix', title: 'Mixed practice', icon: 'dag', blurb: 'Ten quick questions from every lesson and lab, shuffled, without naming the topic. What you miss comes back first.',
+    id: 'mix', title: 'Mixed practice', icon: 'queue', group: 'test', blurb: 'Ten quick questions from every lesson and lab, shuffled, without naming the topic. What you miss comes back first.',
     progress: a => { const k = known(a); return { done: k.done, total: k.total, unit: 'known right now', due: 0 }; },
     due: () => [],   // a session picks its own questions, so single ones are not listed on the Review page
     has: sub => !sub,

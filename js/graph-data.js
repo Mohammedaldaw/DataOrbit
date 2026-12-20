@@ -542,7 +542,16 @@
     { id: 'ch-cdc', title: 'From a database to a stream', nodes: ['wal', 'cdc', 'debezium', 'kafka', 'flink', 'offset'] },
     { id: 'ch-star', title: 'Shape a star schema', nodes: ['normalization', 'star-schema', 'grain', 'fact', 'dimension', 'scd'] },
     { id: 'ch-rag', title: 'Wire up RAG', nodes: ['chunking', 'embeddings', 'vector-store', 'rag', 'llm', 'evals'] },
-    { id: 'ch-safe', title: 'Make reruns safe', nodes: ['idempotency', 'merge', 'backfill', 'orchestration', 'logical-date', 'idem-consumer'] }
+    { id: 'ch-safe', title: 'Make reruns safe', nodes: ['idempotency', 'merge', 'backfill', 'orchestration', 'logical-date', 'idem-consumer'] },
+    { id: 'ch-sql', title: 'From tables to SQL answers', nodes: ['normalization', 'sql-joins', 'window-functions', 'sql-patterns', 'fanout', 'join-algorithms'] },
+    { id: 'ch-index', title: 'Inside an index', nodes: ['indexes', 'btree', 'clustered', 'secondary', 'covering', 'lsm-tree'] },
+    { id: 'ch-mvcc', title: 'Many users, one database', nodes: ['transactions-acid', 'isolation-mvcc', 'mvcc', 'snapshot-iso', 'vacuum', 'time-travel'] },
+    { id: 'ch-stream', title: 'Count a stream', nodes: ['batch-stream', 'kafka', 'flink', 'windows-watermarks', 'watermark', 'checkpoint'] },
+    { id: 'ch-lake', title: 'Files that act like a table', nodes: ['row-vs-column', 'parquet', 'lake-warehouse', 'lakehouse', 'table-format', 'time-travel'] },
+    { id: 'ch-run', title: 'Run it every night', nodes: ['medallion', 'dbt', 'dbt-tests', 'data-quality', 'orchestration', 'dag'] },
+    { id: 'ch-ml', title: 'An honest training set', nodes: ['ml-basics', 'time-split', 'leakage', 'mlops', 'orchestration', 'data-quality', 'drift'] },
+    { id: 'ch-llm', title: 'Inside a language model', nodes: ['transformers', 'tokenization', 'attention', 'causal-mask', 'kv-cache', 'llm-inference', 'context-window'] },
+    { id: 'ch-design', title: 'A system design round', nodes: ['system-design', 'design-reqs', 'envelope-math', 'two-paths', 'kafka', 'failure-modes', 'idempotency'] }
   ];
 
   window.DE_GRAPH = { clusters, aiLessons, short, concepts, problems, links, goals, challenges };

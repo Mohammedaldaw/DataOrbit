@@ -71,6 +71,9 @@ jobs:
       - name: Moving around, search and links between pages
         run: python tools/ci/pages.py
 
+      - name: Today's list, progress, backup and Connections
+        run: python tools/ci/coach.py
+
       - name: Trick questions only appended
         if: github.event_name == 'pull_request'
         run: |

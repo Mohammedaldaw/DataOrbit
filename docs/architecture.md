@@ -37,6 +37,15 @@ Two other pages load the same files and must stay in step (`tools/ci/rules.py` c
 - **Search.** `js/find.js` indexes lessons, map concepts, lab exercises and trick questions the first time someone types.
 - **Lessons and labs.** `js/practice-index.js` lists every exercise with the lesson that explains it, so each side links to the other.
 
+## The learner's record
+
+`js/coach.js` reads the saved answers and decides what to show; it has no page of its own.
+
+- **Today** (home page) is made once a day and kept in `dea.today`, so ticking something off does not reshuffle the list.
+- **Weak spots** are questions whose latest answer was wrong. The idea underneath comes from the map's `needs` links.
+- **What stayed** counts an answer only when at least 20 hours passed since that question was last seen.
+- **Backup** writes the keys listed in `READ` to a file. Restoring checks the shape of every value, joins it with what is there, and never removes anything. **A new saved key belongs in that list**, or it is lost when someone changes device.
+
 ## The Practice page
 
 `#/practice` lists the labs, and `#/practice/<lab>/<item>` opens one. A lab pushes an object onto `window.DE_LABS` (the fields are described above `renderPractice` in `js/app.js`), and `app.js` mounts and unmounts it. Solved items are saved as FSRS cards, so they come back like quiz questions, on the Review page. Why the labs work the way they do, and what to build next: `research/interactive-learning/report.md`.
@@ -52,6 +61,8 @@ The lab files load after the runtime helpers (step 7) and before the concept map
 **Storage lab.** `js/store-sim.js` lays a table out as files for a partitioning, sort order, file size and format, and works out which files each query opens. `js/store-lab.js` draws every partition and file on a canvas and lists the same numbers as text. `js/store-data.js` holds the exercises. `tools/ci/storage.py` builds a real table row by row, measures each file's min and max, and checks that the simulator opens the same files.
 
 **Mixed practice.** `js/mix-build.js` turns lesson quizzes and the other labs into "which one is right?" questions, so it has no content of its own. Wrong options for pipelines and storage are run in the simulators first, so none of them works by accident. `js/mix-lab.js` runs the session. Quiz answers update the lesson's own cards.
+
+**Connections.** `js/link-lab.js` asks about the links in `js/graph-data.js` and answers with `js/graph-why.js`. The map's Challenge mode writes to the same cards (`dea.linkCards`).
 
 **Mock interview.** `js/mock-data.js` holds the questions, checklists and answers, and `js/mock-lab.js` the timed interview and the grading. Queries are checked like in the SQL lab.
 

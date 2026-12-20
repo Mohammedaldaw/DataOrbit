@@ -219,7 +219,7 @@
     for (const theme of opts.themes) {
       document.documentElement.dataset.theme = theme;
       const labs = window.DE_SQL ? ['#/practice', '#/practice/sql', '#/practice/sql/free', '#/practice/sql/fan-out'] : [];
-      for (const route of ['#/', '#/cheatsheet', '#/map', '#/review', '#/review/interview/modeling', '#/favorites', ...labs]) { location.hash = route; await sleep(150); all.push(...page(`${theme} ${route}`)); }
+      for (const route of ['#/', '#/cheatsheet', '#/map', '#/review', '#/review/interview/modeling', '#/favorites', '#/progress', ...labs]) { location.hash = route; await sleep(150); all.push(...page(`${theme} ${route}`)); }
       // search results under the header box
       if (window.DEFind) { const q = document.getElementById('q'); q.value = 'partition'; q.oninput(); await sleep(60); all.push(...page(`${theme} search`)); q.value = ''; q.oninput(); }
       // the SQL lab: every step of a finished query
@@ -248,6 +248,14 @@
         location.hash = '#/practice/mix'; await sleep(150); all.push(...page(`${theme} mix start`)); document.querySelector('[data-a="go"]').click();
         for (let i = 0; i < 10; i++) { await sleep(40); all.push(...page(`${theme} mix question`)); document.querySelector('[data-o]').click(); await sleep(40); all.push(...page(`${theme} mix answered`)); document.querySelector('[data-a="next"]').click(); }
         await sleep(60); all.push(...page(`${theme} mix result`));
+      }
+      // Connections: the first question before and after the answer, and the result
+      if (window.DE_GRAPH_WHY) {
+        location.hash = '#/practice/link'; await sleep(150); all.push(...page(`${theme} connections start`)); document.querySelector('[data-a="go"]').click();
+        for (let i = 0; i < 8; i++) { await sleep(40); all.push(...page(`${theme} connections question`)); document.querySelector('[data-a="show"]').click(); await sleep(40); all.push(...page(`${theme} connections answer`)); document.querySelector('[data-g="2"]').click(); }
+        await sleep(60); all.push(...page(`${theme} connections result`));
+        location.hash = '#/'; await sleep(150); all.push(...page(`${theme} today's list`));
+        location.hash = '#/progress'; await sleep(150); document.querySelector('.pg-text').open = true; all.push(...page(`${theme} progress with answers`));
       }
       // the mock interview: every page of every interview
       if (window.DE_MOCKS) for (const x of [null, ...window.DE_MOCKS]) {
