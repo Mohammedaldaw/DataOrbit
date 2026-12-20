@@ -305,6 +305,7 @@ svg.iso.dimmed .node:not(.focus), svg.iso.dimmed .edge:not(.focus), svg.iso.dimm
 .rev-actions[hidden] { display: none; }
 .rev-when { display: block; margin-top: 6px; color: var(--ink-3); font-size: 13px; }
 .deep a { color: var(--accent); text-underline-offset: 2px; }
+.deep .callout a { color: inherit; text-decoration: underline; }   /* the accent is too light on a callout */
 .src-kind { font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--ink-3); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; margin-left: 4px; }
 .brand { white-space: nowrap; flex-shrink: 0; }
 

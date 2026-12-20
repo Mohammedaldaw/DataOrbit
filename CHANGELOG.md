@@ -33,6 +33,7 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 - The Windows launcher opens the running site instead of failing when port 8765 is already served.
 
 ### Fixed
+- Links inside callouts are dark enough to read in the light theme.
 - CI downloads a new browser when Playwright updates, instead of reusing one that no longer fits.
 - Phone pages no longer scroll sideways: the header keeps every section as an icon, wide tables scroll on their own, and long code wraps.
 - The voice export page skipped the 12 lessons added in the upgrade, so regenerating audio would have left them silent. `rules.py` now checks it.
