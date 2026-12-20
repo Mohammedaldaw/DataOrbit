@@ -25,17 +25,18 @@
   /* ---------------- one question ---------------- */
   function show() {
     const x = S.x = M.item(S.keys[S.i], api.LESSONS), order = x.options.map((o, i) => [i, Math.random()]).sort((a, b) => a[1] - b[1]).map(o => o[0]); S.answered = false;
-    S.root.innerHTML = `<div class="pr-page mx"><div class="mk-bar"><p class="mk-n">${S.i + 1} of ${S.keys.length}</p></div><div class="prog mk-prog"><i style="width:${S.i / S.keys.length * 100}%"></i></div>
+    S.root.innerHTML = `<div class="pr-page mx"><div class="mk-bar"><button class="btn back-btn" data-a="leave">${api.icon('back', 16)}<span>Leave</span></button><p class="mk-n">${S.i + 1} of ${S.keys.length}</p></div><div class="prog mk-prog"><i style="width:${S.i / S.keys.length * 100}%"></i></div>
       ${x.lead ? `<p class="mx-lead">${x.lead}</p>` : ''}${x.note ? `<p class="mx-note">${x.note}</p>` : ''}<h1 class="mx-q" id="mxQ" tabindex="-1">${x.q}</h1>
       <div class="mx-opts${x.wide ? ' wide' : ''}" role="group" aria-labelledby="mxQ">${order.map(i => `<button class="q-opt" data-o="${i}">${x.options[i]}</button>`).join('')}</div>
       <div class="mx-why" role="status"></div></div>`;
+    $('[data-a="leave"]').onclick = () => { intro(); window.scrollTo(0, 0); };
     $$('[data-o]').forEach(b => b.onclick = () => answer(+b.dataset.o)); $('.mx-q').focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
   function answer(p) {
     if (S.answered) return; S.answered = true; const x = S.x, ok = p === x.right;
     $$('[data-o]').forEach(b => { b.disabled = true; if (+b.dataset.o === x.right) b.classList.add('right'); else if (+b.dataset.o === p) b.classList.add('wrong'); });
     if (x.quiz) api.recordAnswer(x.quiz[0], x.quiz[1], ok); else { const all = mine(api); all[x.key] = window.FSRS.review(all[x.key], ok ? 3 : 1); api.store.set('mixCards', all); }
-    S.log.push([x, ok]);
+    S.log.push([x, ok]); keep(S.i + 1);
     $('.mx-why').innerHTML = `<p><b>${ok ? 'Yes.' : 'Not quite.'}</b> ${x.why(p)}</p>${x.sql ? proof(x.sql) : ''}<div class="sq-acts"><button class="btn primary" data-a="next">${S.i === S.keys.length - 1 ? 'See my result' : 'Next'}</button><a class="btn" href="${x.href}">${esc(x.from)}</a></div>`;
     const n = $('[data-a="next"]'); n.onclick = () => { S.i++; if (S.i < S.keys.length) show(); else finish(); }; n.focus({ preventScroll: true });
     $('.mx-why').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -52,20 +53,27 @@
 
   /* ---------------- start and end ---------------- */
   function finish() {
+    api.store.set('mixRun', null);
     const right = S.log.filter(l => l[1]).length, missed = S.log.filter(l => !l[1]), kinds = Object.keys(NAMES).map(k => [k, S.log.filter(l => l[0].kind === k)]).filter(k => k[1].length);
-    S.root.innerHTML = `<div class="pr-page mx">${crumb('Result')}<h1 tabindex="-1">${right} of ${S.log.length} right</h1>
+    S.root.innerHTML = `<div class="pr-page mx">${api.back('#/practice', 'Practice')}<h1 tabindex="-1">${right} of ${S.log.length} right</h1>
       <ul class="mk-parts">${kinds.map(([k, l]) => { const r = l.filter(x => x[1]).length; return `<li><span>${NAMES[k]}</span><span class="prog"><i style="width:${r / l.length * 100}%"></i></span><b>${r} of ${l.length}</b></li>`; }).join('')}</ul>
       ${missed.length ? `<section class="pr-track"><h2>Look at these again</h2><p>They also come first in your next session</p><ul>${missed.map(([x]) => `<li><a href="${x.href}" class="due"><span class="tick" aria-hidden="true"></span><span>${esc(x.from)}</span></a></li>`).join('')}</ul></section>` : '<p class="pr-lead">Nothing missed. The next ten will be new ones, or ones you have not seen for a while.</p>'}
       <div class="sq-acts"><button class="btn primary" data-a="go">Ten more</button><a class="btn" href="#/practice">Practice</a></div></div>`;
     $('[data-a="go"]').onclick = go; $('h1').focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
-  const crumb = tail => `<p class="sq-crumb"><a href="#/practice">Practice</a> / <a href="#/practice/mix">Mixed practice</a> / ${tail}</p>`;
+  // An unfinished session is kept, so leaving halfway costs nothing.
+  function keep(i) { api.store.set('mixRun', { keys: S.keys, i, log: S.log.map(([x, ok]) => [x.key, ok]) }); }
+  function saved() {
+    const r = api.store.get('mixRun', null), ok = new Set(M.keys(api.LESSONS));
+    return r && Array.isArray(r.keys) && Array.isArray(r.log) && r.i > 0 && r.i < r.keys.length && r.keys.every(k => ok.has(k)) && r.log.every(l => ok.has(l[0])) ? r : null;
+  }
+  function resume() { const r = saved(); Object.assign(S, { keys: r.keys, i: r.i, log: r.log.map(([k, ok]) => [M.item(k, api.LESSONS), ok]) }); show(); }
   function go() { Object.assign(S, { keys: M.pick(N, api.LESSONS, scorer()), i: 0, log: [] }); show(); }
   function intro() {
-    const k = known(api), misses = M.keys(api.LESSONS).filter(x => { const c = cardOf(api, x); return c && c.due <= Date.now(); }).length;
-    S.root.innerHTML = `<div class="pr-page mx"><p class="sq-crumb"><a href="#/practice">Practice</a> / Mixed practice</p><h1>Mixed practice</h1><p class="pr-lead">Ten questions from every lesson and lab, shuffled. Nobody tells you the topic, so you have to work out which idea applies, like in an interview.</p>
-      <p>About ten minutes. ${k.done} of ${k.total} questions known right now${misses ? `, ${misses} to see again` : ''}.</p><div class="sq-acts"><button class="btn primary big" data-a="go">Start</button></div></div>`;
-    $('[data-a="go"]').onclick = go;
+    const k = known(api), run = saved(), misses = M.keys(api.LESSONS).filter(x => { const c = cardOf(api, x); return c && c.due <= Date.now(); }).length;
+    S.root.innerHTML = `<div class="pr-page mx">${api.back('#/practice', 'Practice')}<h1>Mixed practice</h1><p class="pr-lead">Ten questions from every lesson and lab, shuffled. Nobody tells you the topic, so you have to work out which idea applies, like in an interview.</p>
+      <p>About ten minutes. ${k.done} of ${k.total} questions known right now${misses ? `, ${misses} to see again` : ''}.</p><div class="sq-acts">${run ? `<button class="btn primary big" data-a="resume">Continue at question ${run.i + 1}</button><button class="btn big" data-a="go">Start new</button>` : '<button class="btn primary big" data-a="go">Start</button>'}</div></div>`;
+    $('[data-a="go"]').onclick = go; if (run) $('[data-a="resume"]').onclick = resume;
   }
 
   (window.DE_LABS = window.DE_LABS || []).push({

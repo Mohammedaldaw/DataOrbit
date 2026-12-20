@@ -29,9 +29,6 @@
 .sq-lab { display: grid; grid-template-columns: minmax(340px, 5fr) minmax(0, 7fr); gap: 28px; align-items: start; }
 .sq-left, .sq-right { min-width: 0; }
 .sq-right { position: sticky; top: 74px; padding: 18px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; max-height: calc(100vh - 92px); overflow-y: auto; scrollbar-width: thin; }
-.sq-crumb { margin: 0 0 8px; font-size: 13.5px; color: var(--ink-3); }
-.sq-crumb a { display: inline-block; padding: 3px 0; text-decoration: underline; text-underline-offset: 3px; }
-.sq-crumb a:hover { color: var(--accent); }
 .sq-left h1 { font-size: 25px; }
 .sq-q { margin: 10px 0 6px; font-size: 16px; }
 .sq-why { margin: 0 0 14px; color: var(--ink-3); font-size: 14px; }
@@ -109,12 +106,14 @@
 @media (max-width: 620px) { .sq-pair { grid-template-columns: minmax(0, 1fr); } .sq-right { padding: 14px 12px; } .sq-toggle { margin-left: 0; } .sq-key { display: none; } .pr-track li small { white-space: normal; text-align: right; } }
 @media (prefers-reduced-motion: reduce) { .sq-verdict, .sq-hints li { animation: none; } .pr-lab { transition: none; } }
 
-/* ---------- phone header: every section stays reachable, names shrink to icons except the current one ---------- */
+/* ---------- phone header: every section keeps its name, under its icon ---------- */
 @media (max-width: 760px) {
   .top { flex-wrap: wrap; row-gap: 8px; }
-  .topnav { order: 3; flex: 1 0 100%; justify-content: space-between; gap: 2px; }
-  .topnav a { min-height: 40px; min-width: 40px; padding: 7px 10px; justify-content: center; }
-  .topnav a:not(.on) .nav-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .topnav { order: 3; flex: 1 0 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; }
+  .topnav a { position: relative; flex-direction: column; gap: 3px; min-height: 48px; padding: 6px 2px; justify-content: center; font-size: 11px; line-height: 1.2; }
+  .topnav a svg { width: 18px; height: 18px; }
+  .topnav .count { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; padding: 0 5px; line-height: 15px; }
+  .search input { font-size: 16px; } .search kbd { display: none; }
   .top-right { flex: 1; min-width: 0; } .top-right .search { flex: 1; width: auto; min-width: 0; }
 }
 
@@ -224,3 +223,7 @@
 .mx-opts { display: grid; gap: 10px; margin: 16px 0; } .mx-opts small { display: block; color: var(--ink-3); font-size: 13.5px; }
 .mx-opts .q-opt { height: auto; text-align: left; } .mx-opts pre { margin: 0; padding: 0; border: 0; background: none; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; } .mx-opts pre code { white-space: inherit; }
 .mx-why:empty { display: none; } .mx-why { padding: 4px 16px; border: 1px solid var(--line-2); border-left: 4px solid var(--accent); border-radius: 12px; background: var(--panel); scroll-margin: 20px; } .mx-rows { max-height: 220px; overflow: auto; }
+
+/* ---------- end of a lesson: the exercises that use its idea ---------- */
+.lesson-do { max-width: 780px; margin: 34px auto 0; }
+.lesson-do li a { min-height: 46px; }

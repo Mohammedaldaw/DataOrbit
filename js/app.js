@@ -205,6 +205,19 @@
   const star = on => `<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="${on ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">${window.DEIcons.star}</svg>`;
   const view = $('#view');
 
+  // The way back, first thing on every page below a top-level one. It names where it goes. data-up restores the scroll position there.
+  // o: { at: '3 of 28', list, item, base } adds previous and next; { lesson } adds the lesson that explains the idea.
+  function back(href, label, o) {
+    o = o || {};
+    const i = o.list ? o.list.indexOf(o.item) : -1, at = o.list ? `${i + 1} of ${o.list.length}` : o.at;
+    const step = (x, name, ic) => x ? `<a class="icon-btn" href="${o.base}${x.id}" aria-label="${name}: ${esc(x.title)}" title="${name}: ${esc(x.title)}">${icon(ic, 16)}</a>` : `<span class="icon-btn off" aria-hidden="true">${icon(ic, 16)}</span>`;
+    return `<nav class="backbar" aria-label="Back">
+      <a class="btn back-btn" data-up href="${href}">${icon('back', 16)}<span>${esc(label)}</span></a>${at ? `<span class="bb-at">${esc(at)}</span>` : ''}
+      <span class="bb-end">${o.lesson && byId[o.lesson] ? `<a class="btn" href="#/lesson/${o.lesson}">Lesson</a>` : ''}${o.list ? step(o.list[i - 1], 'Previous', 'left') + step(o.list[i + 1], 'Next', 'right') : ''}</span></nav>`;
+  }
+  const isDark = () => document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  const setTitle = s => { document.title = s ? `${s} · DataOrbit` : 'DataOrbit'; };
+
   function header(active) {
     return `<a class="skip-link" href="#main">Skip to content</a>
     <header class="top">
@@ -213,34 +226,27 @@
         <a href="#/" class="${active === 'learn' ? 'on' : ''}">${icon('layers', 15)} <span class="nav-t">${t('learn')}</span></a>
         <a href="#/map" class="${active === 'map' ? 'on' : ''}">${icon('dag', 15)} <span class="nav-t">${t('map')}</span></a>
         <a href="#/practice" class="${active === 'practice' ? 'on' : ''}">${icon('practice', 15)} <span class="nav-t">${t('practice')}</span></a>
-        <a href="#/favorites" class="${active === 'fav' ? 'on' : ''}">${star(active === 'fav')} <span class="nav-t">${t('favorites')}</span>${favs.size ? `<span class="count">${favs.size}</span>` : ''}</a>
         <a href="#/review" class="${active === 'review' ? 'on' : ''}">${icon('check', 15)} <span class="nav-t">${t('review')}</span>${(n => n ? `<span class="count">${n}</span>` : '')(dueCount())}</a>
         <a href="#/cheatsheet" class="${active === 'cheat' ? 'on' : ''}">${icon('log', 15)} <span class="nav-t">${t('cheat')}</span></a>
       </nav>
       <div class="top-right">
-        <label class="search">${icon('search', 15)}<input id="q" type="search" placeholder="${t('search')}" aria-label="Search lessons" autocomplete="off"></label>
-        <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme" title="Light / dark">${icon('cube', 16)}</button>
+        <label class="search">${icon('search', 15)}<input id="q" type="search" placeholder="${t('search')}" aria-label="Search lessons, ideas, practice and questions" autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+        <button class="icon-btn" id="themeBtn" aria-label="Switch light or dark theme" title="Light or dark">${icon(isDark() ? 'sun' : 'moon', 16)}</button>
       </div>
     </header>`;
   }
   function wireHeader() {
     $('#themeBtn').onclick = () => {
-      const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-      settings.theme = dark ? 'light' : 'dark'; document.documentElement.dataset.theme = settings.theme; save();
+      settings.theme = isDark() ? 'light' : 'dark'; document.documentElement.dataset.theme = settings.theme; save();
+      $('#themeBtn').innerHTML = icon(isDark() ? 'sun' : 'moon', 16);
       toast(t(settings.theme === 'dark' ? 'tDark' : 'tLight'));
     };
-    const q = $('#q');
-    q.oninput = () => {
-      if (!/^#\/?$/.test(location.hash || '#/') && location.hash !== '') { const v = q.value; location.hash = '#/'; setTimeout(() => { const n = $('#q'); n.value = v; n.focus(); n.oninput(); }, 0); return; }
-      const term = q.value.trim().toLowerCase();
-      document.querySelectorAll('.tile').forEach(c => { c.style.display = !term || c.dataset.text.includes(term) ? '' : 'none'; });
-      document.querySelectorAll('.module').forEach(m => { m.style.display = [...m.querySelectorAll('.tile')].some(c => c.style.display !== 'none') ? '' : 'none'; });
-    };
+    window.DEFind.attach($('#q'), { LESSONS, T, esc, icon });
   }
 
   function tile(l) {
     const idx = LESSONS.indexOf(l) + 1;
-    return `<div class="tile${done.has(l.id) ? ' is-done' : ''}" data-text="${esc([l.title.en || l.title, ...(l.tags || [])].join(' ').toLowerCase())}">
+    return `<div class="tile${done.has(l.id) ? ' is-done' : ''}">
       <a class="tile-link" href="#/lesson/${l.id}">
         <span class="tile-ic">${icon(l.icon || 'layers', 20)}</span>
         <span class="tile-n">${String(idx).padStart(2, '0')}</span>
@@ -260,8 +266,9 @@
   }
 
   /* ---------- pages ---------- */
+  const homeTabs = fav => `<nav class="rev-modes home-tabs" aria-label="Which lessons"><a href="#/"${fav ? '' : ' class="on" aria-current="page"'}>All lessons</a><a href="#/favorites"${fav ? ' class="on" aria-current="page"' : ''}>${t('favorites')}${favs.size ? ` <span class="count">${favs.size}</span>` : ''}</a></nav>`;
   function renderHome() {
-    stopPlayer();
+    stopPlayer(); setTitle('');
     const next = LESSONS.find(l => !done.has(l.id)) || LESSONS[0];
     const fin = LESSONS.filter(l => done.has(l.id)).length;
     view.innerHTML = header('learn') + `
@@ -271,18 +278,19 @@
         <a class="btn primary big" href="#/lesson/${next.id}">${PLAY_SVG} ${fin ? t('cont') : t('start')}: <span>${esc(T(next.title))}</span></a>
         <div class="home-prog" title="${fin} / ${LESSONS.length}"><span>${fin}/${LESSONS.length}</span><div class="prog"><i style="width:${fin / LESSONS.length * 100}%"></i></div></div>
       </div>
+      ${homeTabs(false)}
       ${MODULES.map(m => {
         const ls = LESSONS.filter(l => l.module === m.id);
-        return ls.length ? `<section class="module"><h2><span class="mod-n">${m.n}</span><span>${esc(T(m.title))}</span><small>${ls.filter(l => done.has(l.id)).length}/${ls.length}</small></h2><div class="tiles">${ls.map(tile).join('')}</div></section>` : '';
+        return ls.length ? `<section class="module" id="mod-${m.id}"><h2><span class="mod-n">${m.n}</span><span>${esc(T(m.title))}</span><small>${ls.filter(l => done.has(l.id)).length}/${ls.length}</small></h2><div class="tiles">${ls.map(tile).join('')}</div></section>` : '';
       }).join('')}
     </main>`;
     wireHeader(); wireFavs();
   }
 
   function renderFavorites() {
-    stopPlayer();
+    stopPlayer(); setTitle(t('favorites'));
     const ls = LESSONS.filter(l => favs.has(l.id));
-    view.innerHTML = header('fav') + `<main class="home" id="main" tabindex="-1"><section class="module"><h1 class="fav-h1">${star(true)} <span>${t('favorites')}</span></h1>
+    view.innerHTML = header('learn') + `<main class="home" id="main" tabindex="-1">${homeTabs(true)}<section class="module"><h1 class="fav-h1">${star(true)} <span>${t('favorites')}</span></h1>
       ${ls.length ? `<div class="tiles">${ls.map(tile).join('')}</div>` : `<p class="empty">${t('noFav')}</p>`}</section></main>`;
     wireHeader(); wireFavs();
   }
@@ -336,9 +344,9 @@
      #/review/interview            Interview refresh: pick a module
      #/review/interview/<module>   drill every trick question in that module, due or not */
   function renderReview(mode, modId) {
-    stopPlayer();
-    const refresh = mode === 'interview';
-    view.innerHTML = header('review') + `<main class="home review" id="main" tabindex="-1"><section class="module">
+    stopPlayer(); setTitle(t('review'));
+    const refresh = mode === 'interview', one = refresh && MODULES.find(m => m.id === modId);
+    view.innerHTML = header('review') + `<main class="home review" id="main" tabindex="-1">${one ? back('#/review/interview', t('refAll')) : ''}<section class="module">
       <h1 class="fav-h1">${icon('check', 18)} <span>${t('review')}</span><small class="rev-count" id="revCount"></small></h1>
       <nav class="rev-modes" aria-label="Review mode">
         <a href="#/review"${refresh ? '' : ' class="on" aria-current="page"'}>${t('revQueue')}</a>
@@ -354,7 +362,7 @@
     const queue = [...due.map(k => [k, t('revDue')]), ...fresh.map(k => [k, t('revNew')])];
     if (queue.length) $('#revCount').textContent = `${due.length} ${t('revDue')} · ${fresh.length} ${t('revNew')}`;
     const labs = labsDue();
-    drill(box, queue, () => queue.length || !labs.length ? `<p class="empty">${queue.length ? t('revDone') : t('revEmpty')}</p>` : '');
+    drill(box, queue, () => queue.length || !labs.length ? `<p class="empty">${queue.length ? t('revDone') : t('revEmpty')}</p><div class="rev-actions"><a class="btn primary" href="#/practice/mix">Ten mixed questions</a><a class="btn" href="#/review/interview">${t('refresh')}</a></div>` : '');
     if (labs.length) box.insertAdjacentHTML('afterend', `<section class="pr-track"><h2>${t('revLabs')}</h2><p>${t('revLabsSub')}</p><ul>${labs.map(x => `<li><a href="${x.href}" class="due"><span class="tick" aria-hidden="true"></span><span>${esc(x.title)}</span><small>${esc(x.lab)}</small></a></li>`).join('')}</ul></section>`);
   }
 
@@ -418,7 +426,7 @@
   }
 
   function renderCheatsheet() {
-    stopPlayer();
+    stopPlayer(); setTitle(t('cheat'));
     view.innerHTML = header('cheat') + `<main class="cheat" id="main" tabindex="-1"><h1>${t('cheat')}</h1>
       <div class="cheat-grid">${LESSONS.map(l => `<article class="cheat-card"><a href="#/lesson/${l.id}" class="cc-head">${icon(l.icon || 'layers', 18)}<h2>${esc(l.title.en || l.title)}</h2></a>
         <ul>${(l.rules || []).map(r => `<li>${r}</li>`).join('')}</ul>${l.interview ? `<p class="say"><b>Say it:</b> ${esc(l.interview)}</p>` : ''}</article>`).join('')}</div></main>`;
@@ -450,12 +458,13 @@
     tab = tab || 'learn';
     if (tab === 'rules') tab = 'interview';   // old links to the Rules of thumb tab
     const idx = LESSONS.indexOf(L), mod = MODULES.find(m => m.id === L.module);
-    const prev = LESSONS[idx - 1], next = LESSONS[idx + 1];
+    const prev = LESSONS[idx - 1], next = LESSONS[idx + 1], todo = window.DEPractice.forLesson(L.id);
+    setTitle(T(L.title));
     view.innerHTML = header('learn') + `
     <main class="lesson" id="main" tabindex="-1">
       <div class="lesson-bar">
         <div class="lb-left">
-          <a class="crumb" href="#/">${mod.n} · <span>${esc(T(mod.title))}</span></a>
+          <a class="btn back-btn" data-up="mod-${mod.id}" href="#/">${icon('back', 16)}<span>All lessons</span></a>
           <h1>${esc(T(L.title))}</h1>
           <button class="fav-btn big${favs.has(L.id) ? ' on' : ''}" data-fav="${L.id}" aria-pressed="${favs.has(L.id)}" aria-label="Favorite this lesson">${star(favs.has(L.id))}</button>
           <a class="map-link" href="#/map/${L.id}" title="See how this lesson connects to everything else">${icon('dag', 14)} ${t('map')}</a>
@@ -466,6 +475,7 @@
         </div>
       </div>
       <div id="tabBody"></div>
+      ${todo.length ? `<section class="pr-track lesson-do"><h2>Now do it yourself</h2><p>Exercises that use this idea</p><ul>${todo.map(doRow).join('')}</ul></section>` : ''}
       <div class="pager">
         ${prev ? `<a class="btn" href="#/lesson/${prev.id}">← <span>${esc(T(prev.title))}</span></a>` : '<span></span>'}
         ${next ? `<a class="btn" href="#/lesson/${next.id}"><span>${esc(T(next.title))}</span> →</a>` : ''}
@@ -479,6 +489,10 @@
     else if (tab === 'interview') { body.innerHTML = interviewHtml(L); wireTricks(body); }
     else mountPlayer(L, body, startStep);
   }
+
+  const solved = x => !!store.get(x.cards, {})[x.id];
+  const doRow = x => `<li><a href="${x.href}" class="${solved(x) ? 'done' : ''}"><span class="tick" aria-hidden="true">${solved(x) ? icon('check', 14) : ''}</span><span>${esc(x.title)}</span><small>${esc(x.labTitle)}</small></a></li>`;
+  const doNext = id => { const l = window.DEPractice.forLesson(id); return l.find(x => !solved(x)) || l[0]; };
 
   // Interview tab: the 30-second answer, X vs Y tables, trick questions (tap to reveal, then grade), rules of thumb.
   function interviewHtml(L) {
@@ -503,7 +517,7 @@
 
   function renderQuiz(L) {
     return `<div class="quiz">${(L.quiz || []).map((q, qi) => `<div class="q" data-q="${qi}"><p class="q-text" id="qt${qi}"><span>${qi + 1}</span>${esc(q.q)}</p>
-      <div class="q-opts" role="group" aria-labelledby="qt${qi}">${q.a.map((a, ai) => `<button class="q-opt" data-a="${ai}">${esc(a)}</button>`).join('')}</div><p class="q-why" hidden></p></div>`).join('')}<p class="q-score" id="qScore"></p></div>`;
+      <div class="q-opts" role="group" aria-labelledby="qt${qi}">${q.a.map((a, ai) => `<button class="q-opt" data-a="${ai}">${esc(a)}</button>`).join('')}</div><p class="q-why" hidden></p></div>`).join('')}<div class="q-end" id="qScore" role="status"></div></div>`;
   }
   function wireQuiz(L) {
     let right = 0, answered = 0;
@@ -517,9 +531,19 @@
         b.classList.add(ok ? 'right' : 'wrong'); qEl.querySelectorAll('.q-opt')[q.c].classList.add('right');
         const why = qEl.querySelector('.q-why'); why.hidden = false; why.innerHTML = `<b>${ok ? 'Correct.' : 'Not quite.'}</b> ${esc(q.why)}`;
         toast(t(ok ? 'tRight' : 'tWrong'), ok ? 'ok' : 'warn');
-        if (answered === L.quiz.length) { $('#qScore').textContent = `${right} / ${L.quiz.length}`; if (right === L.quiz.length) markDone(L.id); }
+        if (answered === L.quiz.length) quizEnd(L, right);
       });
     });
+  }
+
+  // After the last answer: the score, and somewhere to go next.
+  function quizEnd(L, right) {
+    const n = L.quiz.length, todo = doNext(L.id), next = LESSONS[LESSONS.indexOf(L) + 1];
+    if (right === n) markDone(L.id);
+    const go = todo ? `<a class="btn primary" href="${todo.href}">Do it yourself: ${esc(todo.title)}</a>` : next ? `<a class="btn primary" href="#/lesson/${next.id}">Next lesson: ${esc(T(next.title))}</a>` : '';
+    $('#qScore').innerHTML = `<p class="q-score">${right} of ${n} right</p><p>${right === n ? 'These come back in Review before you forget them.' : 'What you missed comes back first in Review.'}</p>
+      <div class="rev-actions">${go}<button class="btn" id="quizAgain">Try again</button><a class="btn" href="#/lesson/${L.id}/interview">Interview questions</a></div>`;
+    $('#quizAgain').onclick = () => { $('#tabBody').innerHTML = renderQuiz(L); wireQuiz(L); window.scrollTo(0, 0); $('.q-opt').focus({ preventScroll: true }); };
   }
 
   function mountPlayer(L, body, startStep) {
@@ -807,6 +831,7 @@
         <h2>${esc(t('doneTitle'))}</h2><p>${esc(t('doneSub'))}</p>
         <div class="done-actions">
           <a class="btn primary" href="#/lesson/${L.id}/quiz">${t('takeQuiz')}</a>
+          ${(x => x ? `<a class="btn" href="${x.href}">Do it yourself: ${esc(x.title)}</a>` : '')(doNext(L.id))}
           ${next ? `<a class="btn" href="#/lesson/${next.id}">${t('next')}: ${esc(T(next.title))}</a>` : ''}
           <button class="btn" id="replayBtn">${t('replay')}</button>
         </div></div>`;
@@ -828,11 +853,11 @@
     return Math.min(1, (r.reduce((a, b) => a + b, 0) / Math.max(n, ks.length)));
   }
   function renderMap(sub) {
-    stopPlayer();
+    stopPlayer(); setTitle(t('map'));
     view.innerHTML = header('map') + `<main class="cmap" id="main" tabindex="-1"><h1 class="sr-only">${t('map')}</h1><div id="cmapRoot" class="cmap-root"></div></main>`;
     wireHeader();
     document.body.classList.add('on-map');
-    window.DEMap.mount($('#cmapRoot'), { byId, mastery, T, esc, icon, store, sub });
+    window.DEMap.mount($('#cmapRoot'), { byId, mastery, T, esc, icon, store, sub, from: sub && cameFrom(), back });
   }
 
   /* ---------- practice ----------
@@ -842,11 +867,12 @@
   let openLab = null;
   function renderPractice(id, item) {
     stopPlayer();
-    const labs = window.DE_LABS || [], lab = labs.find(l => l.id === id), api = { store, esc, rich, icon, toast, whenText, byId, T, LESSONS, recordAnswer };
+    const labs = window.DE_LABS || [], lab = labs.find(l => l.id === id), api = { store, esc, rich, icon, toast, whenText, byId, T, LESSONS, recordAnswer, back };
     if (id && (!lab || !lab.has(item))) { location.hash = lab ? `#/practice/${id}` : '#/practice'; return; }
     view.innerHTML = header('practice') + `<main class="home" id="main" tabindex="-1"><div id="labRoot"></div></main>`;
     wireHeader();
-    const root = $('#labRoot');
+    const root = $('#labRoot'), one = item && window.DEPractice.find(id, item);
+    setTitle(one ? one.title : lab ? lab.title : t('practice'));
     if (lab) { openLab = lab; lab.mount(root, api, item); return; }
     root.innerHTML = `<div class="pr-page"><h1>${t('practice')}</h1><p class="pr-lead">${t('prLead')}</p><div class="pr-labs">${labs.map(l => {
       const p = l.progress(api);
@@ -855,10 +881,27 @@
   }
 
   /* ---------- router ---------- */
+  /* Scroll: a link opens a page at its top. The browser's Back button, and our own back links (data-up), return to where you were. */
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  const spots = {};                          // hash -> scroll position when it was left
+  let here = null, came = null, move = 'go';   // this page, the one before it, and how we got here: go | up | history
+  let clicked = null;
+  document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href^="#/"]'); if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) clicked = a; }, true);
+  // where a page was opened from, for pages with no fixed parent (the map)
+  function cameFrom() {
+    const p = (came || '').replace(/^#\/?/, '').split('/').filter(Boolean);
+    if (p[0] === 'lesson' && byId[p[1]]) return { href: came, label: T(byId[p[1]].title) };
+    if (p[0] === 'practice' && p[1]) { const x = window.DEPractice.find(p[1], p[2]), l = (window.DE_LABS || []).find(y => y.id === p[1]); return x || l ? { href: came, label: (x || l).title } : null; }
+    return null;
+  }
   function route() {
     document.documentElement.lang = 'en';
-    const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-    window.scrollTo(0, 0);
+    const hash = location.hash || '#/', parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+    if (here !== null && here !== hash) { spots[here] = window.scrollY; came = here; }
+    const first = here === null, a = clicked; clicked = null;
+    move = first || (a && !a.hasAttribute('data-up')) ? 'go' : a ? 'up' : 'history';
+    const same = here === hash; here = hash;
+    if (!same) window.scrollTo(0, 0);
     if (window.DEMap) window.DEMap.unmount();
     document.body.classList.remove('on-map');
     if (openLab) { openLab.unmount(); openLab = null; }
@@ -869,6 +912,12 @@
     else if (parts[0] === 'practice') renderPractice(parts[1], parts[2]);
     else if (parts[0] === 'review') renderReview(parts[1], parts[2]);
     else renderHome();
+    if (!same && move !== 'go') {
+      const sec = move === 'up' && a.dataset.up && document.getElementById(a.dataset.up);
+      if (spots[hash] != null) window.scrollTo(0, spots[hash]); else if (sec) sec.scrollIntoView();
+    }
+    // keyboard and screen-reader users continue from the new page, not from the link that is gone
+    if (!first && !same && (!document.activeElement || document.activeElement === document.body)) { const m = $('#main'); if (m) m.focus({ preventScroll: true }); }
     if (pendingToast) { const [k, kind] = pendingToast; pendingToast = null; toast(t(k), kind); }
   }
   window.addEventListener('hashchange', route);

@@ -14,6 +14,7 @@ Exits non-zero if anything fails.
 """
 import functools
 import http.server
+import os
 import pathlib
 import re
 import socketserver
@@ -23,7 +24,7 @@ import threading
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-PORT = 8791
+PORT = int(os.environ.get("DATAORBIT_TEST_PORT", 8791))   # set it to run several checks at the same time
 BASE = f"http://127.0.0.1:{PORT}"
 
 

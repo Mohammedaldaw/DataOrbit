@@ -5,6 +5,10 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- A Back button on every lesson, lab, exercise and drill that names where it goes, and takes you to the spot you left. Exercises also have Previous, Next and their lesson.
+- Search finds lessons, ideas, exercises and interview questions from any page. Press `/` or Ctrl+K.
+- Lessons list the exercises that use their idea, and a finished quiz offers one of them instead of ending.
+- Mixed practice keeps an unfinished session, so you can leave and go on later.
 - A Practice page with a SQL lab: 28 challenges where you watch your own rows move through every clause. Answers are checked on a second set of data, and solved challenges come back on the review schedule.
 - A pipeline lab: seven incidents, from duplicates after a crash to a Friday night with everything at once. Watch the pipeline fail, say why, change the settings and run it again on the same orders.
 - A modeling lab: take one wide table apart into a star, two grains, an SCD type 2 dimension, third normal form, or bronze, silver and gold. A wrong column shows what it would break, and the finished model answers the same question as the wide table.
@@ -21,6 +25,8 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 - Claude Code setup: shared settings, path-scoped rules, and the `/repo-architect` skill for keeping the folder layout clean.
 
 ### Changed
+- Favorites moved from the menu to a tab above the lessons, and the phone menu shows a name under every icon.
+- Browser tabs show the name of the page.
 - The concept map has a new layout: concepts orbit their lesson, lessons fill the whole card, and every line finds its own way around the nodes. No line runs through a node any more, and lines cross half as often.
 - Renamed the course from DE Academy to **DataOrbit**: new name and orbit mark in the app, favicon, Windows launcher, container and Kubernetes resources. Saved progress is kept.
 - Voice and audio scripts moved to `tools/voice/`; research notes consolidated under `docs/research/curriculum/`; finished upgrade logs moved to `docs/archive/`.

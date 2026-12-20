@@ -68,6 +68,9 @@ jobs:
       - name: Practice page in a real browser
         run: python tools/ci/practice.py
 
+      - name: Moving around, search and links between pages
+        run: python tools/ci/pages.py
+
       - name: Trick questions only appended
         if: github.event_name == 'pull_request'
         run: |

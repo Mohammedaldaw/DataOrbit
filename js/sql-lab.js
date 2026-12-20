@@ -247,7 +247,7 @@
     Object.assign(S, { hints: 0, tries: 0, sawSolution: false, graded: false, run: null, ask: api.store.get('sqlAsk', false) });
     const n = D.challenges.indexOf(C) + 1, due = !free && isDue(cards()[id]), text = due || draft == null ? C.start : draft;   // a challenge that came back starts fresh
     S.root.innerHTML = `<div class="sq-lab"><div class="sq-left">
-        <p class="sq-crumb"><a href="#/practice">Practice</a> / <a href="#/practice/sql">SQL lab</a>${free ? '' : ` / ${n} of ${D.challenges.length}`}</p>
+        ${api.back('#/practice/sql', 'SQL lab', free ? {} : { list: D.challenges, item: C, base: '#/practice/sql/', lesson: C.lesson })}
         <h1>${esc(C.title)}</h1>
         ${free ? '<p class="sq-q">Write any SELECT over the tables below and watch it run, clause by clause.</p>' : `<p class="sq-q">${api.rich(C.ask)}</p><p class="sq-why">${api.rich(C.why)}</p>`}
         <div class="sq-edit"><pre class="sq-hl" aria-hidden="true"></pre><textarea class="sq-in" aria-label="Your SQL query" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea></div>
@@ -272,7 +272,7 @@
 
   function list() {
     const done = cards(), n = D.challenges.filter(c => done[c.id]).length, due = D.challenges.filter(c => isDue(done[c.id])), next = due[0] || D.challenges.find(c => !done[c.id]);
-    S.root.innerHTML = `<div class="pr-page"><p class="sq-crumb"><a href="#/practice">Practice</a> / SQL lab</p><h1>SQL lab</h1>
+    S.root.innerHTML = `<div class="pr-page">${api.back('#/practice', 'Practice')}<h1>SQL lab</h1>
       <p class="pr-lead">Write the query yourself, then watch your rows move through every clause. ${n} of ${D.challenges.length} solved${due.length ? `, ${due.length} due again` : ''}.</p>
       <div class="sq-acts">${next ? `<a class="btn primary" href="#/practice/sql/${next.id}">${due.length ? 'Review' : n ? 'Continue' : 'Start'}: ${esc(next.title)}</a>` : ''}<a class="btn" href="#/practice/sql/free">Free play</a></div>
       ${D.tracks.map(t => `<section class="pr-track"><h2>${esc(t.title)}</h2><p>${esc(t.sub)}</p><ul>${D.challenges.filter(c => c.track === t.id).map(c => {
