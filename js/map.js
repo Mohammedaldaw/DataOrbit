@@ -819,6 +819,7 @@
     S.root.innerHTML = `
       <canvas class="cmap-canvas" aria-label="Concept map of data engineering and AI. Use the panels to explore it as text."></canvas>
       <div class="cmap-bar glass" role="toolbar" aria-label="Map controls">
+        ${S.api.from ? `<a class="cmap-icon cmap-back" data-up href="${esc(S.api.from.href)}" title="Back to ${esc(S.api.from.label)}" aria-label="Back to ${esc(S.api.from.label)}">${S.api.icon('back', 16)}</a>` : ''}
         <div class="cmap-modes" role="tablist">
           ${[['explore', 'Explore'], ['problems', 'Problems'], ['paths', 'Paths'], ['challenge', 'Challenge']].map(([m, l]) => `<button role="tab" data-mode="${m}" aria-selected="false">${l}</button>`).join('')}
           <i class="cmap-modes-ink" aria-hidden="true"></i>

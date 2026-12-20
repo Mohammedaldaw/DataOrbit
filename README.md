@@ -102,6 +102,7 @@ Every pull request runs these on GitHub (see `.github/workflows/checks.yml`):
 
 - **Repository rules**: no committed binaries or audio, no file over 2 MB, no emoji in the interface, valid JSON, every lesson file loaded, JavaScript that parses, valid workflow files.
 - **Lessons, concept map and narration**: the lesson validator (`tools/validate.js`) runs every step of every lesson; the concept map audit checks every link; the narration lint checks spoken-English style; trick questions are only ever appended.
+- **Pages**: every page has a title and a way back, search results open, unfinished sessions are kept, and nothing is cut off on a phone.
 - **Practice labs**: the SQL engine is compared with SQLite, the pipeline simulator is tried on hundreds of random settings, the storage simulator is compared with a table really cut into files, every challenge, incident and exercise is solved, and the Practice page is used in a real browser.
 - **Accessibility and layout**: `tools/audit.js` on every page and lesson step, at desktop and phone width, in light and dark themes.
 - **Docker image**: the container builds and serves the site.

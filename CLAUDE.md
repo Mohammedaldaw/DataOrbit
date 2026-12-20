@@ -21,6 +21,7 @@ Set up once (Python 3.10+): `python -m pip install -r tools/ci/requirements.txt`
 | Run locally | `python -m http.server 8790` | Or `serve.ps1 -Port 8790`. Never port 8765 (the maintainer's launcher and saved progress) |
 | Test | `python tools/ci/check.py` | Lesson validator (runs every step), concept map audit, narration lint, English only. About 1 minute |
 | Test the labs | `python tools/ci/sql.py`, `python tools/ci/pipeline.py`, `python tools/ci/model.py`, `python tools/ci/storage.py`, `python tools/ci/practice.py` | SQL engine against SQLite, pipeline simulator on random settings, storage simulator against a real table, every challenge, incident and modeling exercise; then the Practice page in a real browser. Under 2 minutes |
+| Test the pages | `python tools/ci/pages.py` | Back buttons, scroll position, search, kept sessions, dead ends, phone menu. Under 1 minute. To run checks side by side, give each its own `DATAORBIT_TEST_PORT` |
 | Lint | `python tools/ci/rules.py` | Binaries, audio, file sizes, emoji, JSON, script load order. Seconds. Narration lint is inside `check.py`; CI also runs `node --check` on every JS file and `actionlint` on workflows |
 | Typecheck | none | Plain browser JavaScript, no TypeScript |
 | Accessibility | `python tools/ci/audit.py` | Every page and step, desktop and phone, light and dark. About 4 minutes. Run for visual changes |
@@ -35,7 +36,7 @@ Before every commit: `rules.py` and `check.py`; for visual changes also `audit.p
 |---|---|
 | `index.html` | App shell; loads every script in order |
 | `css/` | `style.css` (tokens, base), `v2.css` (layout, player), `map.css` (concept map), `practice.css` (labs) |
-| `js/` | App code: `app.js`, diagram engines, concept map, practice labs (`sql-*.js`, `pipe-*.js`, `model-*.js`, `store-*.js`, `mix-*.js`, `mock-*.js`), `fsrs.js`, `cues.js` |
+| `js/` | App code: `app.js`, diagram engines, concept map, practice labs (`sql-*.js`, `pipe-*.js`, `model-*.js`, `store-*.js`, `mix-*.js`, `mock-*.js`, `practice-index.js`), search (`find.js`), `fsrs.js`, `cues.js` |
 | `js/lessons/` | Course content, flat, by prefix: `<module>.js` data, `story-*` narration, `extras-*` knobs and sources, `interview-*` interview content |
 | `js/vendor/` | Third-party libraries. Do not edit |
 | `audio/` | Audio index files only; recordings (`audio/en/`) are not in git |

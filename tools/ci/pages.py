@@ -1,0 +1,217 @@
+"""Getting in and out of every page, in a real browser. Run by CI on every pull request.
+
+    python tools/ci/pages.py
+
+Every page has a title of its own and a way back that names where it goes. Back returns to the place you left, unfinished
+sessions are kept, search finds lessons, ideas, exercises and questions, and no page is a dead end.
+Exits non-zero if anything fails.
+"""
+import sys
+
+from playwright.sync_api import sync_playwright
+
+from check import BASE, start_server
+
+
+def go(page, route, wait):
+    page.goto(f"{BASE}/#/{route}")
+    page.wait_for_selector(wait)
+
+
+def follow(page, act, want=None):
+    """Do something that opens another page, and wait until that page is drawn, not only until the address changed."""
+    page.evaluate("document.querySelector('.top').dataset.old = 1")
+    act()
+    page.wait_for_function("h => !document.querySelector('.top').dataset.old && (!h || location.hash === h)", arg=want)
+
+
+def ways_back(page, expect):
+    """Every exercise, lesson and drill: one Back button, first on the page, that lands on its parent."""
+    items = page.evaluate("DEPractice.all()")
+    expect(len({(x["lab"], x["id"]) for x in items}) == len(items) > 40, "the practice index lists every exercise once")
+    ids = set(page.evaluate("DE_LESSONS.map(l => l.id)"))
+    titles = set()
+    for x in items:
+        go(page, f"practice/{x['lab']}/{x['id']}", ".backbar")
+        expect(page.locator(".back-btn").count() == 1 and page.inner_text(".back-btn").strip() == x["labTitle"], f"{x['href']}: Back names the lab")
+        expect(x["title"] in page.title(), f"{x['href']}: the tab shows the exercise")
+        expect(not x["lesson"] or x["lesson"] in ids, f"{x['href']}: its lesson exists")
+        titles.add(page.title())
+    expect(len(titles) == len(items), "every exercise has its own title")
+    page.click(".back-btn")
+    page.wait_for_selector(".pr-track")
+    expect(page.evaluate("location.hash") == "#/practice/mock", "Back goes up to the lab")
+    page.click(".back-btn")
+    page.wait_for_selector(".pr-lab")
+    expect(page.evaluate("location.hash") == "#/practice", "and from the lab to Practice")
+    for lab in page.evaluate("DE_LABS.map(l => l.id)"):
+        go(page, f"practice/{lab}", ".back-btn")
+        expect(page.inner_text(".back-btn").strip() == "Practice", f"{lab}: Back goes to Practice")
+    go(page, "review/interview/modeling", ".trick")
+    expect(page.locator('.back-btn[href="#/review/interview"]').count() == 1, "a module drill can be left halfway")
+
+    go(page, "practice/sql/fan-out", ".backbar")
+    follow(page, lambda: page.click('.bb-end [aria-label^="Next"]'))
+    expect(page.evaluate("location.hash") != "#/practice/sql/fan-out", "Next opens another exercise")
+    follow(page, lambda: page.click('.bb-end [aria-label^="Previous"]'), "#/practice/sql/fan-out")
+    page.click('.bb-end a[href^="#/lesson/"]')
+    page.wait_for_selector(".lesson-do")
+    expect(page.locator('.lesson-do a[href="#/practice/sql/fan-out"]').count() == 1, "the lesson links back to the exercise")
+    page.click(".map-link")
+    page.wait_for_selector(".cmap-back")
+    expect("Back to" in page.get_attribute(".cmap-back", "aria-label"), "the map leads back to the lesson it was opened from")
+    page.click(".cmap-back")
+    page.wait_for_selector(".lesson-do")
+
+
+def scrolling(page, expect):
+    go(page, "", ".tile")
+    page.evaluate("window.scrollTo(0, 900)")
+    page.evaluate("document.querySelector('.tile-link[href=\"#/lesson/kafka\"]').click()")
+    page.wait_for_selector(".player")
+    expect(page.evaluate("scrollY") == 0, "a lesson opens at its top")
+    page.click(".back-btn")
+    page.wait_for_selector(".tile")
+    expect(abs(page.evaluate("scrollY") - 900) < 3, "All lessons returns to where you were")
+    page.evaluate("document.querySelector('.tile-link[href=\"#/lesson/kafka\"]').click()")
+    page.wait_for_selector(".player")
+    page.go_back()
+    page.wait_for_selector(".tile")
+    expect(abs(page.evaluate("scrollY") - 900) < 3, "so does the browser's own Back button")
+    page.click('.topnav a[href="#/practice"]')
+    page.wait_for_selector(".pr-lab")
+    page.click('.topnav a[href="#/"]')
+    page.wait_for_selector(".tile")
+    expect(page.evaluate("scrollY") == 0, "the menu opens a page at its top")
+    page.goto("about:blank")
+    go(page, "lesson/kafka", ".player")
+    page.click(".back-btn")
+    page.wait_for_selector(".tile")
+    expect(page.evaluate("Math.abs(document.getElementById('mod-streaming').getBoundingClientRect().top) < innerHeight"), "from a direct link, Back shows the lesson's module")
+
+
+def unfinished(page, expect):
+    """Leaving in the middle of a session keeps it."""
+    go(page, "practice/mix", '[data-a="go"]')
+    page.click('[data-a="go"]')
+    for _ in range(3):
+        page.click("[data-o] >> nth=0")
+        page.click('[data-a="next"]')
+    page.click('[data-a="leave"]')
+    expect("question 4" in page.inner_text('[data-a="resume"]'), "mixed practice is kept when you leave")
+    page.reload()
+    page.click('[data-a="resume"]')
+    expect("4 of 10" in page.inner_text(".mk-n"), "and goes on after a reload")
+    for _ in range(7):
+        page.click("[data-o] >> nth=0")
+        page.click('[data-a="next"]')
+    expect("of 10 right" in page.inner_text("h1"), "the result counts the questions from before the break")
+    go(page, "practice", ".pr-lab")
+    go(page, "practice/mix", '[data-a="go"]')
+    expect(page.locator('[data-a="resume"]').count() == 0, "a finished session is not offered again")
+    page.evaluate("localStorage.setItem('dea.mixRun', JSON.stringify({ keys: ['quiz:gone:0', 'quiz:gone:1'], i: 1, log: [] }))")
+    page.reload()
+    page.wait_for_selector('[data-a="go"]')
+    expect(page.locator('[data-a="resume"]').count() == 0, "a session with questions that no longer exist is dropped")
+    go(page, "practice/mock/modeling", '[data-a="start"]')
+    page.click('[data-a="start"]')
+    page.fill(".mk-in", "one row per order")
+    page.click('[data-a="leave"]')
+    page.click('[data-a="resume"]')
+    expect(page.input_value(".mk-in") == "one row per order", "a mock interview keeps your notes when you leave")
+    page.click('[data-a="leave"]')
+
+
+def search(page, expect):
+    go(page, "practice/pipeline", ".pr-track")
+    page.keyboard.press("/")
+    page.keyboard.type("star schema")
+    expect("Dimensional modeling" in page.inner_text(".find") or "Star" in page.inner_text(".find"), "search works away from the home page")
+    page.keyboard.press("Escape")
+    expect(not page.is_visible(".find") and page.input_value("#q") == "", "Escape closes it")
+    for text, group, href in (("kafka", "Lessons", "#/lesson/kafka"), ("fan-out", "Ideas", "#/lesson/sql-joins/s"), ("dinner rush", "Practice", "#/practice/pipeline/"), ("duplicates", "Ideas", "#/map/p-")):
+        page.fill("#q", text)
+        hits = page.evaluate("[...document.querySelectorAll('.find a')].map(a => a.getAttribute('href'))")
+        expect(any(h.startswith(href) for h in hits) and group in page.inner_text(".find"), f"search finds {text}")
+    bad = page.evaluate("""() => { const ids = new Set(DE_LESSONS.map(l => l.id)), steps = Object.fromEntries(DE_LESSONS.map(l => [l.id, l.steps.length])), out = [];
+      ['a', 'e', 'data', 'sql', 'key', 'table', 'model'].forEach(w => DEFind.search(w).forEach(x => { const p = x.href.split('/'); if (p[1] === 'lesson' && (!ids.has(p[2]) || (/^s\\d+$/.test(p[3] || '') && +p[3].slice(1) >= steps[p[2]]))) out.push(x.href); })); return out; }""")
+    expect(not bad, f"every result opens something: {bad}")
+    page.fill("#q", "<img src=x onerror=alert(1)>")
+    expect(page.locator(".find img").count() == 0 and "Nothing found" in page.inner_text(".find"), "what you type is shown as text")
+    page.fill("#q", "watermark")
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("ArrowDown")
+    want = page.get_attribute('.find [aria-selected="true"]', "href")
+    follow(page, lambda: page.keyboard.press("Enter"), want)
+    expect(not page.is_visible(".find"), "Enter opens the marked result")
+    page.keyboard.press("Control+k")
+    expect(page.evaluate("document.activeElement.id") == "q", "Ctrl+K jumps to search")
+
+
+def no_dead_ends(page, expect):
+    go(page, "lesson/star-schema/quiz", ".q")
+    right = page.evaluate("DE_LESSONS.find(l => l.id === 'star-schema').quiz.map(q => q.c)")
+    for i, c in enumerate(right):
+        page.click(f'.q[data-q="{i}"] .q-opt[data-a="{c}"]')
+    expect(f"{len(right)} of {len(right)} right" in page.inner_text(".q-end"), "the quiz ends with a score")
+    expect(page.locator('.q-end a[href^="#/practice/"]').count() == 1, "and an exercise on the same idea")
+    page.click("#quizAgain")
+    expect(page.locator(".q[data-done]").count() == 0, "the quiz can be taken again")
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    go(page, "review", ".rev-actions")
+    expect(page.locator("#revBox .rev-actions a").count() >= 2, "an empty Review offers something to do")
+    go(page, "favorites", ".home-tabs")
+    expect(page.locator('.home-tabs a[href="#/"]').count() == 1, "Favorites leads back to all lessons")
+
+
+def phone(browser, expect, failures):
+    page = browser.new_page(viewport={"width": 360, "height": 780}, reduced_motion="reduce")
+    page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
+    for route, wait in (("", ".tile"), ("lesson/star-schema", ".player"), ("practice", ".pr-lab"), ("practice/sql/fan-out", ".backbar"), ("practice/mix", ".back-btn"), ("review", ".review"), ("cheatsheet", ".cheat-card")):
+        go(page, route, wait)
+        expect(page.evaluate("document.documentElement.scrollWidth") <= 360, f"phone: #/{route} fits the screen")
+        names = page.evaluate("[...document.querySelectorAll('.topnav .nav-t')].filter(e => e.getBoundingClientRect().width > 12 && e.scrollWidth <= e.closest('a').clientWidth).length")
+        expect(names == page.locator(".topnav a").count(), f"phone: every menu name shows on #/{route}")
+    go(page, "practice/mock/modeling", '[data-a="start"]')
+    page.click('[data-a="start"]')
+    expect(page.evaluate("document.documentElement.scrollWidth") <= 360, "phone: the interview's top row fits the screen")
+    page.close()
+
+
+def main():
+    failures, passed = [], [0]
+
+    def expect(ok, what):
+        if ok:
+            passed[0] += 1
+        else:
+            failures.append(what)
+
+    server = start_server()
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+            page.set_default_timeout(15_000)
+            page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
+            go(page, "practice", ".pr-lab")
+            for part in (ways_back, scrolling, unfinished, search, no_dead_ends):
+                part(page, expect)
+            phone(browser, expect, failures)
+            browser.close()
+    finally:
+        server.shutdown()
+
+    print(f"pages: {passed[0]} checks passed")
+    if failures:
+        print(f"\nFAILED ({len(failures)})")
+        for f in failures:
+            print(f" - {f}")
+        return 1
+    print("All page checks pass.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -162,7 +162,7 @@
     Object.assign(S, { set: Object.assign({}, Sim.DEFAULTS, C.start), hints: 0, tries: 0, saw: false, graded: false, diagnosed: false, changed: false, speed: 1, playing: false });
     Object.keys(S.set).forEach(k => { if (!KNOBS[k]) delete S.set[k]; });
     S.root.innerHTML = `<div class="sq-lab pp-lab"><div class="sq-left">
-        <p class="sq-crumb"><a href="#/practice">Practice</a> / <a href="#/practice/pipeline">Pipeline lab</a> / ${ALL.indexOf(C) + 1} of ${ALL.length}</p><h1>${esc(C.title)}</h1><p class="sq-q">${esc(C.symptom)}</p>
+        ${api.back('#/practice/pipeline', 'Pipeline lab', { list: ALL, item: C, base: '#/practice/pipeline/', lesson: C.lesson })}<h1>${esc(C.title)}</h1><p class="sq-q">${esc(C.symptom)}</p>
         <div class="sq-acts pp-first"><button class="btn primary" data-a="watch">Watch what happens</button></div>
         <div class="pp-ask" hidden><p id="ppAsk"><b>${esc(C.diagnose.q)}</b></p><div role="group" aria-labelledby="ppAsk">${C.diagnose.options.map((o, i) => [o, i]).sort((a, b) => (a[0].length * 7 + a[1]) % 5 - (b[0].length * 7 + b[1]) % 5).map(([o, i]) => `<button class="q-opt" data-d="${i}">${esc(o)}</button>`).join('')}</div></div>
         <div class="pp-fix" hidden><p class="pp-why"></p><h2>Fix it</h2><div class="pp-knobs"></div><div class="sq-acts"><button class="btn primary" data-a="run">Run it again</button><button class="btn" data-a="hint">Hint 1 of 3</button><button class="btn" data-a="reset">Start over</button></div><div class="sq-verdict" role="status" hidden></div><ol class="sq-hints"></ol></div>
@@ -190,7 +190,7 @@
   }
   function list() {
     const k = cards(), n = ALL.filter(c => k[c.id]).length, due = ALL.filter(c => isDue(k[c.id])), next = due[0] || ALL.find(c => !k[c.id]);
-    S.root.innerHTML = `<div class="pr-page"><p class="sq-crumb"><a href="#/practice">Practice</a> / Pipeline lab</p><h1>Pipeline lab</h1><p class="pr-lead">Seven things that go wrong in real pipelines. Watch each one fail, say why, and fix it. ${n} of ${ALL.length} fixed${due.length ? `, ${due.length} due again` : ''}.</p>
+    S.root.innerHTML = `<div class="pr-page">${api.back('#/practice', 'Practice')}<h1>Pipeline lab</h1><p class="pr-lead">Seven things that go wrong in real pipelines. Watch each one fail, say why, and fix it. ${n} of ${ALL.length} fixed${due.length ? `, ${due.length} due again` : ''}.</p>
       ${next ? `<div class="sq-acts"><a class="btn primary" href="#/practice/pipeline/${next.id}">${due.length ? 'Review' : n ? 'Continue' : 'Start'}: ${esc(next.title)}</a></div>` : ''}
       <section class="pr-track"><h2>Incidents</h2><p>The last one has everything at once</p><ul>${ALL.map(c => { const s = isDue(k[c.id]) ? 'due' : k[c.id] ? 'done' : ''; return `<li><a href="#/practice/pipeline/${c.id}" class="${s}"><span class="tick" aria-hidden="true">${k[c.id] ? api.icon('check', 14) : ''}</span><span>${esc(c.title)}</span><small>${{ due: 'due again', done: 'fixed' }[s] || ''}</small></a></li>`; }).join('')}</ul></section></div>`;
   }

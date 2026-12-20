@@ -31,6 +31,12 @@ Two other pages load the same files and must stay in step (`tools/ci/rules.py` c
 3. `app.js` renders the lesson. Going to step N replays steps 1 to N-1, so step state is cumulative.
 4. When a recorded clip exists in `DE_AUDIO` and its text hash matches the current narration, the player plays it; otherwise it shows captions. That is why text edits are safe before audio is regenerated.
 
+## Getting in and out
+
+- **Back.** Every page below a top-level one starts with `back(href, label, options)` in `js/app.js` (labs get it as `api.back`). It names where it goes and carries `data-up`, which makes the router restore the scroll position there. Never build a page without one.
+- **Search.** `js/find.js` indexes lessons, map concepts, lab exercises and trick questions the first time someone types.
+- **Lessons and labs.** `js/practice-index.js` lists every exercise with the lesson that explains it, so each side links to the other.
+
 ## The Practice page
 
 `#/practice` lists the labs, and `#/practice/<lab>/<item>` opens one. A lab pushes an object onto `window.DE_LABS` (the fields are described above `renderPractice` in `js/app.js`), and `app.js` mounts and unmounts it. Solved items are saved as FSRS cards, so they come back like quiz questions, on the Review page. Why the labs work the way they do, and what to build next: `research/interactive-learning/report.md`.

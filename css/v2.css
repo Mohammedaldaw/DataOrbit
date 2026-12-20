@@ -40,8 +40,6 @@
 .lesson { padding-top: 10px; }
 .lesson-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 10px; }
 .lb-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex-wrap: wrap; }
-.crumb { display: inline-flex; align-items: center; min-height: 28px; font-family: var(--mono); font-size: 12px; color: var(--ink-3); text-transform: uppercase; letter-spacing: .05em; }
-.crumb:hover { color: var(--accent); }
 .lesson-bar h1 { font-size: clamp(20px, 2.2vw, 28px); font-weight: 700; letter-spacing: -0.02em; }
 .lesson-bar .tabs { border: 0; margin: 0; }
 
@@ -307,6 +305,7 @@ svg.iso.dimmed .node:not(.focus), svg.iso.dimmed .edge:not(.focus), svg.iso.dimm
 .rev-actions[hidden] { display: none; }
 .rev-when { display: block; margin-top: 6px; color: var(--ink-3); font-size: 13px; }
 .deep a { color: var(--accent); text-underline-offset: 2px; }
+.deep .callout a { color: inherit; text-decoration: underline; }   /* the accent is too light on a callout */
 .src-kind { font-family: var(--mono); font-size: 11px; text-transform: uppercase; color: var(--ink-3); border: 1px solid var(--line); border-radius: 5px; padding: 0 5px; margin-left: 4px; }
 .brand { white-space: nowrap; flex-shrink: 0; }
 
@@ -415,3 +414,41 @@ svg.iso.dimmed .node:not(.focus), svg.iso.dimmed .edge:not(.focus), svg.iso.dimm
   .iv-tbl td::before { content: attr(data-label); display: block; font: 600 10.5px var(--mono); text-transform: uppercase; color: var(--ink-3); margin-bottom: 1px; }
 }
 .iv-tbl td, .iv-tbl th, .trick-q, .trick-ans { overflow-wrap: anywhere; }
+
+/* ---------- the way back (js/app.js back): a real button that names where it goes ---------- */
+.backbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; margin: 0 0 16px; }
+.back-btn { min-height: 40px; padding: 7px 14px 7px 10px; color: var(--ink); }
+.back-btn:hover svg { transform: translateX(-3px); }
+.back-btn svg { transition: transform .18s ease-out; }
+.bb-at { color: var(--ink-3); font-size: 14px; font-variant-numeric: tabular-nums; }
+.bb-end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.bb-end .btn { min-height: 40px; padding: 7px 13px; } .bb-end .icon-btn { width: 40px; height: 40px; }
+.icon-btn:hover { border-color: var(--ink-3); } .icon-btn.off { opacity: .35; cursor: default; }
+#main:focus { outline: none; }
+.home-tabs { margin: 14px 0 0; } .home-tabs .count { margin-left: 4px; font-size: 12px; }
+
+/* ---------- search results under the header box (js/find.js) ---------- */
+.top-right { position: relative; }
+.search kbd { flex: none; font: 600 11px/1 var(--mono); color: var(--ink-3); border: 1px solid var(--line-2); border-radius: 5px; padding: 3px 6px; }
+.search:focus-within { border-color: var(--accent); } .search:focus-within kbd { display: none; }
+.find { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; width: min(520px, calc(100vw - 32px)); max-height: min(70vh, 620px); overflow-y: auto; padding: 8px; background: var(--panel); border: 1px solid var(--line-2); border-radius: 16px; box-shadow: var(--shadow); }
+.find[hidden] { display: none; }
+.find-g { margin: 8px 10px 4px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
+.find a { display: block; padding: 9px 10px; border-radius: 10px; }
+.find a b { display: block; font-weight: 600; font-size: 15px; line-height: 1.35; } .find a small { display: block; color: var(--ink-2); font-size: 13px; line-height: 1.4; }
+.find a:hover, .find a[aria-selected="true"] { background: var(--accent-soft); }
+.find-none { margin: 10px; color: var(--ink-2); }
+
+/* ---------- quiz result ---------- */
+.q-end:empty { display: none; }
+.q-end { margin-top: 20px; padding: 18px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+.q-end p { margin: 0 0 12px; } .q-end .q-score { font-size: 20px; margin-bottom: 4px; }
+.q-end .btn, .rev-actions .btn { white-space: normal; }
+
+/* phone: the way back and the small buttons share the first row; all four tabs fit */
+@media (max-width: 760px) {
+  .backbar { flex-wrap: nowrap; gap: 8px; } .back-btn { white-space: nowrap; } .bb-end { gap: 6px; } .bb-at { white-space: nowrap; font-size: 13px; }
+  .bb-end .btn { padding: 7px 10px; }
+  .lb-left { flex: 1 1 100%; gap: 8px; } .lb-left h1 { order: 1; flex: 1 0 100%; } .lb-left .fav-btn { margin-left: auto; }
+  .lesson-bar .tabs { width: 100%; display: grid; grid-template-columns: repeat(4, auto); } .lesson-bar .tab { justify-content: center; padding-inline: 6px; } .lesson-bar .tab svg { display: none; }
+}

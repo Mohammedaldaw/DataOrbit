@@ -110,7 +110,7 @@
     const X = S.x = byId[id], mixed = (a, n) => a.map((v, i) => [v, (i * 7 + n) % a.length]).sort((p, q) => p[1] - q[1]).map(p => p[0]);
     Object.assign(S, { at: {}, pick: null, result: null, tries: 0, hints: 0, saw: false, done: false, built: X.cards ? null : window.DEModel.build(X, X.place) });
     S.root.innerHTML = `<div class="sq-lab md-lab"><div class="sq-left">
-        <p class="sq-crumb"><a href="#/practice">Practice</a> / <a href="#/practice/model">Modeling lab</a> / ${ALL.indexOf(X) + 1} of ${ALL.length}</p><h1>${esc(X.title)}</h1><p class="sq-q">${esc(X.story)}</p>
+        ${api.back('#/practice/model', 'Modeling lab', { list: ALL, item: X, base: '#/practice/model/', lesson: X.lesson })}<h1>${esc(X.title)}</h1><p class="sq-q">${esc(X.story)}</p>
         <div class="pp-ask"><p id="mdAsk"><b>${esc(X.grain.q)}</b></p><div role="group" aria-labelledby="mdAsk">${mixed(X.grain.options.map((o, i) => i), id.length).map(i => `<button class="q-opt" data-g="${i}">${esc(X.grain.options[i])}</button>`).join('')}</div><p class="pp-why" role="status" hidden></p></div>
         <div class="md-hintrow" hidden><div class="sq-acts"><button class="btn" data-a="hint">Hint 1 of 3</button></div><ol class="sq-hints"></ol></div>
         <div class="sq-verdict" role="status" hidden></div>
@@ -127,7 +127,7 @@
   }
   function list() {
     const k = cards(), n = ALL.filter(c => k[c.id]).length, due = ALL.filter(c => isDue(k[c.id])), next = due[0] || ALL.find(c => !k[c.id]);
-    S.root.innerHTML = `<div class="pr-page"><p class="sq-crumb"><a href="#/practice">Practice</a> / Modeling lab</p><h1>Modeling lab</h1><p class="pr-lead">Take one wide table apart and build the model: stars, grains, history, normal forms and layers. A wrong column shows you the damage it does. ${n} of ${ALL.length} solved${due.length ? `, ${due.length} due again` : ''}.</p>
+    S.root.innerHTML = `<div class="pr-page">${api.back('#/practice', 'Practice')}<h1>Modeling lab</h1><p class="pr-lead">Take one wide table apart and build the model: stars, grains, history, normal forms and layers. A wrong column shows you the damage it does. ${n} of ${ALL.length} solved${due.length ? `, ${due.length} due again` : ''}.</p>
       ${next ? `<div class="sq-acts"><a class="btn primary" href="#/practice/model/${next.id}">${due.length ? 'Review' : n ? 'Continue' : 'Start'}: ${esc(next.title)}</a></div>` : ''}
       <section class="pr-track"><h2>Exercises</h2><p>The questions interviewers ask about modeling</p><ul>${ALL.map(c => { const s = isDue(k[c.id]) ? 'due' : k[c.id] ? 'done' : ''; return `<li><a href="#/practice/model/${c.id}" class="${s}"><span class="tick" aria-hidden="true">${k[c.id] ? api.icon('check', 14) : ''}</span><span>${esc(c.title)}</span><small>${{ due: 'due again', done: 'solved' }[s] || ''}</small></a></li>`; }).join('')}</ul></section></div>`;
   }
