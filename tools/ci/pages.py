@@ -18,6 +18,13 @@ def go(page, route, wait):
     page.wait_for_selector(wait)
 
 
+def follow(page, act, want=None):
+    """Do something that opens another page, and wait until that page is drawn, not only until the address changed."""
+    page.evaluate("document.querySelector('.top').dataset.old = 1")
+    act()
+    page.wait_for_function("h => !document.querySelector('.top').dataset.old && (!h || location.hash === h)", arg=want)
+
+
 def ways_back(page, expect):
     """Every exercise, lesson and drill: one Back button, first on the page, that lands on its parent."""
     items = page.evaluate("DEPractice.all()")
@@ -44,10 +51,9 @@ def ways_back(page, expect):
     expect(page.locator('.back-btn[href="#/review/interview"]').count() == 1, "a module drill can be left halfway")
 
     go(page, "practice/sql/fan-out", ".backbar")
-    page.click('.bb-end [aria-label^="Next"]')
-    page.wait_for_function("location.hash !== '#/practice/sql/fan-out'")
-    page.click('.bb-end [aria-label^="Previous"]')
-    page.wait_for_function("location.hash === '#/practice/sql/fan-out'")
+    follow(page, lambda: page.click('.bb-end [aria-label^="Next"]'))
+    expect(page.evaluate("location.hash") != "#/practice/sql/fan-out", "Next opens another exercise")
+    follow(page, lambda: page.click('.bb-end [aria-label^="Previous"]'), "#/practice/sql/fan-out")
     page.click('.bb-end a[href^="#/lesson/"]')
     page.wait_for_selector(".lesson-do")
     expect(page.locator('.lesson-do a[href="#/practice/sql/fan-out"]').count() == 1, "the lesson links back to the exercise")
@@ -136,8 +142,7 @@ def search(page, expect):
     page.keyboard.press("ArrowDown")
     page.keyboard.press("ArrowDown")
     want = page.get_attribute('.find [aria-selected="true"]', "href")
-    page.keyboard.press("Enter")
-    page.wait_for_function("h => location.hash === h", arg=want)
+    follow(page, lambda: page.keyboard.press("Enter"), want)
     expect(not page.is_visible(".find"), "Enter opens the marked result")
     page.keyboard.press("Control+k")
     expect(page.evaluate("document.activeElement.id") == "q", "Ctrl+K jumps to search")
