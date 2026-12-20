@@ -178,6 +178,7 @@ def connections(page, expect):
         page.fill("#lnIn", "because")
         page.press("#lnIn", "Control+Enter")
         expect(len(page.inner_text(".ln-why p >> nth=0")) > 60, "then it is shown")
+        expect(not page.is_visible('[data-a="show"]'), "and the button to show it is gone")
         page.click(f'[data-g="{1 if i < 2 else 3}"]')
     expect("6 of 8" in page.inner_text("h1") and page.locator(".pr-track li").count() == 2, "the result lists what to look at again")
     first = page.evaluate("Object.keys(JSON.parse(localStorage.getItem('dea.linkCards')))")

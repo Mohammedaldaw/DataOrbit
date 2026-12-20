@@ -464,3 +464,5 @@ svg.iso.dimmed .node:not(.focus), svg.iso.dimmed .edge:not(.focus), svg.iso.dimm
 .today .rev-actions { align-items: center; } .today-done { margin: 0 6px 0 0; font-weight: 600; }
 .today-save { margin: 14px 0 0; color: var(--ink-3); font-size: 14px; } .today-save a { text-decoration: underline; text-underline-offset: 3px; }
 .home-bar { border-top: 1px solid var(--line); padding-top: 16px; } .home-bar .home-tabs { margin: 0; }
+
+.btn[hidden] { display: none; }

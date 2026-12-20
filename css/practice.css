@@ -246,6 +246,6 @@
 .pg-big { font-size: 20px; } .pg-big b { font-size: 30px; }
 .pg-note { color: var(--ink-3); font-size: 14px; } .pg-note:empty { display: none; }
 .pg-weak { list-style: none; margin: 0; padding: 0; } .pg-weak li + li { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; } .pg-weak p { margin: 3px 0 0; color: var(--ink-2); }
-.pg-weak a { text-decoration: underline; text-underline-offset: 3px; }
+.pg-weak a { text-decoration: underline; text-underline-offset: 3px; } .pg-weak li > a { display: inline-block; padding: 3px 0; }
 .pg-text summary { cursor: pointer; padding: 5px 0; } .pg-text pre { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .ln-ans { animation: none; } }
