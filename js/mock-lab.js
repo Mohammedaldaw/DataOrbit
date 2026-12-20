@@ -111,7 +111,7 @@
   }
 
   (window.DE_LABS = window.DE_LABS || []).push({
-    id: 'mock', title: 'Mock interview', icon: 'clock', blurb: 'Four timed questions in a row: explain, compare, write SQL, design. No feedback until the end, then a checklist and a good answer for each.',
+    id: 'mock', title: 'Mock interview', icon: 'clock', group: 'test', blurb: 'Four timed questions in a row: explain, compare, write SQL, design. No feedback until the end, then a checklist and a good answer for each.',
     progress: a => { const k = a.store.get('mockCards', {}); return { done: ALL.filter(c => k[c.id]).length, total: ALL.length, unit: 'done', due: ALL.filter(c => isDue(k[c.id])).length }; },
     due: a => { const k = a.store.get('mockCards', {}); return ALL.filter(c => isDue(k[c.id])).map(c => ({ id: c.id, title: c.title })); },
     has: sub => !sub || !!byId[sub],

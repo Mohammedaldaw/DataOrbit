@@ -925,7 +925,7 @@
       dr.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => playGoal(G.goals.find(g => g.id === b.dataset.goal)));
     } else if (m === 'challenge') {
       const best = S.api.store.get('mapch', {});
-      dr.innerHTML = `<h2>Build it yourself</h2><p class="dr-sub">Six concepts, no links. Drag from one to another and say how they relate. Drawing the map yourself is what makes it stick.</p>
+      dr.innerHTML = `<h2>Build it yourself</h2><p class="dr-sub">A few concepts, no links. Drag from one to another and say how they relate. Drawing the map yourself is what makes it stick.</p>
         <div class="dr-list">${G.challenges.map((c, i) => `<button class="dr-card" data-ch="${c.id}" style="--d:${i * 60}ms"><b>${esc(c.title)}</b><span>${c.nodes.map(id => esc(S.byId[id] ? S.byId[id].label : id)).join(' · ')}</span>${best[c.id] != null ? `<em>Best: ${Math.round(best[c.id] * 100)}%</em>` : ''}</button>`).join('')}</div>`;
       dr.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => startChallenge(G.challenges.find(c => c.id === b.dataset.ch)));
     }
@@ -1199,6 +1199,10 @@
     const wrong = C.user.filter(u => u.res === 'no').length;
     C.score = clamp((pts - wrong * 0.25) / C.answer.length, 0, 1);
     C.answer.filter(e => !C.user.some(u => u.match === e)).forEach((e, i) => { e.chShow = S.now + 700 + i * 300; });
+    // every link drawn or missed is also a card in Practice, Connections
+    const cards = S.api.store.get('linkCards', {});
+    C.answer.forEach(e => { const u = C.user.find(x => x.match === e), k = `${e.a.id}>${e.b.id}`; cards[k] = window.FSRS.review(cards[k], u && u.res === 'ok' ? 3 : u ? 2 : 1); });
+    S.api.store.set('linkCards', cards);
     const best = S.api.store.get('mapch', {});
     best[C.def.id] = Math.max(best[C.def.id] || 0, C.score); S.api.store.set('mapch', best);
     renderChallenge();
@@ -1292,7 +1296,13 @@
     G.concepts.forEach(c => { const L = lessonsById[c.l]; if (!L) out.push(`concept ${c.id}: no lesson ${c.l}`); else if (!L.steps[c.s]) out.push(`concept ${c.id}: ${c.l} has no step ${c.s}`); });
     G.links.forEach(([a, t, b]) => { if (!ids.has(a)) out.push(`link: unknown ${a}`); if (!ids.has(b)) out.push(`link: unknown ${b}`); if (!TYPES[t]) out.push(`link: bad type ${t}`); });
     G.goals.forEach(g => g.path.forEach(([id]) => { if (!ids.has(id)) out.push(`goal ${g.id}: unknown ${id}`); }));
-    G.challenges.forEach(c => c.nodes.forEach(id => { if (!ids.has(id)) out.push(`challenge ${c.id}: unknown ${id}`); }));
+    G.challenges.forEach(c => {
+      c.nodes.forEach(id => { if (!ids.has(id)) out.push(`challenge ${c.id}: unknown ${id}`); });
+      const ls = G.links.filter(l => c.nodes.includes(l[0]) && c.nodes.includes(l[2]));
+      if (ls.length < 5) out.push(`challenge ${c.id}: only ${ls.length} links`);
+      if (ls.some(l => l[1] === 'solves')) out.push(`challenge ${c.id}: a "solves" link cannot be drawn`);
+      c.nodes.forEach(id => { if (!ls.some(l => l[0] === id || l[2] === id)) out.push(`challenge ${c.id}: nothing links to ${id}`); });
+    });
     const why = window.DE_GRAPH_WHY || {}, keys = new Set(G.links.map(l => `${l[0]}>${l[2]}`));
     if (keys.size !== G.links.length) out.push('two links join the same two ideas in the same direction');
     keys.forEach(k => { if (!why[k] || why[k].length < 60) out.push(`no reason for link ${k} in js/graph-why.js`); });

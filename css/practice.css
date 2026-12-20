@@ -6,7 +6,9 @@
 .pr-lab { display: grid; grid-template-columns: 52px 1fr; column-gap: 16px; padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; transition: border-color .15s, transform .15s; }
 .pr-lab:hover { border-color: var(--accent); transform: translateY(-2px); }
 .pr-lab .ic { width: 52px; height: 52px; display: grid; place-items: center; border-radius: 14px; background: var(--accent-soft); color: var(--accent); }
-.pr-lab h2 { font-size: 19px; }
+.pr-lab h3 { font-size: 19px; }
+.pr-h { font-size: 18px; margin: 26px 0 12px; } .pr-lead + .pr-h { margin-top: 8px; }
+@media (min-width: 900px) { .pr-page:has(> .pr-labs) { max-width: 1080px; } .pr-labs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .pr-lab p { margin: 5px 0 12px; color: var(--ink-2); }
 .pr-lab .prog { height: 6px; }
 .pr-lab small { display: block; margin-top: 7px; color: var(--ink-3); font-size: 13px; }
@@ -109,7 +111,7 @@
 /* ---------- phone header: every section keeps its name, under its icon ---------- */
 @media (max-width: 760px) {
   .top { flex-wrap: wrap; row-gap: 8px; }
-  .topnav { order: 3; flex: 1 0 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 2px; }
+  .topnav { order: 3; flex: 1 0 100%; display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 0; }
   .topnav a { position: relative; flex-direction: column; gap: 3px; min-height: 48px; padding: 6px 2px; justify-content: center; font-size: 11px; line-height: 1.2; }
   .topnav a svg { width: 18px; height: 18px; }
   .topnav .count { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; padding: 0 5px; line-height: 15px; }
@@ -227,3 +229,23 @@
 /* ---------- end of a lesson: the exercises that use its idea ---------- */
 .lesson-do { max-width: 780px; margin: 34px auto 0; }
 .lesson-do li a { min-height: 46px; }
+
+/* ---------- Connections (js/link-lab.js) ---------- */
+.ln-pair { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 20px 0 10px; font-size: 15px; }
+.ln-pair b { padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); }
+.ln-rel { color: var(--ink-3); }
+.ln .mk-in { margin-top: 14px; }
+.ln-ans:empty { display: none; } .ln-ans { animation: sqIn .3s ease-out; }
+.ln-why { margin: 6px 0 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); font-size: 16px; } .ln-why p { margin: 0; } .ln-why .pg-note { margin-top: 10px; }
+.ln-more { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 16px 0 0; } .ln-more a { padding: 5px 0; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Progress (js/progress.js) ---------- */
+.pg-card { margin: 0 0 14px; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
+.pg-card h2 { font-size: 19px; margin-bottom: 8px; } .pg-card > p { margin: 0 0 10px; max-width: 68ch; }
+.pg .mk-parts li { grid-template-columns: 136px minmax(0, 1fr) 48px; }
+.pg-big { font-size: 20px; } .pg-big b { font-size: 30px; }
+.pg-note { color: var(--ink-3); font-size: 14px; } .pg-note:empty { display: none; }
+.pg-weak { list-style: none; margin: 0; padding: 0; } .pg-weak li + li { border-top: 1px solid var(--line); margin-top: 12px; padding-top: 12px; } .pg-weak p { margin: 3px 0 0; color: var(--ink-2); }
+.pg-weak a { text-decoration: underline; text-underline-offset: 3px; } .pg-weak li > a { display: inline-block; padding: 3px 0; }
+.pg-text summary { cursor: pointer; padding: 5px 0; } .pg-text pre { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .ln-ans { animation: none; } }
