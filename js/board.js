@@ -240,6 +240,7 @@ window.DEBoard = class {
   hold() { this.moving = false; this.want = false; this.au.pause(); this.dirty = true; }
   seek(t) { this.t = clamp(0, this.d, t); this.back = null; if (this.until != null) this.moving = false; this.started = true; if (this.voice && this.sound) this.au.currentTime = Math.min(this.t, this.d - 0.02); this.dirty = true; this.tell(); }
   show(i) { this.hold(); this.seek(this.starts[i]); }
+  volume(v) { this.au.volume = v; }
   speed(r) { this.rate = r; this.au.playbackRate = r; }
   captions(on) { this.board.captions(on); this.dirty = true; }
   stepAt(t) { let k = 0; this.starts.forEach((s, i) => { if (t >= s - 0.01) k = i; }); return k; }

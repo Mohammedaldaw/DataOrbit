@@ -230,7 +230,8 @@ svg.iso.dimmed .node:not(.focus), svg.iso.dimmed .edge:not(.focus), svg.iso.dimm
 /* controls: Play + Back/Next first, options at the end, the step timeline gets its own full row */
 .controls { flex-wrap: wrap; row-gap: 6px; }
 .controls .tl-steps { order: 5; flex: 1 0 100%; }
-.controls #ccBtn { margin-inline-start: auto; }
+.controls .vol { margin-inline-start: auto; }
+.controls .vol[hidden] + #ccBtn { margin-inline-start: auto; }
 
 
 /* play / pause / check icons inside buttons */
@@ -466,6 +467,14 @@ svg.iso.dimmed .node:not(.focus), svg.iso.dimmed .edge:not(.focus), svg.iso.dimm
 .home-bar { border-top: 1px solid var(--line); padding-top: 16px; } .home-bar .home-tabs { margin: 0; }
 
 .btn[hidden] { display: none; }
+
+/* ---------- volume ---------- */
+.vol { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 6px; color: var(--ink-2); font: 500 13px var(--mono); }
+.vol[hidden] { display: none; }
+.vol svg { flex: none; }
+.vol input { width: 110px; min-width: 0; height: 28px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.vol span { width: 4ch; text-align: right; }
+@media (max-width: 860px) { .controls .vol { flex: 1 0 100%; margin: 0; } .vol input { flex: 1; } }
 
 /* ---------- board lessons (js/board.js): a black board, wide on a computer and tall on a phone ---------- */
 .stage.is-board { background: var(--board); width: min(100%, calc((100vh - 230px) * 16 / 9)); min-width: min(100%, 640px); height: auto; aspect-ratio: 16 / 9; margin-inline: auto; }

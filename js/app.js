@@ -24,7 +24,7 @@
     get(k, d) { try { const v = localStorage.getItem('dea.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('dea.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   };
-  const settings = Object.assign({ captions: true, rate: 1, voice_en: '', theme: '' }, store.get('settings', {}));
+  const settings = Object.assign({ captions: true, rate: 1, volume: 70, voice_en: '', theme: '' }, store.get('settings', {}));
   // English only: drop language settings left over from older saves.
   delete settings.lang; delete settings.speaker; delete settings.voice_ar;
   const save = () => store.set('settings', settings);
@@ -95,7 +95,7 @@
     complete: { en: 'Lesson complete' },
     narrator: { en: 'Narrator' },
     playCaps: { en: 'Play captions' }, readingCaps: { en: 'Captions playing' },
-    seek: { en: 'Position in the lesson' }, fullOn: { en: 'Full screen' }, fullOff: { en: 'Exit full screen' },
+    seek: { en: 'Position in the lesson' }, volume: { en: 'Volume' }, fullOn: { en: 'Full screen' }, fullOff: { en: 'Exit full screen' },
     idleHint: { en: 'Press Play to start' },
     tVoice: { en: 'Narration started' }, tCaps: { en: 'Captions playing, no sound' },
     tPaused: { en: 'Paused' }, tResumed: { en: 'Resumed' },
@@ -153,7 +153,7 @@
         if (i >= sentences.length) { onEnd && onEnd(); return; }
         const idx = i++;
         const u = new SpeechSynthesisUtterance(sentences[idx]);
-        u.voice = voice; u.lang = voice.lang; u.rate = settings.rate;
+        u.voice = voice; u.lang = voice.lang; u.rate = settings.rate; u.volume = loudness();
         let moved = false;
         const go = () => { if (moved) return; moved = true; clearTimeout(guard); setTimeout(next, 140); };
         const guard = setTimeout(() => { if (tok === this.token) go(); }, (sentences[idx].split(/\s+/).length / (1.8 * settings.rate)) * 1000 + 3000);
@@ -177,6 +177,9 @@
     if (!e || e.h !== hashText(enText(L.steps[i].say))) return null;
     return `audio/${lang}/${L.id}/${i}.${e.ext || 'wav'}`;
   }
+  // The volume slider is in percent of how loud it sounds. Ears are not linear: half as loud is about 10 dB down.
+  const loudness = () => Math.pow(settings.volume / 100, 1.66);
+  const canSetVolume = (() => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; })();   // iPhones only follow their own buttons
   function stopAudio() { if (P && P.audio) { P.audio.onended = P.audio.onerror = P.audio.ontimeupdate = null; P.audio.pause(); P.audio = null; } }
 
   const split = text => (String(text).match(/[^.!?]+[.!?]+["')]?(\s|$)|[^.!?]+$/g) || [text]).map(s => s.trim()).filter(Boolean);
@@ -591,6 +594,7 @@
             <button class="step-btn fwd" id="nextBtn"><span class="lbl">${t('nextStep')}</span><span class="arr" aria-hidden="true">→</span></button>
           </div>
           <div class="tl-steps" id="tl">${L.steps.map((s, i) => `<button class="tl-step" data-i="${i}" aria-label="${t('step')} ${i + 1}: ${esc(T(s.title))}"><span class="tl-dot" aria-hidden="true">${i + 1}</span><span class="tl-name" aria-hidden="true">${esc(T(s.short || s.title))}</span></button>`).join('')}</div>
+          <label class="vol"${canSetVolume ? '' : ' hidden'} title="${t('volume')}">${VOL_SVG}<input type="range" id="volBar" min="0" max="100" step="5" value="${settings.volume}" aria-label="${t('volume')}"><span id="volText" aria-hidden="true">${settings.volume}%</span></label>
           <button class="icon-btn cc${settings.captions ? ' on' : ''}" id="ccBtn" aria-pressed="${settings.captions}" aria-label="Subtitles" title="Subtitles">CC</button>
           <select id="rateSel" aria-label="Speed">${[0.85, 1, 1.15, 1.3].map(r => `<option value="${r}"${settings.rate == r ? ' selected' : ''}>${r}×</option>`).join('')}</select>
         </div>
@@ -659,6 +663,11 @@
     const syncCC = () => { $('#ccBtn').classList.toggle('on', settings.captions); $('#ccBtn').setAttribute('aria-pressed', settings.captions); $('#subs').hidden = !settings.captions; if (board) updateControls(); };
     $('#ccBtn').onclick = () => { settings.captions = !settings.captions; save(); syncCC(); toast(t(settings.captions ? 'tCcOn' : 'tCcOff')); };
     syncCC();
+    $('#volBar').oninput = e => {
+      settings.volume = +e.target.value; save();
+      $('#volText').textContent = `${settings.volume}%`;
+      if (board) scene.volume(loudness()); else if (P.audio) P.audio.volume = loudness();
+    };
     $('#rateSel').onchange = e => {
       settings.rate = +e.target.value; save();
       if (board) scene.speed(settings.rate); else if (P.audio) P.audio.playbackRate = settings.rate; else if (P.mode !== 'idle' && !P.paused) runStep(P.i);
@@ -671,7 +680,7 @@
       else if (e.key === 'ArrowLeft') $('#prevBtn').click();
     };
     if (board) {
-      scene.speed(settings.rate);
+      scene.speed(settings.rate); scene.volume(loudness());
       const press = () => $(P.mode === 'captions' && !P.paused ? '#capsBtn' : '#playBtn').click();
       $('#boardPlay').onclick = scene.cv.onclick = press;
       $('#seekBar').oninput = e => { $('#stageBox .done-card')?.remove(); P.ended = false; scene.seek(e.target.value / 1000 * scene.d); };
@@ -715,6 +724,7 @@
   }
 
 
+  const VOL_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
   const PLAY_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>';
   const PAUSE_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>';
   const CHECK_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -842,7 +852,7 @@
     if (url) {
       const a = new Audio(url);
       P.audio = a;
-      a.playbackRate = settings.rate;
+      a.playbackRate = settings.rate; a.volume = loudness();
       a.ontimeupdate = () => { if (a.duration) showAt(a.currentTime / a.duration); };
       if (pending.length) {
         // Cue time: the aligned start of the cue word, else its share of the text times the clip length.
