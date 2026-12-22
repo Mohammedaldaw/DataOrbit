@@ -57,6 +57,7 @@ Read `docs/build-spec.md` (format and step actions) and `docs/narration-style.md
 
 - Lesson data lives in `js/lessons/*.js` and is pushed onto `window.DE_LESSONS`.
 - Narration goes in a `story-*.js` file through `DE_NARRATE`, one line per step, at most 40 words, no digits or symbols, with `{n}` cue marks pointing at step actions.
+- Foundations lessons are drawn by hand on one sheet: their drawings are in `sheet-*.js` (see section 2b of the build spec).
 - "Try it" controls and sources go through `DE_EXTRAS`; interview tables and trick questions through `DE_INTERVIEW`.
 - **Trick questions are spaced-repetition cards keyed by position: append new ones, never reorder or delete.**
 - Add the lesson's ideas to the concept map in `js/graph-data.js`.

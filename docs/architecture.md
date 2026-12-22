@@ -10,10 +10,11 @@ DataOrbit is a static site: `index.html` loads plain browser scripts in a fixed 
 
 Order matters: each group relies on the ones before it.
 
-1. **Diagram engines:** `js/engine.js` (flat SVG), `js/iso.js` (isometric SVG), `js/vendor/three.min.js`, `js/vendor/gsap.min.js`, `js/scene3d.js` (3D).
+1. **Diagram engines:** `js/engine.js` (flat SVG), `js/iso.js` (isometric SVG), `js/vendor/three.min.js`, `js/vendor/gsap.min.js`, `js/scene3d.js` (3D), `js/pen.js` and `js/sheet.js` (notebook lessons: the whole lesson drawn by hand on one sheet).
 2. **Lesson data** (each starts with `window.DE_LESSONS = window.DE_LESSONS || []` and pushes lessons): `foundations.js`, `foundations2.js`, `modeling.js`, `pipelines.js`, `streaming.js`, `storage.js`, `quality-ai.js`, `foundations3.js`, `ai-foundations.js`, `interviews.js`.
 3. **`narrate.js`** defines the three enrichers: `DE_NARRATE`, `DE_EXTRAS`, `DE_INTERVIEW`.
 4. **Narration:** `story-*.js` call `DE_NARRATE({ lessonId: [{ en }, ...] })`, one line per step. `story-added.js` covers the lessons from step 2's later files.
+   **Drawings:** `sheet-*.js` call `DE_SHEETS` to attach one drawing per step to a notebook lesson (`view: 'sheet'`).
 5. **Extras:** `extras-*.js` call `DE_EXTRAS` to attach the "Try it" knob and the sources list.
 6. **Interview:** `interview-*.js` call `DE_INTERVIEW` to attach the 30-second answer, comparison tables and trick questions (`lesson.iv`).
 7. **Runtime helpers:** `js/cues.js` (narration cue marks), `audio/manifest.js` (`DE_AUDIO`: which recorded clips exist, with text hashes), `audio/words.js` (`DE_WORDS`: word timings for highlighted captions), `js/fsrs.js` (spaced repetition).
@@ -22,7 +23,7 @@ Order matters: each group relies on the ones before it.
 
 Two other pages load the same files and must stay in step (`tools/ci/rules.py` checks it):
 - `tools/lint-narration.html`: every file except `interview-*`; prints the narration lint report.
-- `tools/voice/export-narration.html`: lesson data and `story-*` only; prints each step's narration as JSON for the voice pipeline.
+- `tools/voice/export-narration.html`: lesson data, `story-*` and `sheet-*`; prints each step's narration as JSON for the voice pipeline.
 
 ## A lesson's life
 

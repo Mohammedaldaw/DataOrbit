@@ -70,6 +70,31 @@ Inside an `en:` line, write `{n}` right before the word at which action `n` of t
 - Put the mark immediately before a word, with a space before it and none after: `Sara {0}sends Omar two hundred riyals`.
 - The app strips the marks before display and speech, so the audio never hears them.
 
+In a notebook lesson (section 2b) the marks are plain numbers in order, `{1}`, `{2}`, and the drawing asks for them.
+
+## 2b. Notebook lessons: `view: 'sheet'` and `js/lessons/sheet-<module>.js`
+
+The Foundations module uses them. The whole lesson is one big sheet of paper: each step has its own part, the camera moves from part to part, and at the end it pulls back to show the whole page. Such a lesson has no `nodes`, `edges`, `tables`, `metrics` or `do`; a step is only `{ title, short }`, its narration, and its drawing:
+
+```js
+DE_SHEETS({
+  'indexes': {
+    steps: [(p, t, T) => {              // one per step, on a part 1000 wide and 800 high
+      p.man(120, 290, 1, t(0, 1));       // t(mark, seconds, delay): how much is drawn; mark 0 is the start of the step
+      p.text('12 seconds', 700, 400, 60, t(2, .6), { b: 1, c: 'red' });   // appears when the voice reaches {2}
+    }],
+    tryIt(p, n, u, T) { /* draws option n of the knob; keep below y = 180 */ }
+  }
+});
+```
+
+- The pen (`js/pen.js`) has lines, boxes, arrows, tables, databases, phones, people and icons. The step title is written for you at the top.
+- Draw the thing as the voice names it, and draw the exact numbers the voice says. A mark the drawing never uses, or the other way round, fails the check.
+- Text is at least 34 high and ASCII only, because the handwriting font (Gochi Hand, `css/gochi-hand.woff2`) has few symbols.
+- Colours are names from the paper palette (`--s-*` in `css/style.css`): red for a problem, green for the fix, orange for writes, blue for storage, gold for money and copies, purple for people's questions. `hi: 1` marks the one phrase to remember.
+- `tools/validate.js` runs `DESheet.audit`: missing drawings and marks, text that leaves its part, is too small, or runs into another drawing.
+- Knob options in these lessons have no `do`; `tryIt` draws them.
+
 ## 3. Knob, one per lesson (D8), and sources: `js/lessons/extras-<module>.js`
 
 ```js

@@ -7,8 +7,8 @@ The canonical layout. Anything outside it is either an entry point listed here o
 | Path | Holds | Notes |
 |---|---|---|
 | `index.html` | The app shell; loads every script in order | Entry point |
-| `css/` | `style.css` (theme tokens, base and flat diagram styles), `v2.css` (loaded after: full-width layout, home, player, stage, isometric scenes), `map.css` (concept map) | Colours only through variables (see `.claude/rules/brand.md`) |
-| `js/` | App code: `app.js` (router, player, quiz, review), `engine.js` / `iso.js` / `scene3d.js` (diagram engines), `map.js` + `map-layout.js` + `graph-data.js` + `graph-why.js` (concept map), `fsrs.js` (spaced repetition), `find.js` (search), `practice-index.js` (every lab exercise in one list), `coach.js` (today's list, weak spots, backup), `progress.js` (Progress page), `cues.js` (narration cues) | No build step: plain browser scripts, no `import` |
+| `css/` | `style.css` (theme tokens, base and flat diagram styles), `v2.css` (loaded after: full-width layout, home, player, stage, isometric scenes), `map.css` (concept map); the handwriting font `gochi-hand.woff2` with its license | Colours only through variables (see `.claude/rules/brand.md`) |
+| `js/` | App code: `app.js` (router, player, quiz, review), `engine.js` / `iso.js` / `scene3d.js` (diagram engines), `pen.js` + `sheet.js` (notebook lessons), `map.js` + `map-layout.js` + `graph-data.js` + `graph-why.js` (concept map), `fsrs.js` (spaced repetition), `find.js` (search), `practice-index.js` (every lab exercise in one list), `coach.js` (today's list, weak spots, backup), `progress.js` (Progress page), `cues.js` (narration cues) | No build step: plain browser scripts, no `import` |
 | `js/lessons/` | Course content, flat, by file family (below) | Flat on purpose; families are the prefixes |
 | `js/vendor/` | Third-party libraries, unmodified (`gsap.min.js`, `three.min.js`) | Do not edit |
 | `js/<lab>-*.js` | Practice labs, one prefix per lab: `sql-data.js` (content), `sql-engine.js`, `sql-lab.js` (page); `pipe-data.js`, `pipe-sim.js`, `pipe-lab.js`; `model-data.js`, `model-check.js`, `model-lab.js`; `store-sim.js`, `store-data.js`, `store-lab.js`; `mix-build.js`, `mix-lab.js`; `link-lab.js`; `mock-data.js`, `mock-lab.js`; styles in `css/practice.css` | A lab registers in `window.DE_LABS` |
@@ -33,6 +33,7 @@ The canonical layout. Anything outside it is either an entry point listed here o
 | Lessons for an existing module | Append to the module's file; a batch of new lessons goes in the next numbered file (`foundations3.js` after `foundations2.js`). Files today run about 500 to 800 lines | Module id, lowercase |
 | Lessons for a new module | `js/lessons/<module>.js`, plus a cluster, colour and row in the concept map | Module id with hyphens: `ai-foundations` |
 | Narration | `js/lessons/story-<module>.js` for the original modules; `story-added.js` for lessons in later files (`foundations3.js`, `ai-foundations.js`, `interviews.js`) | `story-` prefix |
+| Drawings of a notebook lesson | `js/lessons/sheet-<module>.js`, next numbered file when it passes about 500 lines or 100 KB | `sheet-` prefix |
 | "Try it" controls and sources | `js/lessons/extras-<module>.js` | `extras-` prefix |
 | Interview tables and trick questions | `js/lessons/interview-<module>.js` | `interview-` prefix |
 | A diagram engine or app feature | `js/<feature>.js`, loaded from `index.html` before `app.js` needs it | Short lowercase noun |
