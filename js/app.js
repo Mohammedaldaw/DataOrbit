@@ -101,6 +101,7 @@
     tStep: { en: 'Step' }, tCcOn: { en: 'Captions on' }, tCcOff: { en: 'Captions hidden' },
     tSpeed: { en: 'Speed' }, tNarEn: { en: 'English narrator' },
     tNoRec: { en: 'no recording yet, text only' },
+    pageAll: { en: 'See the whole page' }, pageBack: { en: 'Back to this step' },
     t3d: { en: '3D view' }, t2d: { en: '2.5D view' },
     tFavOn: { en: 'Added to favorites' }, tFavOff: { en: 'Removed from favorites' },
     tDark: { en: 'Dark theme' }, tLight: { en: 'Light theme' },
@@ -569,12 +570,12 @@
   }
 
   function mountPlayer(L, body, startStep) {
-    const iso = L.view === 'iso';
+    const iso = L.view === 'iso', sheet = L.view === 'sheet';
     body.innerHTML = `
       <div class="player">
-        <div class="stage${iso ? ' is-iso' : ''}" id="stageBox">
+        <div class="stage${iso ? ' is-iso' : sheet ? ' is-sheet' : ''}" id="stageBox">
           <div class="metrics" id="metrics">${(L.metrics || []).map(m => `<div class="metric" data-metric="${m.id}"><span class="m-label">${esc(T(m.label))}</span><span class="m-val">${esc(T(m.v))}</span></div>`).join('')}</div>
-          <div class="stage-scroll"><svg id="stage" role="img" aria-label="${esc(L.title.en || L.title)} diagram. Subtitles describe each step."></svg></div>
+          <div class="stage-scroll">${sheet ? '' : `<svg id="stage" role="img" aria-label="${esc(L.title.en || L.title)} diagram. Subtitles describe each step."></svg>`}</div>
           <div class="overlay" id="overlay"></div>
           <div class="subs" id="subs" aria-live="polite"></div>
           <div class="stage-tr"><div class="mode-pill" id="modePill"></div><button class="view-toggle" id="viewToggle" hidden></button></div>
@@ -606,10 +607,16 @@
     const want3D = settings.render === '3d';
     const use3D = iso && want3D && window.DEScene3D && window.DEScene3D.supported();
     if (use3D) $('#stage').style.display = 'none';
-    const scene = use3D ? new window.DEScene3D($('#stageBox .stage-scroll'), $('#overlay'))
+    const scene = sheet ? new window.DESheet($('#stageBox .stage-scroll')) : use3D ? new window.DEScene3D($('#stageBox .stage-scroll'), $('#overlay'))
       : iso ? new window.DEIsoScene($('#stage'), $('#overlay')) : new window.DEScene($('#stage'), $('#metrics'));
     const vt = $('#viewToggle');
-    if (vt) {
+    if (sheet) {   // a notebook lesson: see the whole page, tap a part to go there
+      const wide = on => { scene.overview(on); vt.textContent = t(on ? 'pageBack' : 'pageAll'); vt.setAttribute('aria-pressed', on); };
+      vt.hidden = false; wide(false);
+      vt.onclick = () => { if (!scene.isWide && P.mode !== 'idle' && !P.paused) pause(); wide(!scene.isWide); };
+      scene.onPick = i => { $('#stageBox .done-card')?.remove(); runStep(i); };
+      scene.onStep = () => wide(false);
+    } else if (vt) {
       vt.hidden = !iso || !(window.DEScene3D && window.DEScene3D.supported());
       vt.textContent = use3D ? '2.5D' : '3D';
       vt.title = use3D ? 'Switch to the flat 2.5D view' : 'Switch to the 3D view';
@@ -690,7 +697,7 @@
     $('#nextBtn').querySelector('.arr').innerHTML = last ? CHECK_SVG : ARROW_SVG;
   }
 
-  function pause() { P.paused = true; Voice.cancel(); if (P.audio) P.audio.pause(); clearTimeout(P.timer); clearCues(); updateControls(); }
+  function pause() { P.paused = true; if (P.scene.hold) P.scene.hold(); Voice.cancel(); if (P.audio) P.audio.pause(); clearTimeout(P.timer); clearCues(); updateControls(); }
 
   /* ---------- knob (D8): one variable per lesson that you change and watch the diagram react ---------- */
   function renderKnob(i) {
@@ -707,8 +714,9 @@
     const k = P.L.knob, o = k.options[n];
     if (P.mode !== 'idle' && !P.paused) pause();
     clearCues();
+    if (P.scene.onStep) P.scene.onStep();
     P.scene.goTo(P.L.steps, P.i, false);
-    (o.do || []).forEach(a => P.scene.cue(a));
+    if (P.scene.tryIt) P.scene.tryIt(n); else (o.do || []).forEach(a => P.scene.cue(a));
     document.querySelectorAll('#knob [data-k]').forEach(b => { const on = +b.dataset.k === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('#knob .knob-cap').textContent = T(o.caption);
   }
@@ -749,11 +757,14 @@
     document.querySelector('#stageBox .done-card')?.remove();
     P.i = i;   // a paused narration stays paused while you step around; Play resumes it from here
     // While narrating, cued actions wait for their word; when stepping by hand everything plays at once.
-    const cues = P.mode !== 'idle' && !P.paused && L.steps[i].cues || null;
+    const sheet = L.view === 'sheet';   // a notebook lesson times its own drawings from the marks
+    if (sheet) P.scene.onStep();
+    const cues = !sheet && P.mode !== 'idle' && !P.paused && L.steps[i].cues || null;
     const pending = cues ? cues.map(c => ({ c, fired: false })) : [];
     const fire = p => { if (p.fired || run !== P.run) return; p.fired = true; p.c.acts.forEach(n => P.scene.cue(L.steps[i].do[n])); };
     const fireAll = () => pending.forEach(fire);
-    const animMs = P.scene.goTo(L.steps, i, true, cues ? new Set(cues.flatMap(c => c.acts)) : null);
+    const animMs = P.scene.goTo(L.steps, i, true, cues ? new Set(cues.flatMap(c => c.acts)) : null,
+      { mode: P.paused ? 'idle' : P.mode, times: wordTimes(L, i), rate: settings.rate });
     renderKnob(i);
     document.querySelectorAll('.tl-step').forEach((b, k) => {
       b.classList.toggle('on', k === i); b.classList.toggle('past', k < i);
@@ -774,6 +785,7 @@
         if (run !== P.run || P.paused) return;
         if (P.mode === 'idle') { $('#nextBtn').classList.add('ready'); return; }
         if (i < L.steps.length - 1) runStep(i + 1);
+        else if (sheet) { P.scene.overview(true); P.timer = setTimeout(() => { if (run === P.run) finishLesson(); }, 3600); }   // the whole page first
         else finishLesson();
       }, wait);
     };
@@ -787,6 +799,7 @@
     if (url) {
       const a = new Audio(url);
       P.audio = a;
+      if (sheet) P.scene.follow(a);
       a.playbackRate = settings.rate;
       a.ontimeupdate = () => { if (a.duration) showAt(a.currentTime / a.duration); };
       if (pending.length) {
@@ -808,6 +821,7 @@
       a.play().catch(() => { if (P && P.audio === a) { P.audio = null; silent(); } });
     }
     silent = () => {
+      if (sheet && P.mode === 'voice') P.scene.follow(null);
       // Same reading pace as the subtitle ticks below: each cue fires when its sentence and word come up.
       if (pending.length) {
         let ms = 0, w0 = 0;
@@ -839,6 +853,7 @@
     P.mode = 'idle'; P.paused = false; P.ended = true; P.run++;
     markDone(L.id);
     updateControls();
+    if (P.scene.overview) P.scene.overview(true);
     $('#nextBtn').classList.remove('ready');
     document.querySelectorAll('.tl-step').forEach(b => { b.classList.add('past'); b.classList.remove('on'); });
     $('#subs').innerHTML = '';

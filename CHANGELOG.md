@@ -5,6 +5,7 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- Foundations lessons are now a notebook: each of the 13 lessons is drawn by hand on one big sheet while the voice explains it, and at the end you see the whole page. New scripts, new drawings, new recordings. Press "See the whole page" at any time and tap a part to go back to it.
 - Today: the home page opens with a short list made from your own answers. What is due, the idea underneath your last mistakes, the next lesson and one exercise.
 - A Progress page: how much you still know after a night or more, your weak spots, and a file with all your progress that you can load on another device.
 - Connections, a new lab: two ideas from the map, and you explain why they belong together. Missed ones come back in Review.

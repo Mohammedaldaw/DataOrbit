@@ -7,15 +7,9 @@ DE_EXTRAS({
       to: 1,
       start: 1,
       options: [
-        { label: { en: 'ROW_NUMBER' }, caption: { en: 'Breaks the tie arbitrarily: one of the two 8.4k places is dropped.' },
-          do: [{ rows: 'tTop', set: [['Riyadh', 'Shawarma House', '9.1k', '1'], ['Riyadh', 'Burger Lab', '8.4k', '2'], { c: ['Riyadh', 'Kabsa Corner', '8.4k', '3'], t: 'hot' }, { c: ['Riyadh', 'Mandi Place', '7.0k', '4'], t: 'del' }, ['Jeddah', 'Falafel Co', '6.2k', '1']], mark: [2] },
-            { metric: 'tool', v: 'ROW_NUMBER() ≤ 3' }, { metric: 'rows', v: { en: '3, tie broken arbitrarily' } }] },
-        { label: { en: 'RANK' }, caption: { en: 'Ties share rank 2, the next rank is 4: three Riyadh places qualify.' },
-          do: [{ rows: 'tTop', set: [['Riyadh', 'Shawarma House', '9.1k', '1'], { c: ['Riyadh', 'Burger Lab', '8.4k', '2'], t: 'hot' }, { c: ['Riyadh', 'Kabsa Corner', '8.4k', '2'], t: 'hot' }, { c: ['Riyadh', 'Mandi Place', '7.0k', '4'], t: 'del' }, ['Jeddah', 'Falafel Co', '6.2k', '1']], mark: [1, 2] },
-            { metric: 'tool', v: 'RANK() ≤ 3' }, { metric: 'rows', v: { en: '3 for Riyadh (a tie)' } }] },
-        { label: { en: 'DENSE_RANK' }, caption: { en: 'No gap after the tie: Mandi Place becomes rank 3, so four Riyadh places qualify.' },
-          do: [{ rows: 'tTop', set: [['Riyadh', 'Shawarma House', '9.1k', '1'], { c: ['Riyadh', 'Burger Lab', '8.4k', '2'], t: 'hot' }, { c: ['Riyadh', 'Kabsa Corner', '8.4k', '2'], t: 'hot' }, { c: ['Riyadh', 'Mandi Place', '7.0k', '3'], t: 'new' }, ['Jeddah', 'Falafel Co', '6.2k', '1']], mark: [3] },
-            { metric: 'tool', v: 'DENSE_RANK() ≤ 3' }, { metric: 'rows', v: { en: '4 for Riyadh' } }] }
+        { label: { en: 'ROW_NUMBER' }, caption: { en: 'Exactly three rows: one of the two 8.4k places is dropped, and which one is arbitrary.' } },
+        { label: { en: 'RANK' }, caption: { en: 'Ties share a rank: 1, 1, 3, 3, 5. Both third places stay, so four rows.' } },
+        { label: { en: 'DENSE_RANK' }, caption: { en: 'No gaps: 1, 1, 2, 2, 3. The three best sales values, so five rows.' } }
       ]
     },
     sources: [
@@ -31,22 +25,10 @@ DE_EXTRAS({
       to: 4,
       start: 1,
       options: [
-        { label: { en: '3 orders, indexed' }, caption: { en: 'A tiny outer side and an index on the inner: three lookups beat building any hash table.' },
-          do: [{ label: 'join', text: 'Nested Loop', sub: '3 index lookups' },
-            { rows: 'tWhen', set: [{ c: ['Nested loop', 'small outer side, index on the inner', 'any, even BETWEEN'], t: 'hot' }, ['Hash join', 'big unsorted inputs, one fits in memory', 'equality only'], ['Merge join', 'both inputs already sorted', 'equality (Postgres)']], mark: [0] },
-            { metric: 'algo', v: { en: 'nested loop' } }, { metric: 'cost', v: { en: '3 lookups' } }] },
-        { label: { en: '10M orders, unsorted' }, caption: { en: 'Two thousand restaurants fit in memory; ten million orders stream past the hash table once.' },
-          do: [{ label: 'join', text: 'Hash Join', sub: 'big unsorted inputs' },
-            { rows: 'tWhen', set: [['Nested loop', 'small outer side, index on the inner', 'any, even BETWEEN'], { c: ['Hash join', 'big unsorted inputs, one fits in memory', 'equality only'], t: 'hot' }, ['Merge join', 'both inputs already sorted', 'equality (Postgres)']], mark: [1] },
-            { metric: 'algo', v: { en: 'hash join' } }, { metric: 'cost', v: { en: 'one pass each side' } }] },
-        { label: { en: 'Both sorted by key' }, caption: { en: 'Both sides arrive in restaurant id order from an index: walk them together, no hash table, no sort.' },
-          do: [{ label: 'join', text: 'Merge Join', sub: 'inputs already sorted' },
-            { rows: 'tWhen', set: [['Nested loop', 'small outer side, index on the inner', 'any, even BETWEEN'], ['Hash join', 'big unsorted inputs, one fits in memory', 'equality only'], { c: ['Merge join', 'both inputs already sorted', 'equality (Postgres)'], t: 'hot' }], mark: [2] },
-            { metric: 'algo', v: { en: 'merge join' } }, { metric: 'cost', v: { en: 'one pass, no sort' } }] },
-        { label: { en: 'BETWEEN condition' }, caption: { en: 'A range condition rules out hash and merge joins: only nested loop can run it.' },
-          do: [{ label: 'join', text: 'Nested Loop', sub: 'the only choice for a range join' },
-            { rows: 'tWhen', set: [{ c: ['Nested loop', 'small outer side, index on the inner', 'any, even BETWEEN'], t: 'hot' }, { c: ['Hash join', 'big unsorted inputs, one fits in memory', 'equality only'], t: 'del' }, { c: ['Merge join', 'both inputs already sorted', 'equality (Postgres)'], t: 'del' }], mark: [0] },
-            { metric: 'algo', v: { en: 'nested loop (forced)' } }, { metric: 'cost', v: { en: 'index makes it bearable' } }] }
+        { label: { en: '3 orders, indexed' }, caption: { en: 'A tiny outer side and an index on the inner: three lookups beat building any hash table.' } },
+        { label: { en: '10M orders, unsorted' }, caption: { en: 'Two thousand restaurants fit in memory; ten million orders stream past the hash table once.' } },
+        { label: { en: 'Both sorted by key' }, caption: { en: 'Both sides arrive in restaurant id order from an index: walk them together, no hash table, no sort.' } },
+        { label: { en: 'BETWEEN condition' }, caption: { en: 'A range condition rules out hash and merge joins: only nested loop can run it.' } }
       ]
     },
     sources: [
@@ -63,18 +45,9 @@ DE_EXTRAS({
       to: 5,
       start: 1,
       options: [
-        { label: { en: 'Read Committed' }, caption: { en: 'Both counts ran before either commit, and nothing checks what was read: both commit, zero couriers.' },
-          do: [{ label: 'db', text: 'PostgreSQL', sub: 'Read Committed' }, { state: 'db', s: 'err' },
-            { rows: 'tSkew', set: [['t1', 'on shift → 2', 'on shift → 2'], ['t2', 'courier 17 off', 'courier 42 off'], ['t3', 'COMMIT', 'COMMIT'], { c: ['result', '0 on shift', 'both checks passed'], t: 'bad' }], mark: [3] },
-            { metric: 'level', v: 'Read Committed' }, { metric: 'outcome', v: { en: 'rule broken' }, tone: 'err' }] },
-        { label: { en: 'Repeatable Read' }, caption: { en: 'Snapshot isolation only catches two writes to the same row. These wrote different rows: both commit.' },
-          do: [{ label: 'db', text: 'PostgreSQL', sub: 'Repeatable Read (snapshot isolation)' }, { state: 'db', s: 'err' },
-            { rows: 'tSkew', set: [['t1', 'on shift → 2', 'on shift → 2'], ['t2', 'courier 17 off', 'courier 42 off'], ['t3', 'COMMIT', 'COMMIT'], { c: ['result', '0 on shift', 'both checks passed'], t: 'bad' }], mark: [3] },
-            { metric: 'level', v: 'Repeatable Read' }, { metric: 'outcome', v: { en: 'rule broken' }, tone: 'err' }] },
-        { label: { en: 'Serializable' }, caption: { en: 'SSI sees each read the other\'s write: dispatcher B gets error 40001, retries, sees 1 courier and refuses.' },
-          do: [{ label: 'db', text: 'PostgreSQL', sub: 'Serializable (SSI)' }, { state: 'db', s: 'ok' },
-            { rows: 'tSkew', set: [['t1', 'on shift → 2', 'on shift → 2'], ['t2', 'courier 17 off', 'courier 42 off'], { c: ['t3', 'COMMIT', 'ERROR 40001'], t: 'bad' }, { c: ['result', '1 on shift', 'B retried and refused'], t: 'new' }], mark: [2, 3] },
-            { metric: 'level', v: 'Serializable' }, { metric: 'outcome', v: { en: 'rule kept' }, tone: 'ok' }] }
+        { label: { en: 'Read Committed' }, caption: { en: 'Both counts ran before either commit, and nothing checks what was read: both commit, zero couriers.' } },
+        { label: { en: 'Repeatable Read' }, caption: { en: 'Snapshot isolation only catches two writes to the same row. These wrote different rows: both commit.' } },
+        { label: { en: 'Serializable' }, caption: { en: 'SSI sees each read the other\'s write: dispatcher B gets error 40001, retries, sees 1 courier and refuses.' } }
       ]
     },
     sources: [
