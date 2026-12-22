@@ -34,7 +34,8 @@
     }));
     return { at, end: Math.max(...Object.values(at)) };
   }
-  const timer = (m, l) => (n, d = .8, delay = 0) => { const c = m.at[n]; return c === undefined ? clamp((l - delay) / d) : clamp((l - c - delay) / d); };
+  /* calm (reduced motion): each part appears whole at its moment instead of being drawn stroke by stroke */
+  const timer = (m, l, calm) => (n, d = .8, delay = 0) => { const left = l - (m.at[n] || 0) - delay; return calm ? +(left >= 0) : clamp(left / d); };
 
   class Sheet {
     constructor(host) {
@@ -155,7 +156,7 @@
           if (!now || this.wide >= 1) { c.drawImage(this.finished(i), a, b, W, H); return; }
           c.save(); c.beginPath(); c.rect(a - 24, b - 14, W + 48, H + 30); c.clip(); c.translate(a, b);
           if (this.tried) { const v = clamp(this.tried.l / .9), o = this.L.knob.options[this.tried.n]; p.text(enText(this.L.knob.label) + ':', 40, 58, 44, 1, { a: 'l', c: 'dim' }); p.text(enText(o.label), 40, 126, 58, v, { a: 'l', b: true, c: 'orange' }); this.L.sheet.tryIt(p, this.tried.n, v, this.T); }
-          else this.part(p, i, timer(this.m, this.l), this.T);
+          else this.part(p, i, timer(this.m, this.l, this.calm.matches), this.T);
           c.restore();
         });
       });
