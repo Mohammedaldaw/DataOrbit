@@ -2,20 +2,14 @@
 DE_EXTRAS({
   'sql-patterns': {
     knob: {
-      label: { en: 'Ranking function' },
-      from: 1,
-      to: 1,
-      start: 1,
+      label: { en: 'The question' },
+      from: 7,
       options: [
-        { label: { en: 'ROW_NUMBER' }, caption: { en: 'Breaks the tie arbitrarily: one of the two 8.4k places is dropped.' },
-          do: [{ rows: 'tTop', set: [['Riyadh', 'Shawarma House', '9.1k', '1'], ['Riyadh', 'Burger Lab', '8.4k', '2'], { c: ['Riyadh', 'Kabsa Corner', '8.4k', '3'], t: 'hot' }, { c: ['Riyadh', 'Mandi Place', '7.0k', '4'], t: 'del' }, ['Jeddah', 'Falafel Co', '6.2k', '1']], mark: [2] },
-            { metric: 'tool', v: 'ROW_NUMBER() ≤ 3' }, { metric: 'rows', v: { en: '3, tie broken arbitrarily' } }] },
-        { label: { en: 'RANK' }, caption: { en: 'Ties share rank 2, the next rank is 4: three Riyadh places qualify.' },
-          do: [{ rows: 'tTop', set: [['Riyadh', 'Shawarma House', '9.1k', '1'], { c: ['Riyadh', 'Burger Lab', '8.4k', '2'], t: 'hot' }, { c: ['Riyadh', 'Kabsa Corner', '8.4k', '2'], t: 'hot' }, { c: ['Riyadh', 'Mandi Place', '7.0k', '4'], t: 'del' }, ['Jeddah', 'Falafel Co', '6.2k', '1']], mark: [1, 2] },
-            { metric: 'tool', v: 'RANK() ≤ 3' }, { metric: 'rows', v: { en: '3 for Riyadh (a tie)' } }] },
-        { label: { en: 'DENSE_RANK' }, caption: { en: 'No gap after the tie: Mandi Place becomes rank 3, so four Riyadh places qualify.' },
-          do: [{ rows: 'tTop', set: [['Riyadh', 'Shawarma House', '9.1k', '1'], { c: ['Riyadh', 'Burger Lab', '8.4k', '2'], t: 'hot' }, { c: ['Riyadh', 'Kabsa Corner', '8.4k', '2'], t: 'hot' }, { c: ['Riyadh', 'Mandi Place', '7.0k', '3'], t: 'new' }, ['Jeddah', 'Falafel Co', '6.2k', '1']], mark: [3] },
-            { metric: 'tool', v: 'DENSE_RANK() ≤ 3' }, { metric: 'rows', v: { en: '4 for Riyadh' } }] }
+        { label: { en: 'Top few' }, caption: { en: 'Rank inside each city, then keep rank one and two.' }, play: [[1, 1], [1, 4]] },
+        { label: { en: 'Copies' }, caption: { en: 'Number the rows for each order, newest first, and keep number one.' }, play: [[2, 1], [3, 0]] },
+        { label: { en: 'Streaks' }, caption: { en: 'Take the day number away from the date: days in a row give the same answer.' }, play: [[3, 1], [4, 0]] },
+        { label: { en: 'Sessions' }, caption: { en: 'A gap over thirty minutes starts a new visit.' }, play: [[4, 1], [5, 0]] },
+        { label: { en: 'Coming back' }, caption: { en: '420 of the 1,000 new customers ordered again: 42 percent.' }, play: [[5, 1], [6, 0]] }
       ]
     },
     sources: [
@@ -26,27 +20,13 @@ DE_EXTRAS({
   },
   'join-algorithms': {
     knob: {
-      label: { en: 'The inputs' },
-      from: 4,
-      to: 4,
-      start: 1,
+      label: { en: 'How it joins' },
+      from: 6,
       options: [
-        { label: { en: '3 orders, indexed' }, caption: { en: 'A tiny outer side and an index on the inner: three lookups beat building any hash table.' },
-          do: [{ label: 'join', text: 'Nested Loop', sub: '3 index lookups' },
-            { rows: 'tWhen', set: [{ c: ['Nested loop', 'small outer side, index on the inner', 'any, even BETWEEN'], t: 'hot' }, ['Hash join', 'big unsorted inputs, one fits in memory', 'equality only'], ['Merge join', 'both inputs already sorted', 'equality (Postgres)']], mark: [0] },
-            { metric: 'algo', v: { en: 'nested loop' } }, { metric: 'cost', v: { en: '3 lookups' } }] },
-        { label: { en: '10M orders, unsorted' }, caption: { en: 'Two thousand restaurants fit in memory; ten million orders stream past the hash table once.' },
-          do: [{ label: 'join', text: 'Hash Join', sub: 'big unsorted inputs' },
-            { rows: 'tWhen', set: [['Nested loop', 'small outer side, index on the inner', 'any, even BETWEEN'], { c: ['Hash join', 'big unsorted inputs, one fits in memory', 'equality only'], t: 'hot' }, ['Merge join', 'both inputs already sorted', 'equality (Postgres)']], mark: [1] },
-            { metric: 'algo', v: { en: 'hash join' } }, { metric: 'cost', v: { en: 'one pass each side' } }] },
-        { label: { en: 'Both sorted by key' }, caption: { en: 'Both sides arrive in restaurant id order from an index: walk them together, no hash table, no sort.' },
-          do: [{ label: 'join', text: 'Merge Join', sub: 'inputs already sorted' },
-            { rows: 'tWhen', set: [['Nested loop', 'small outer side, index on the inner', 'any, even BETWEEN'], ['Hash join', 'big unsorted inputs, one fits in memory', 'equality only'], { c: ['Merge join', 'both inputs already sorted', 'equality (Postgres)'], t: 'hot' }], mark: [2] },
-            { metric: 'algo', v: { en: 'merge join' } }, { metric: 'cost', v: { en: 'one pass, no sort' } }] },
-        { label: { en: 'BETWEEN condition' }, caption: { en: 'A range condition rules out hash and merge joins: only nested loop can run it.' },
-          do: [{ label: 'join', text: 'Nested Loop', sub: 'the only choice for a range join' },
-            { rows: 'tWhen', set: [{ c: ['Nested loop', 'small outer side, index on the inner', 'any, even BETWEEN'], t: 'hot' }, { c: ['Hash join', 'big unsorted inputs, one fits in memory', 'equality only'], t: 'del' }, { c: ['Merge join', 'both inputs already sorted', 'equality (Postgres)'], t: 'del' }], mark: [0] },
-            { metric: 'algo', v: { en: 'nested loop (forced)' } }, { metric: 'cost', v: { en: 'index makes it bearable' } }] }
+        { label: { en: 'Nested loop' }, caption: { en: 'Take one order, look up its restaurant, then the next one.' }, play: [[1, 1], [2, 0]] },
+        { label: { en: 'Hash join' }, caption: { en: 'Restaurants go into numbered boxes, and each order goes straight to its box.' }, play: [[2, 1], [3, 0]] },
+        { label: { en: 'Merge join' }, caption: { en: 'Both lists are sorted, and two fingers walk down them once.' }, play: [[3, 1], [4, 0]] },
+        { label: { en: 'Wrong guess' }, caption: { en: 'Planned for fifty orders, got forty eight thousand.' }, play: [[4, 1], [5, 0]] }
       ]
     },
     sources: [
@@ -58,23 +38,13 @@ DE_EXTRAS({
   },
   'isolation-mvcc': {
     knob: {
-      label: { en: 'Isolation level' },
-      from: 5,
-      to: 5,
-      start: 1,
+      label: { en: 'The dial' },
+      from: 7,
       options: [
-        { label: { en: 'Read Committed' }, caption: { en: 'Both counts ran before either commit, and nothing checks what was read: both commit, zero couriers.' },
-          do: [{ label: 'db', text: 'PostgreSQL', sub: 'Read Committed' }, { state: 'db', s: 'err' },
-            { rows: 'tSkew', set: [['t1', 'on shift → 2', 'on shift → 2'], ['t2', 'courier 17 off', 'courier 42 off'], ['t3', 'COMMIT', 'COMMIT'], { c: ['result', '0 on shift', 'both checks passed'], t: 'bad' }], mark: [3] },
-            { metric: 'level', v: 'Read Committed' }, { metric: 'outcome', v: { en: 'rule broken' }, tone: 'err' }] },
-        { label: { en: 'Repeatable Read' }, caption: { en: 'Snapshot isolation only catches two writes to the same row. These wrote different rows: both commit.' },
-          do: [{ label: 'db', text: 'PostgreSQL', sub: 'Repeatable Read (snapshot isolation)' }, { state: 'db', s: 'err' },
-            { rows: 'tSkew', set: [['t1', 'on shift → 2', 'on shift → 2'], ['t2', 'courier 17 off', 'courier 42 off'], ['t3', 'COMMIT', 'COMMIT'], { c: ['result', '0 on shift', 'both checks passed'], t: 'bad' }], mark: [3] },
-            { metric: 'level', v: 'Repeatable Read' }, { metric: 'outcome', v: { en: 'rule broken' }, tone: 'err' }] },
-        { label: { en: 'Serializable' }, caption: { en: 'SSI sees each read the other\'s write: dispatcher B gets error 40001, retries, sees 1 courier and refuses.' },
-          do: [{ label: 'db', text: 'PostgreSQL', sub: 'Serializable (SSI)' }, { state: 'db', s: 'ok' },
-            { rows: 'tSkew', set: [['t1', 'on shift → 2', 'on shift → 2'], ['t2', 'courier 17 off', 'courier 42 off'], { c: ['t3', 'COMMIT', 'ERROR 40001'], t: 'bad' }, { c: ['result', '1 on shift', 'B retried and refused'], t: 'new' }], mark: [2, 3] },
-            { metric: 'level', v: 'Serializable' }, { metric: 'outcome', v: { en: 'rule kept' }, tone: 'ok' }] }
+        { label: { en: 'Read uncommitted' }, caption: { en: 'Where a database allows it, a report can see money that never existed.' }, play: [[1, 1], [2, 0]] },
+        { label: { en: 'Read committed' }, caption: { en: 'No dirty reads, but the answer can change while you are working.' }, play: [[2, 1], [3, 0]] },
+        { label: { en: 'Repeatable read' }, caption: { en: 'You keep seeing the old version, but two good decisions can still break a rule.' }, play: [[4, 1], [5, 0]] },
+        { label: { en: 'Serializable' }, caption: { en: 'The database sees the clash and stops one of them. That one tries again.' }, play: [[5, 1], [6, 0]] }
       ]
     },
     sources: [

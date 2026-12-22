@@ -70,6 +70,35 @@ Inside an `en:` line, write `{n}` right before the word at which action `n` of t
 - Put the mark immediately before a word, with a space before it and none after: `Sara {0}sends Omar two hundred riyals`.
 - The app strips the marks before display and speech, so the audio never hears them.
 
+## 2b. Board lessons: `view: 'board'` and `js/lessons/board-<module>.js`
+
+The Foundations module uses them. The whole lesson is one black board and one recording. Nothing appears out of nowhere: the same things move from place to place, and the camera shows where to look. Such a lesson has no `nodes`, `edges`, `tables`, `metrics` or `do`; a step is only `{ title, short }` and its narration.
+
+```js
+DE_BOARDS({
+  'indexes': {
+    marks: [[0, 0], [1, 0], [2, 0], [2, 3]],              // where each step starts: line and mark in the recording
+    notes: [[0, 'Why a scan is slow', ['One paragraph', 'Another one']]],   // for engineers, from that step on
+    draw({ P, q, w, TEAL }) {
+      return {
+        poster: q(3, 4) + 1,                              // the moment shown before Play
+        build(s) {
+          s.add('ix', { x: P(0, 40), y: 0, w: 200, s: 'index', col: TEAL });   // P(computer, phone held upright)
+          s.show('ix', q(2, 1));                          // when mark 1 of line 2 is spoken
+          s.move('ix', w(2, 'book'), 1, { x: 400 });      // when the word "book" is spoken
+        }
+      };
+    }
+  }
+});
+```
+
+- The words of a storyboard (`add`, `show`, `hide`, `move`, `hot`, `flip`, `copy`, `link`, `table`, `cases`, `fit`, `head`) are defined in `Story` in `js/board.js`.
+- Word times live in `audio/boards.js` and belong to the recording. The transcript has to say exactly what the recording says, so changing a line means recording the lesson again.
+- Steps are cut at the scenes of the recording: at most 50 words, and a scene may start with "So".
+- "Try it" options have `play: [[line, mark], [line, mark]]`, the moment of the lesson that shows this choice.
+- `tools/validate.js` runs `DEBoard.audit`: both shapes are built, every mark and word exists, and no text is too long for its box.
+
 ## 3. Knob, one per lesson (D8), and sources: `js/lessons/extras-<module>.js`
 
 ```js

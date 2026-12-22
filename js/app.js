@@ -95,6 +95,7 @@
     complete: { en: 'Lesson complete' },
     narrator: { en: 'Narrator' },
     playCaps: { en: 'Play captions' }, readingCaps: { en: 'Captions playing' },
+    seek: { en: 'Position in the lesson' }, fullOn: { en: 'Full screen' }, fullOff: { en: 'Exit full screen' },
     idleHint: { en: 'Press Play to start' },
     tVoice: { en: 'Narration started' }, tCaps: { en: 'Captions playing, no sound' },
     tPaused: { en: 'Paused' }, tResumed: { en: 'Resumed' },
@@ -569,18 +570,20 @@
   }
 
   function mountPlayer(L, body, startStep) {
-    const iso = L.view === 'iso';
+    const iso = L.view === 'iso', board = L.view === 'board';
     body.innerHTML = `
       <div class="player">
-        <div class="stage${iso ? ' is-iso' : ''}" id="stageBox">
+        <div class="stage${iso ? ' is-iso' : board ? ' is-board' : ''}" id="stageBox">
           <div class="metrics" id="metrics">${(L.metrics || []).map(m => `<div class="metric" data-metric="${m.id}"><span class="m-label">${esc(T(m.label))}</span><span class="m-val">${esc(T(m.v))}</span></div>`).join('')}</div>
-          <div class="stage-scroll"><svg id="stage" role="img" aria-label="${esc(L.title.en || L.title)} diagram. Subtitles describe each step."></svg></div>
+          <div class="stage-scroll">${board ? '' : `<svg id="stage" role="img" aria-label="${esc(L.title.en || L.title)} diagram. Subtitles describe each step."></svg>`}</div>
+          ${board ? `<button class="board-play" id="boardPlay" aria-label="${t('play')}">${PLAY_SVG}</button>` : ''}
           <div class="overlay" id="overlay"></div>
           <div class="subs" id="subs" aria-live="polite"></div>
           <div class="stage-tr"><div class="mode-pill" id="modePill"></div><button class="view-toggle" id="viewToggle" hidden></button></div>
         </div>
         <div class="knob" id="knob" hidden></div>
         <div class="controls">
+          ${board ? `<div class="seek"><input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="${t('seek')}"><span id="seekTime"></span></div>` : ''}
           <button class="btn primary" id="playBtn"></button>
           <button class="btn caps-btn" id="capsBtn"></button>
           <div class="stepper" role="group" aria-label="${t('stepNav')}">
@@ -592,6 +595,7 @@
           <select id="rateSel" aria-label="Speed">${[0.85, 1, 1.15, 1.3].map(r => `<option value="${r}"${settings.rate == r ? ' selected' : ''}>${r}×</option>`).join('')}</select>
         </div>
         <p class="pan-hint">↔</p>
+        ${board ? '<section class="board-notes" id="boardNotes" aria-label="For engineers"></section>' : ''}
         <details class="transcript"><summary>${t('transcript')}</summary><ol>${L.steps.map(s => `<li><b>${esc(T(s.title))}.</b> ${esc(T(s.say))}</li>`).join('')}</ol></details>
       </div>`;
     if (iso) {   // reserve side columns for data cards so they never cover the diagram
@@ -606,10 +610,15 @@
     const want3D = settings.render === '3d';
     const use3D = iso && want3D && window.DEScene3D && window.DEScene3D.supported();
     if (use3D) $('#stage').style.display = 'none';
-    const scene = use3D ? new window.DEScene3D($('#stageBox .stage-scroll'), $('#overlay'))
+    const scene = board ? new window.DEBoard($('#stageBox .stage-scroll'), boardEvents) : use3D ? new window.DEScene3D($('#stageBox .stage-scroll'), $('#overlay'))
       : iso ? new window.DEIsoScene($('#stage'), $('#overlay')) : new window.DEScene($('#stage'), $('#metrics'));
     const vt = $('#viewToggle');
-    if (vt) {
+    if (board) {   // the board can fill the whole screen, with its controls
+      const full = () => { vt.textContent = t(document.fullscreenElement ? 'fullOff' : 'fullOn'); };
+      vt.hidden = !document.fullscreenEnabled; full();
+      vt.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : $('.player').requestFullscreen().catch(() => {}));
+      $('.player').onfullscreenchange = full;
+    } else if (vt) {
       vt.hidden = !iso || !(window.DEScene3D && window.DEScene3D.supported());
       vt.textContent = use3D ? '2.5D' : '3D';
       vt.title = use3D ? 'Switch to the flat 2.5D view' : 'Switch to the 3D view';
@@ -631,7 +640,7 @@
     // Play with voice / Play captions: start (from step 1 when idle or finished, else from here), pause, resume.
     const startOrToggle = mode => {
       if (P.mode === mode && !P.paused) { pause(); toast(t('tPaused')); return; }
-      if (P.mode === mode && P.paused) { P.paused = false; runStep(P.i); toast(t('tResumed')); return; }
+      if (P.mode === mode && P.paused) { P.paused = false; if (board) { scene.resume(mode === 'voice'); updateControls(); } else runStep(P.i); toast(t('tResumed')); return; }
       const from = P.mode === 'idle' && !P.ended ? P.i : 0;
       P.mode = mode; P.paused = false; P.ended = false;
       if (mode === 'captions' && !settings.captions) { settings.captions = true; save(); syncCC(); }
@@ -647,12 +656,12 @@
       else finishLesson();   // last step: Finish
     };
     document.querySelectorAll('.tl-step').forEach(b => b.onclick = () => { runStep(+b.dataset.i); stepToast(P.i); });
-    const syncCC = () => { $('#ccBtn').classList.toggle('on', settings.captions); $('#ccBtn').setAttribute('aria-pressed', settings.captions); $('#subs').hidden = !settings.captions; };
+    const syncCC = () => { $('#ccBtn').classList.toggle('on', settings.captions); $('#ccBtn').setAttribute('aria-pressed', settings.captions); $('#subs').hidden = !settings.captions; if (board) updateControls(); };
     $('#ccBtn').onclick = () => { settings.captions = !settings.captions; save(); syncCC(); toast(t(settings.captions ? 'tCcOn' : 'tCcOff')); };
     syncCC();
     $('#rateSel').onchange = e => {
       settings.rate = +e.target.value; save();
-      if (P.audio) P.audio.playbackRate = settings.rate; else if (P.mode !== 'idle' && !P.paused) runStep(P.i);
+      if (board) scene.speed(settings.rate); else if (P.audio) P.audio.playbackRate = settings.rate; else if (P.mode !== 'idle' && !P.paused) runStep(P.i);
       toast(`${t('tSpeed')} ${settings.rate}×`);
     };
     document.onkeydown = e => {
@@ -661,8 +670,48 @@
       else if (e.key === 'ArrowRight') $('#nextBtn').click();
       else if (e.key === 'ArrowLeft') $('#prevBtn').click();
     };
+    if (board) {
+      scene.speed(settings.rate);
+      const press = () => $(P.mode === 'captions' && !P.paused ? '#capsBtn' : '#playBtn').click();
+      $('#boardPlay').onclick = scene.cv.onclick = press;
+      $('#seekBar').oninput = e => { $('#stageBox .done-card')?.remove(); P.ended = false; scene.seek(e.target.value / 1000 * scene.d); };
+    }
     const saved = Math.min(startStep != null ? startStep : (+store.get('step.' + L.id, 0) || 0), L.steps.length - 1);
-    runStep(saved);
+    if (board && startStep == null) { markBoardStep(saved); updateControls(); boardClock(scene.starts[saved], scene.d); }   // wait for Play, on a picture of the lesson
+    else runStep(saved);
+  }
+
+  /* ---------- board lessons (js/board.js): one recording and one clock; the steps are places on it ---------- */
+  const boardEvents = {
+    step(i, at, len) {
+      if (!P || P.L.view !== 'board') return;
+      if (P.mode !== 'idle' || !P.scene.moving) { if (i !== P.i && P.scene.back == null) markBoardStep(i); }
+      boardClock(at, len);
+    },
+    rest() { if (P && P.mode === 'idle' && P.scene.back == null) $('#nextBtn').classList.add('ready'); },
+    end() { const run = P.run; P.endTimer = setTimeout(() => { if (P && run === P.run && !P.paused && P.scene.t >= P.scene.d) finishLesson(); }, 900); },
+    state() { P.paused = P.mode !== 'idle'; updateControls(); }
+  };
+  const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  function boardClock(at, len) {
+    const bar = $('#seekBar'); if (!bar) return;
+    bar.value = at / len * 1000; bar.setAttribute('aria-valuetext', clockText(at)); $('#seekTime').textContent = `${clockText(at)} / ${clockText(len)}`;
+    $('#boardPlay').hidden = !!P.scene.started;
+  }
+  function markBoardStep(i) {
+    P.i = i; markStep(i); renderKnob(i); updateControls();
+    $('#nextBtn').classList.remove('ready');
+    $('#subs').innerHTML = `<div class="sub-title"><span>${i + 1}/${P.L.steps.length}</span> ${esc(T(P.L.steps[i].title))}</div>`;
+    const note = P.L.board.notes.filter(n => n[0] <= i).pop();
+    $('#boardNotes').innerHTML = `<h2>${esc(note[1])}</h2>${note[2].map(x => `<p>${esc(x)}</p>`).join('')}`;
+  }
+  function runBoardStep(i) {
+    clearTimeout(P.endTimer); P.run++; P.ended = false;
+    $('#stageBox .done-card')?.remove();
+    markBoardStep(i);
+    if (P.mode === 'idle') P.scene.run(i);         // stepping by hand: this step moves without sound, then waits
+    else if (P.paused) P.scene.show(i);            // a paused narration stays paused while you step around
+    else P.scene.play(i, P.mode === 'voice');
   }
 
 
@@ -680,7 +729,8 @@
     const c = $('#capsBtn');
     c.innerHTML = reading ? `${PAUSE_SVG}<span>${t('pause')}</span>` : `<span class="cc-mark" aria-hidden="true">CC</span><span>${t('playCaps')}</span>`;
     c.classList.toggle('active', reading);
-    const silentVoice = speaking && !audioFor(P.L, P.i, P.lang);
+    const board = P.L.view === 'board', silentVoice = speaking && (board ? P.scene.silent : !audioFor(P.L, P.i, P.lang));
+    if (board) P.scene.captions(P.mode !== 'voice' || settings.captions || P.scene.silent);
     $('#modePill').innerHTML = speaking ? (silentVoice ? esc(t('noVoice')) : `${BARS}${esc(t('narrating'))}`)
       : reading ? `${BARS}${esc(t('readingCaps'))}` : esc(P.paused ? t('paused') : t('idleHint'));
     $('#modePill').className = 'mode-pill' + (speaking || reading ? ' on' : '');
@@ -690,7 +740,7 @@
     $('#nextBtn').querySelector('.arr').innerHTML = last ? CHECK_SVG : ARROW_SVG;
   }
 
-  function pause() { P.paused = true; Voice.cancel(); if (P.audio) P.audio.pause(); clearTimeout(P.timer); clearCues(); updateControls(); }
+  function pause() { P.paused = true; if (P.scene.hold) P.scene.hold(); Voice.cancel(); if (P.audio) P.audio.pause(); clearTimeout(P.timer); clearCues(); updateControls(); }
 
   /* ---------- knob (D8): one variable per lesson that you change and watch the diagram react ---------- */
   function renderKnob(i) {
@@ -707,8 +757,8 @@
     const k = P.L.knob, o = k.options[n];
     if (P.mode !== 'idle' && !P.paused) pause();
     clearCues();
-    P.scene.goTo(P.L.steps, P.i, false);
-    (o.do || []).forEach(a => P.scene.cue(a));
+    if (o.play) P.scene.clip(o.play);   // a board lesson plays the moment that shows this choice
+    else { P.scene.goTo(P.L.steps, P.i, false); (o.do || []).forEach(a => P.scene.cue(a)); }
     document.querySelectorAll('#knob [data-k]').forEach(b => { const on = +b.dataset.k === n; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     $('#knob .knob-cap').textContent = T(o.caption);
   }
@@ -738,9 +788,18 @@
     return { sentences };
   }
 
+  function markStep(i) {
+    document.querySelectorAll('.tl-step').forEach((b, k) => {
+      b.classList.toggle('on', k === i); b.classList.toggle('past', k < i);
+      if (k === i) { b.setAttribute('aria-current', 'step'); { const strip = b.parentElement; if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: strip.scrollLeft + b.getBoundingClientRect().left - strip.getBoundingClientRect().left - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); } } else b.removeAttribute('aria-current');
+    });
+    store.set('step.' + P.L.id, i);
+  }
+
   function runStep(i) {
     if (!P) return;
     const L = P.L;
+    if (L.view === 'board') { runBoardStep(i); return; }
     clearTimeout(P.timer); clearTimeout(P.endTimer);
     Voice.cancel();
     stopAudio();
@@ -755,11 +814,7 @@
     const fireAll = () => pending.forEach(fire);
     const animMs = P.scene.goTo(L.steps, i, true, cues ? new Set(cues.flatMap(c => c.acts)) : null);
     renderKnob(i);
-    document.querySelectorAll('.tl-step').forEach((b, k) => {
-      b.classList.toggle('on', k === i); b.classList.toggle('past', k < i);
-      if (k === i) { b.setAttribute('aria-current', 'step'); { const strip = b.parentElement; if (strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: strip.scrollLeft + b.getBoundingClientRect().left - strip.getBoundingClientRect().left - strip.clientWidth / 2 + b.offsetWidth / 2, behavior: 'smooth' }); } } else b.removeAttribute('aria-current');
-    });
-    store.set('step.' + L.id, i);
+    markStep(i);
     updateControls();
     const { sentences } = renderSubs(i, 0);
     const show = k => { const line = $('#subs .sub-line'); if (line) line.textContent = sentences[k] || ''; };
@@ -835,7 +890,8 @@
   // Finish: stop everything, mark the lesson complete and celebrate it on the stage, with clear next moves.
   function finishLesson() {
     const L = P.L, idx = LESSONS.indexOf(L), next = LESSONS[idx + 1];
-    clearTimeout(P.timer); stopAudio(); clearCues();
+    clearTimeout(P.timer); clearTimeout(P.endTimer); stopAudio(); clearCues();
+    if (P.scene.hold) P.scene.hold();
     P.mode = 'idle'; P.paused = false; P.ended = true; P.run++;
     markDone(L.id);
     updateControls();
@@ -858,7 +914,7 @@
           <button class="btn" id="replayBtn">${t('replay')}</button>
         </div></div>`;
     box.appendChild(card);
-    card.querySelector('#replayBtn').onclick = () => { card.remove(); P.ended = false; runStep(0); toast(t('tStart')); };
+    card.querySelector('#replayBtn').onclick = () => { card.remove(); P.ended = false; if (L.view === 'board') { P.mode = 'voice'; } runStep(0); toast(t('tStart')); };
     card.querySelector('.btn.primary').focus({ preventScroll: true });
     toast(t('tDone'), 'ok');
   }

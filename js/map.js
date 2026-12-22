@@ -830,7 +830,7 @@
   const $ = sel => S.root.querySelector(sel);
   function lessonHref(n) {
     if (n.kind === 'lesson') return `#/lesson/${n.id}`;
-    if (n.kind === 'concept' && n.l) return `#/lesson/${n.l}/s${n.s}`;
+    if (n.kind === 'concept' && n.l) return window.DE_GRAPH.hrefOf(n);
     return null;
   }
   const dashSvg = t => `<svg width="34" height="10" aria-hidden="true"><line x1="2" y1="5" x2="${TYPES[t].arrow ? 26 : 32}" y2="5" stroke="var(--l-${t})" stroke-width="2" stroke-linecap="round" stroke-dasharray="${TYPES[t].dash.join(' ')}"/>${TYPES[t].arrow ? `<path d="M26 1.5 32 5l-6 3.5z" fill="var(--l-${t})"/>` : ''}</svg>`;
@@ -963,7 +963,7 @@
     ORDER.forEach(t => n.adj.filter(e => e.t === t).forEach(e => rows.push(e)));
     let open = '';
     if (n.kind === 'lesson') open = `<a class="btn primary" href="#/lesson/${n.id}">Open the lesson</a>`;
-    else if (n.kind === 'concept' && L) { const st = L.steps[n.s]; open = `<a class="btn primary" href="#/lesson/${n.l}/s${n.s}">Watch step ${n.s + 1}${st ? ': ' + esc(api.T(st.title)) : ''}</a>`; }
+    else if (n.kind === 'concept' && L) { const st = L.steps[n.s]; open = `<a class="btn primary" href="${window.DE_GRAPH.hrefOf(n)}">${n.deep ? 'Read the deep dive' : `Watch step ${n.s + 1}${st ? ': ' + esc(api.T(st.title)) : ''}`}</a>`; }
     p.innerHTML = `
       <button class="cp-close" aria-label="Close">×</button>
       <div class="cp-head" style="--cc: var(--m-${n.c})">
@@ -1293,7 +1293,7 @@
     for (let i = 0; i < Layout.count; i++) out0.push(...Layout.check(g0.nodes, g0.links, Layout.compute(g0.nodes, g0.links, G.clusters, i)).map(m => `arrangement ${i + 1}: ${m}`));
     const ids = new Set([...Object.keys(lessonsById), ...G.concepts.map(c => c.id), ...G.problems.map(p => p.id)]);
     const out = out0;
-    G.concepts.forEach(c => { const L = lessonsById[c.l]; if (!L) out.push(`concept ${c.id}: no lesson ${c.l}`); else if (!L.steps[c.s]) out.push(`concept ${c.id}: ${c.l} has no step ${c.s}`); });
+    G.concepts.forEach(c => { const L = lessonsById[c.l]; if (!L) out.push(`concept ${c.id}: no lesson ${c.l}`); else if (c.deep ? !(L.deep || []).length : !L.steps[c.s]) out.push(`concept ${c.id}: ${c.l} has no step ${c.s}`); });
     G.links.forEach(([a, t, b]) => { if (!ids.has(a)) out.push(`link: unknown ${a}`); if (!ids.has(b)) out.push(`link: unknown ${b}`); if (!TYPES[t]) out.push(`link: bad type ${t}`); });
     G.goals.forEach(g => g.path.forEach(([id]) => { if (!ids.has(id)) out.push(`goal ${g.id}: unknown ${id}`); }));
     G.challenges.forEach(c => {

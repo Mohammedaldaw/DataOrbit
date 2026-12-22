@@ -23,13 +23,16 @@
 <script src="../../js/lessons/story-storage.js"></script>
 <script src="../../js/lessons/story-quality-ai.js"></script>
 <script src="../../js/lessons/story-added.js"></script>
+<script src="../../js/lessons/board-foundations.js"></script>
+<script src="../../js/lessons/board-foundations2.js"></script>
 <script src="../../js/cues.js"></script>
 <script>
   // Must match hashText() in js/app.js.
   const hashText = s => { let h = 5381; for (const ch of String(s)) h = (((h << 5) + h) + ch.codePointAt(0)) >>> 0; return h.toString(36); };
   const en = v => (v && typeof v === 'object') ? (v.en || '') : String(v || '');
   const items = [];
-  (window.DE_LESSONS || []).forEach(l => l.steps.forEach((s, i) => {
+  // a board lesson has one recording for the whole lesson (audio/en/<lesson>/lesson.mp3), not one for each step
+  (window.DE_LESSONS || []).filter(l => l.view !== 'board').forEach(l => l.steps.forEach((s, i) => {
     const text = en(s.say);
     items.push({ id: l.id, module: l.module, i, h: hashText(text), text, cued: !!s.cues });
   }));

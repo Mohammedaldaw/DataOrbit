@@ -37,8 +37,8 @@ Before every commit: `rules.py` and `check.py`; for visual changes also `audit.p
 |---|---|
 | `index.html` | App shell; loads every script in order |
 | `css/` | `style.css` (tokens, base), `v2.css` (layout, player), `map.css` (concept map), `practice.css` (labs) |
-| `js/` | App code: `app.js`, diagram engines, concept map, practice labs (`sql-*.js`, `pipe-*.js`, `model-*.js`, `store-*.js`, `mix-*.js`, `mock-*.js`, `link-lab.js`, `practice-index.js`), the daily plan and Progress page (`coach.js`, `progress.js`), search (`find.js`), `fsrs.js`, `cues.js` |
-| `js/lessons/` | Course content, flat, by prefix: `<module>.js` data, `story-*` narration, `extras-*` knobs and sources, `interview-*` interview content |
+| `js/` | App code: `app.js`, diagram engines, board lessons (`board.js`), concept map, practice labs (`sql-*.js`, `pipe-*.js`, `model-*.js`, `store-*.js`, `mix-*.js`, `mock-*.js`, `link-lab.js`, `practice-index.js`), the daily plan and Progress page (`coach.js`, `progress.js`), search (`find.js`), `fsrs.js`, `cues.js` |
+| `js/lessons/` | Course content, flat, by prefix: `<module>.js` data, `story-*` narration, `board-*` storyboards of the board lessons, `extras-*` knobs and sources, `interview-*` interview content |
 | `js/vendor/` | Third-party libraries. Do not edit |
 | `audio/` | Audio index files only; recordings (`audio/en/`) are not in git |
 | `tools/` | Browser QA tools: `validate.js`, `audit.js`, `lint-narration.html` |

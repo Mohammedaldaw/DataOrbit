@@ -23,7 +23,7 @@
     const G = window.DE_GRAPH, nodes = new Set([id, ...G.concepts.filter(x => x.l === id).map(x => x.id)]), con = Object.fromEntries(G.concepts.map(x => [x.id, x]));
     return G.links.filter(l => l[1] === 'needs' && nodes.has(l[0])).map(l => {
       const k = con[l[2]], lesson = k ? k.l : l[2];
-      return { lesson, href: k ? `#/lesson/${k.l}/s${k.s}` : `#/lesson/${lesson}`, say: l[3], own: l[0] === id };
+      return { lesson, href: k ? G.hrefOf(k) : `#/lesson/${lesson}`, say: l[3], own: l[0] === id };
     }).filter(x => x.lesson !== id && c.byId[x.lesson]).sort((a, b) => b.own - a.own);
   }
   function weak(c) {

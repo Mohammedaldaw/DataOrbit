@@ -2,7 +2,7 @@
    Concept-map rules (Novak; Nesbit & Adesope 2006): every link has a type and a sentence that says HOW two ideas relate.
 
    nodes    every lesson becomes a node automatically (its module is its cluster; AI lessons get their own cluster).
-            concepts below add the smaller ideas: { id, label, c: cluster, l: lesson id, s: step index that explains it, d: one line }
+            concepts below add the smaller ideas: { id, label, c: cluster, l: lesson id, s: step index that explains it (or deep: 1, the deep dive), d: one line }
    problems business problems as entry points: { id, label, d }
    links    [from, type, to, sentence]
             needs  from needs to (learn "to" first)
@@ -43,33 +43,33 @@
   const concepts = [
     // foundations
     { id: 'undercurrents', label: 'Undercurrents', c: 'foundations', l: 'de-lifecycle', s: 7, d: 'Six concerns under every stage: security, data management, DataOps, architecture, orchestration, software engineering.' },
-    { id: 'timeseries', label: 'Time-series data', c: 'foundations', l: 'oltp-olap', s: 8, d: 'Append-only rows stamped with a time and queried by time range; engines chunk and compress by time.' },
-    { id: 'pushdown', label: 'Predicate pushdown', c: 'foundations', l: 'row-vs-column', s: 7, d: 'Skip row groups whose min/max statistics cannot match the filter.' },
-    { id: 'bcnf', label: 'BCNF', c: 'foundations', l: 'normalization', s: 6, d: 'Every column that decides another must be a key; stricter than 3NF when candidate keys overlap.' },
-    { id: 'antijoin', label: 'Semi and anti join', c: 'foundations', l: 'sql-joins', s: 4, d: 'EXISTS keeps left rows with a match, once; NOT EXISTS keeps those with none. Safer than NOT IN.' },
-    { id: 'windowframe', label: 'Window frame', c: 'foundations', l: 'window-functions', s: 6, d: 'Which rows a window sums over. ORDER BY alone means RANGE, so tied rows share a running total.' },
-    { id: 'gaps-islands', label: 'Gaps and islands', c: 'foundations', l: 'sql-patterns', s: 3, d: 'Date minus ROW_NUMBER groups consecutive days into streaks.' },
-    { id: 'sessionization', label: 'Sessionization', c: 'foundations', l: 'sql-patterns', s: 4, d: 'LAG flags gaps over a threshold; a running SUM numbers the sessions.' },
-    { id: 'cohort', label: 'Cohort retention', c: 'foundations', l: 'sql-patterns', s: 5, d: 'Group users by first month, count who is still active, divide by cohort size.' },
+    { id: 'timeseries', label: 'Time-series data', c: 'foundations', l: 'oltp-olap', deep: 1, d: 'Append-only rows stamped with a time and queried by time range; engines chunk and compress by time.' },
+    { id: 'pushdown', label: 'Predicate pushdown', c: 'foundations', l: 'row-vs-column', deep: 1, d: 'Skip row groups whose min/max statistics cannot match the filter.' },
+    { id: 'bcnf', label: 'BCNF', c: 'foundations', l: 'normalization', deep: 1, d: 'Every column that decides another must be a key; stricter than 3NF when candidate keys overlap.' },
+    { id: 'antijoin', label: 'Semi and anti join', c: 'foundations', l: 'sql-joins', s: 2, d: 'EXISTS keeps left rows with a match, once; NOT EXISTS keeps those with none. Safer than NOT IN.' },
+    { id: 'windowframe', label: 'Window frame', c: 'foundations', l: 'window-functions', s: 5, d: 'Which rows a window sums over. ORDER BY alone means RANGE, so tied rows share a running total.' },
+    { id: 'gaps-islands', label: 'Gaps and islands', c: 'foundations', l: 'sql-patterns', s: 4, d: 'Date minus ROW_NUMBER groups consecutive days into streaks.' },
+    { id: 'sessionization', label: 'Sessionization', c: 'foundations', l: 'sql-patterns', s: 6, d: 'LAG flags gaps over a threshold; a running SUM numbers the sessions.' },
+    { id: 'cohort', label: 'Cohort retention', c: 'foundations', l: 'sql-patterns', s: 7, d: 'Group users by first month, count who is still active, divide by cohort size.' },
     { id: 'nested-loop', label: 'Nested loop join', c: 'foundations', l: 'join-algorithms', s: 1, d: 'For each outer row, look up matches on the inner side. Fast with a small outer side and an index; the only option for range joins.' },
     { id: 'hash-join', label: 'Hash join', c: 'foundations', l: 'join-algorithms', s: 2, d: 'Build a hash table on the smaller input, probe it with the bigger one. Equality joins only.' },
-    { id: 'merge-join', label: 'Merge join', c: 'foundations', l: 'join-algorithms', s: 3, d: 'Walk two inputs sorted on the join key with two pointers.' },
-    { id: 'explain-plan', label: 'EXPLAIN ANALYZE', c: 'foundations', l: 'join-algorithms', s: 5, d: 'The plan tree with estimated and actual rows; read it from the inside out.' },
+    { id: 'merge-join', label: 'Merge join', c: 'foundations', l: 'join-algorithms', s: 4, d: 'Walk two inputs sorted on the join key with two pointers.' },
+    { id: 'explain-plan', label: 'EXPLAIN ANALYZE', c: 'foundations', l: 'join-algorithms', s: 7, d: 'The plan tree with estimated and actual rows; read it from the inside out.' },
     { id: 'write-skew', label: 'Write skew', c: 'foundations', l: 'isolation-mvcc', s: 5, d: 'Two transactions read the same rows, write different ones, and break a rule together. Only Serializable stops it.' },
-    { id: 'snapshot-iso', label: 'Snapshot isolation', c: 'foundations', l: 'isolation-mvcc', s: 6, d: 'Each transaction reads one consistent snapshot; Repeatable Read in Postgres.' },
-    { id: 'mvcc', label: 'MVCC', c: 'foundations', l: 'isolation-mvcc', s: 7, d: 'Updates write new row versions; each snapshot reads the version it may see, so readers never block writers.' },
-    { id: 'vacuum', label: 'VACUUM', c: 'foundations', l: 'isolation-mvcc', s: 8, d: 'Removes dead row versions no snapshot can see; a long open transaction blocks it.' },
-    { id: 'ssi', label: 'Serializable (SSI)', c: 'foundations', l: 'isolation-mvcc', s: 9, d: 'Snapshot isolation plus read-write dependency tracking; aborts one transaction with 40001, so the app retries.' },
-    { id: 'cardinality', label: 'Row estimates', c: 'foundations', l: 'join-algorithms', s: 6, d: 'The planner picks algorithms from estimated row counts; stale statistics give bad plans.' },
+    { id: 'snapshot-iso', label: 'Snapshot isolation', c: 'foundations', l: 'isolation-mvcc', s: 3, d: 'Each transaction reads one consistent snapshot; Repeatable Read in Postgres.' },
+    { id: 'mvcc', label: 'MVCC', c: 'foundations', l: 'isolation-mvcc', s: 3, d: 'Updates write new row versions; each snapshot reads the version it may see, so readers never block writers.' },
+    { id: 'vacuum', label: 'VACUUM', c: 'foundations', l: 'isolation-mvcc', deep: 1, d: 'Removes dead row versions no snapshot can see; a long open transaction blocks it.' },
+    { id: 'ssi', label: 'Serializable (SSI)', c: 'foundations', l: 'isolation-mvcc', s: 7, d: 'Snapshot isolation plus read-write dependency tracking; aborts one transaction with 40001, so the app retries.' },
+    { id: 'cardinality', label: 'Row estimates', c: 'foundations', l: 'join-algorithms', s: 5, d: 'The planner picks algorithms from estimated row counts; stale statistics give bad plans.' },
     { id: 'wal', label: 'Write-ahead log', c: 'foundations', l: 'transactions-acid', s: 6, d: 'Every change is written to a log first, so a commit survives a crash.' },
-    { id: 'btree', label: 'B-tree', c: 'foundations', l: 'indexes', s: 2, d: 'A sorted tree: finding one row takes a few hops instead of a full scan.' },
-    { id: 'clustered', label: 'Clustered index', c: 'foundations', l: 'indexes', s: 5, d: 'The table stored inside the primary key tree (InnoDB, SQL Server). Only one per table.' },
-    { id: 'secondary', label: 'Secondary index', c: 'foundations', l: 'indexes', s: 6, d: 'An extra index that points back to the row: by primary key in InnoDB, by page and slot in Postgres.' },
-    { id: 'covering', label: 'Covering index', c: 'foundations', l: 'indexes', s: 7, d: 'Holds every column a query reads (INCLUDE), so the table is never touched: an index-only scan.' },
-    { id: 'partialidx', label: 'Partial index', c: 'foundations', l: 'indexes', s: 9, d: 'Indexes only the rows queries target, like pending orders, so it stays tiny.' },
-    { id: 'parquet', label: 'Parquet', c: 'foundations', l: 'row-vs-column', s: 6, d: 'Column file format with row groups that carry min and max, so readers skip what cannot match.' },
-    { id: 'compression', label: 'Column compression', c: 'foundations', l: 'row-vs-column', s: 5, d: 'A column of similar values compresses far better than mixed rows.' },
-    { id: 'fanout', label: 'Join fan-out', c: 'foundations', l: 'sql-joins', s: 6, d: 'Joining two one-to-many tables multiplies rows and inflates totals.' },
+    { id: 'btree', label: 'B-tree', c: 'foundations', l: 'indexes', s: 3, d: 'A sorted tree: finding one row takes a few hops instead of a full scan.' },
+    { id: 'clustered', label: 'Clustered index', c: 'foundations', l: 'indexes', deep: 1, d: 'The table stored inside the primary key tree (InnoDB, SQL Server). Only one per table.' },
+    { id: 'secondary', label: 'Secondary index', c: 'foundations', l: 'indexes', deep: 1, d: 'An extra index that points back to the row: by primary key in InnoDB, by page and slot in Postgres.' },
+    { id: 'covering', label: 'Covering index', c: 'foundations', l: 'indexes', deep: 1, d: 'Holds every column a query reads (INCLUDE), so the table is never touched: an index-only scan.' },
+    { id: 'partialidx', label: 'Partial index', c: 'foundations', l: 'indexes', deep: 1, d: 'Indexes only the rows queries target, like pending orders, so it stays tiny.' },
+    { id: 'parquet', label: 'Parquet', c: 'foundations', l: 'row-vs-column', deep: 1, d: 'Column file format with row groups that carry min and max, so readers skip what cannot match.' },
+    { id: 'compression', label: 'Column compression', c: 'foundations', l: 'row-vs-column', deep: 1, d: 'A column of similar values compresses far better than mixed rows.' },
+    { id: 'fanout', label: 'Join fan-out', c: 'foundations', l: 'sql-joins', s: 5, d: 'Joining two one-to-many tables multiplies rows and inflates totals.' },
     { id: 'spark', label: 'Spark', c: 'foundations', l: 'distributed-processing', s: 1, d: 'A driver plans the job and splits the data across many machines.' },
     { id: 'shuffle', label: 'Shuffle', c: 'foundations', l: 'distributed-processing', s: 4, d: 'GROUP BY and joins move rows between machines over the network.' },
     { id: 'broadcast', label: 'Broadcast join', c: 'foundations', l: 'distributed-processing', s: 6, d: 'Copy a small table to every executor so the big table never shuffles.' },
@@ -554,5 +554,8 @@
     { id: 'ch-design', title: 'A system design round', nodes: ['system-design', 'design-reqs', 'envelope-math', 'two-paths', 'kafka', 'failure-modes', 'idempotency'] }
   ];
 
-  window.DE_GRAPH = { clusters, aiLessons, short, concepts, problems, links, goals, challenges };
+  // where a concept is explained: a step of its lesson, or the lesson's deep dive
+  const hrefOf = c => `#/lesson/${c.l}/${c.deep ? 'deep' : 's' + c.s}`;
+
+  window.DE_GRAPH = { hrefOf, clusters, aiLessons, short, concepts, problems, links, goals, challenges };
 })();

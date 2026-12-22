@@ -24,6 +24,8 @@
 <script src="../js/lessons/story-storage.js"></script>
 <script src="../js/lessons/story-quality-ai.js"></script>
 <script src="../js/lessons/story-added.js"></script>
+<script src="../js/lessons/board-foundations.js"></script>
+<script src="../js/lessons/board-foundations2.js"></script>
 <script src="../js/lessons/extras-foundations.js"></script>
 <script src="../js/lessons/extras-modeling.js"></script>
 <script src="../js/lessons/extras-pipelines.js"></script>
@@ -46,8 +48,10 @@
       const en = (s.say && s.say.en) || '';
       const w = en.trim().split(/\s+/).length;
       stats.steps++; stats.words += w;
-      if (w > 40) { stats.over++; p(i, `${w} words`); }
-      if (/^So\b/.test(en)) { stats.so++; p(i, 'starts with "So"'); }
+      // a board lesson is one continuous recording cut at its scenes: longer steps, and a scene may go on from the last one with "So"
+      const board = l.view === 'board', max = board ? 50 : 40;
+      if (w > max) { stats.over++; p(i, `${w} words`); }
+      if (!board && /^So\b/.test(en)) { stats.so++; p(i, 'starts with "So"'); }
       if (/[0-9()—{}]/.test(en)) p(i, 'digit, parenthesis, em dash or leftover cue mark');
       if (BANNED.test(en)) p(i, `banned phrase "${en.match(BANNED)[0]}"`);
       if (i === l.steps.length - 1 && SLOGAN.test(en)) p(i, 'slogan closer on the last step');

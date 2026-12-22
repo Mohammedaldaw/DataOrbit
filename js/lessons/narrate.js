@@ -12,6 +12,11 @@ window.DE_NARRATE = function (map) {
   });
 };
 
+/* Storyboards of board lessons (js/lessons/board-*.js): DE_BOARDS({ lessonId: { marks, notes, draw } }). See js/board.js. */
+window.DE_BOARDS = function (map) {
+  (window.DE_LESSONS || []).forEach(l => { if (map[l.id]) l.board = map[l.id]; });
+};
+
 /* Per-lesson knob and sources: DE_EXTRAS({ lessonId: { knob, sources } }). See docs/build-spec.md. */
 window.DE_EXTRAS = function (map) {
   (window.DE_LESSONS || []).forEach(l => {

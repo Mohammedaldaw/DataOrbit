@@ -13,7 +13,7 @@
   --accent-soft: #f6e2d8;
   --grid: #d9d3c7;
   --focus: #1f5fbf;
-  --chip-ink: #ffffff;
+  --chip-ink: #ffffff; --board: #0a0a0b;
 
   --t-src: #3463c9;   --t-src-bg: #e6edfc;
   --t-store: #8f5c0e; --t-store-bg: #fbf0dc;
@@ -40,7 +40,7 @@
   :root:not([data-theme="light"]) {
     --bg: #14130f; --bg-2: #1b1a16; --panel: #1f1d19; --ink: #f1ede5; --ink-2: #bdb6a9; --ink-3: #9d968a;
     --line: #2e2b25; --line-2: #3b3730; --accent: #e8794e; --accent-ink: #1a120d; --accent-soft: #3a2418; --grid: #2c2923;
-    --focus: #8ab8ff; --chip-ink: #14130f;
+    --focus: #8ab8ff; --chip-ink: #14130f; --board: #0a0a0b;
     --t-src: #7ea2ff; --t-src-bg: #1c2540; --t-store: #e3aa4a; --t-store-bg: #332815; --t-proc: #b29bf0; --t-proc-bg: #29213d;
     --t-serve: #5cc68a; --t-serve-bg: #17301f; --t-user: #a5afbd; --t-user-bg: #262a30; --t-stream: #ef7fae; --t-stream-bg: #3a1b29;
     --z-bronze: #d4935e; --z-silver: #a3afbc; --z-gold: #e0b43c;
@@ -51,7 +51,7 @@
 :root[data-theme="dark"] {
   --bg: #14130f; --bg-2: #1b1a16; --panel: #1f1d19; --ink: #f1ede5; --ink-2: #bdb6a9; --ink-3: #9d968a;
   --line: #2e2b25; --line-2: #3b3730; --accent: #e8794e; --accent-ink: #1a120d; --accent-soft: #3a2418; --grid: #2c2923;
-  --focus: #8ab8ff; --chip-ink: #14130f;
+  --focus: #8ab8ff; --chip-ink: #14130f; --board: #0a0a0b;
   --t-src: #7ea2ff; --t-src-bg: #1c2540; --t-store: #e3aa4a; --t-store-bg: #332815; --t-proc: #b29bf0; --t-proc-bg: #29213d;
   --t-serve: #5cc68a; --t-serve-bg: #17301f; --t-user: #a5afbd; --t-user-bg: #262a30; --t-stream: #ef7fae; --t-stream-bg: #3a1b29;
   --z-bronze: #d4935e; --z-silver: #a3afbc; --z-gold: #e0b43c;

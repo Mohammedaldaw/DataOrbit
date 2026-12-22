@@ -83,6 +83,7 @@ index.html            app shell; loads everything below in order
 css/                  styles (light and dark themes)
 js/app.js             router, lesson player, quiz, review, interview tab
 js/engine.js, iso.js, scene3d.js   diagram engines (SVG isometric and Three.js)
+js/board.js           board lessons: one black board that moves with the voice
 js/map.js, map-layout.js,          concept map: drawing, layout
   graph-data.js                    and its data
 js/fsrs.js            spaced repetition scheduler

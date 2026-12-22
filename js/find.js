@@ -12,7 +12,7 @@
     const T = api.T, G = window.DE_GRAPH, name = id => { const l = api.LESSONS.find(x => x.id === id); return l ? T(l.title) : ''; }, out = [];
     const add = (group, title, sub, href, more) => out.push({ group, title, sub, href, t: title.toLowerCase(), alt: '', m: `${sub} ${more || ''}`.toLowerCase() });
     api.LESSONS.forEach(l => { add('Lessons', T(l.title), '', `#/lesson/${l.id}`, (l.tags || []).join(' ')); out[out.length - 1].alt = (G.short[l.id] || '').toLowerCase(); });   // the map's short name counts as a title too
-    G.concepts.forEach(c => add('Ideas', c.label, c.d, `#/lesson/${c.l}/s${c.s}`, name(c.l)));
+    G.concepts.forEach(c => add('Ideas', c.label, c.d, G.hrefOf(c), name(c.l)));
     G.problems.forEach(p => add('Ideas', p.label, p.d, `#/map/${p.id}`));
     window.DEPractice.all().forEach(x => add('Practice', x.title, x.labTitle, x.href, name(x.lesson)));
     api.LESSONS.forEach(l => ((l.iv && l.iv.tricks) || []).forEach(q => add('Interview questions', q.q.replace(/`/g, ''), T(l.title), `#/lesson/${l.id}/interview`)));

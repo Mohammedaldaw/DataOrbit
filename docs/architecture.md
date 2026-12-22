@@ -10,19 +10,20 @@ DataOrbit is a static site: `index.html` loads plain browser scripts in a fixed 
 
 Order matters: each group relies on the ones before it.
 
-1. **Diagram engines:** `js/engine.js` (flat SVG), `js/iso.js` (isometric SVG), `js/vendor/three.min.js`, `js/vendor/gsap.min.js`, `js/scene3d.js` (3D).
+1. **Diagram engines:** `js/engine.js` (flat SVG), `js/iso.js` (isometric SVG), `js/vendor/three.min.js`, `js/vendor/gsap.min.js`, `js/scene3d.js` (3D), `js/vendor/motion-canvas.min.js` with `js/board.js` (board lessons: one black board, one recording, one clock).
 2. **Lesson data** (each starts with `window.DE_LESSONS = window.DE_LESSONS || []` and pushes lessons): `foundations.js`, `foundations2.js`, `modeling.js`, `pipelines.js`, `streaming.js`, `storage.js`, `quality-ai.js`, `foundations3.js`, `ai-foundations.js`, `interviews.js`.
 3. **`narrate.js`** defines the three enrichers: `DE_NARRATE`, `DE_EXTRAS`, `DE_INTERVIEW`.
 4. **Narration:** `story-*.js` call `DE_NARRATE({ lessonId: [{ en }, ...] })`, one line per step. `story-added.js` covers the lessons from step 2's later files.
+   **Storyboards:** `board-*.js` call `DE_BOARDS` to attach the board of each `view: 'board'` lesson.
 5. **Extras:** `extras-*.js` call `DE_EXTRAS` to attach the "Try it" knob and the sources list.
 6. **Interview:** `interview-*.js` call `DE_INTERVIEW` to attach the 30-second answer, comparison tables and trick questions (`lesson.iv`).
-7. **Runtime helpers:** `js/cues.js` (narration cue marks), `audio/manifest.js` (`DE_AUDIO`: which recorded clips exist, with text hashes), `audio/words.js` (`DE_WORDS`: word timings for highlighted captions), `js/fsrs.js` (spaced repetition).
+7. **Runtime helpers:** `js/cues.js` (narration cue marks), `audio/manifest.js` (`DE_AUDIO`: which recorded clips exist, with text hashes), `audio/words.js` (`DE_WORDS`: word timings for highlighted captions), `audio/boards.js` (`DE_BOARD_WORDS`: when every word of a board lesson is spoken), `js/fsrs.js` (spaced repetition).
 8. **Concept map:** `js/graph-data.js` (concepts and typed links), `js/map-layout.js` (where every node sits and how every link is routed around the others), `js/map.js` (drawing and interaction).
 9. **`js/app.js`** last: router, lesson player, quiz, review, Interview tab, settings.
 
 Two other pages load the same files and must stay in step (`tools/ci/rules.py` checks it):
 - `tools/lint-narration.html`: every file except `interview-*`; prints the narration lint report.
-- `tools/voice/export-narration.html`: lesson data and `story-*` only; prints each step's narration as JSON for the voice pipeline.
+- `tools/voice/export-narration.html`: lesson data, `story-*` and `board-*`; prints each step's narration as JSON for the voice pipeline. Board lessons are left out of the output, because each has one recording for the whole lesson.
 
 ## A lesson's life
 
@@ -30,6 +31,7 @@ Two other pages load the same files and must stay in step (`tools/ci/rules.py` c
 2. `DE_NARRATE` replaces each step's spoken line; `DE_EXTRAS` and `DE_INTERVIEW` add the knob, sources and interview content.
 3. `app.js` renders the lesson. Going to step N replays steps 1 to N-1, so step state is cumulative.
 4. When a recorded clip exists in `DE_AUDIO` and its text hash matches the current narration, the player plays it; otherwise it shows captions. That is why text edits are safe before audio is regenerated.
+5. A board lesson plays `audio/en/<lesson>/lesson.mp3` from start to end; its steps are places in that recording. Its text and its recording have to match word for word (`tools/validate.js` checks it).
 
 ## Getting in and out
 
