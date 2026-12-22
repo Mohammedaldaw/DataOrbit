@@ -42,6 +42,7 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 - The Windows launcher opens the running site instead of failing when port 8765 is already served.
 
 ### Fixed
+- Lessons on a phone held sideways: the diagram had no room and was blank. It now fills the screen, with its tables beside it.
 - Links inside callouts are dark enough to read in the light theme.
 - CI downloads a new browser when Playwright updates, instead of reusing one that no longer fits.
 - Phone pages no longer scroll sideways: the header keeps every section as an icon, wide tables scroll on their own, and long code wraps.

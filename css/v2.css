@@ -183,6 +183,16 @@ svg.iso.dimmed .node:not(.focus), svg.iso.dimmed .edge:not(.focus), svg.iso.dimm
   .sub-line { font-size: 15px; padding: 8px 12px; }
 }
 
+/* phone on its side: too low to stack, so the data cards stand to the right of the diagram */
+@media (max-width: 860px) and (max-height: 520px) and (orientation: landscape) {
+  .stage.is-iso { height: max(300px, calc(100svh - 12px)); }
+  .stage.is-iso .stage-scroll { top: 52px; bottom: 84px; left: 16px; }
+  .stage.is-iso:is(.has-l, .has-r) .stage-scroll { right: calc(36% + 24px); }
+  .iso-tables { inset: 52px 8px 84px auto; width: 36%; height: auto; flex-direction: column; overflow: hidden auto; }
+  .iso-card { flex: none; max-height: none; }
+  body:has(.player) .top { position: static; }   /* the bar would hide a third of the diagram */
+}
+
 /* Phones: data cards with many columns (e.g. SCD dim tables) stay inside their card */
 @media (max-width: 760px) {
   .iso-card .tbl th, .iso-card .tbl td { padding-left: 5px; padding-right: 5px; }
