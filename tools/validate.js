@@ -7,6 +7,7 @@ window.DEValidate = async function (module) {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const L = (window.DE_LESSONS || []).filter(l => !module || l.module === module);
   const problems = [];
+  for (const l of L) if (l.view === 'sheet') problems.push(...await window.DESheet.audit(l));
   for (const l of L) {
     const all = [...(l.nodes || []), ...(l.edges || []), ...(l.tables || []), ...(l.zones || [])];
     const ids = new Set();
@@ -15,7 +16,7 @@ window.DEValidate = async function (module) {
     (l.edges || []).forEach(e => { if (!ids.has(e.from) || !ids.has(e.to)) problems.push(`${l.id}: edge ${e.id} bad endpoint`); });
     if (l.view === 'iso') (l.nodes || []).forEach(n => { if (n.gx == null || n.gy == null) problems.push(`${l.id}: node ${n.id} missing gx/gy`); });
     l.steps.forEach((s, i) => {
-      if (l.view === 'iso' && (!s.say.en || !s.title)) problems.push(`${l.id} step ${i + 1}: missing text`);
+      if ((!s.say.en || !s.title)) problems.push(`${l.id} step ${i + 1}: missing text`);
       (s.do || []).forEach(a => {
         const chk = (id, set, k) => { if (!set.has(id)) problems.push(`${l.id} step ${i + 1}: ${k} ${id} missing`); };
         if (a.flow) { chk(a.flow, edges, 'flow'); return; }

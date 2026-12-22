@@ -466,3 +466,15 @@ svg.iso.dimmed .node:not(.focus), svg.iso.dimmed .edge:not(.focus), svg.iso.dimm
 .home-bar { border-top: 1px solid var(--line); padding-top: 16px; } .home-bar .home-tabs { margin: 0; }
 
 .btn[hidden] { display: none; }
+
+/* ---------- notebook lessons (js/sheet.js): the whole stage is paper; the camera keeps clear of the buttons and subtitles ---------- */
+@font-face { font-family: 'Gochi Hand'; src: url('gochi-hand.woff2') format('woff2'); font-display: swap; }   /* SIL Open Font License, see gochi-hand-license.txt */
+.stage.is-sheet { background: var(--s-desk); height: clamp(480px, calc(100vh - 210px), 1040px); overflow: hidden; }
+.stage.is-sheet .stage-scroll { --pad-t: 46px; --pad-b: 112px; }
+.stage.is-sheet .metrics { display: none; }
+.stage canvas.notebook { display: block; width: 100%; height: 100%; touch-action: pan-y; }
+.stage.is-sheet .view-toggle { font-family: inherit; }
+@media (max-width: 860px) {
+  .stage.is-sheet { height: clamp(470px, 66vh, 620px); }
+  .stage.is-sheet .stage-scroll { --pad-t: 50px; --pad-b: 170px; }
+}

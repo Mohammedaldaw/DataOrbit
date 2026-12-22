@@ -12,6 +12,11 @@ window.DE_NARRATE = function (map) {
   });
 };
 
+/* Drawings for notebook lessons (js/lessons/sheet-*.js): DE_SHEETS({ lessonId: { steps: [draw, ...], tryIt: draw } }). See js/sheet.js. */
+window.DE_SHEETS = function (map) {
+  (window.DE_LESSONS || []).forEach(l => { if (map[l.id]) l.sheet = map[l.id]; });
+};
+
 /* Per-lesson knob and sources: DE_EXTRAS({ lessonId: { knob, sources } }). See docs/build-spec.md. */
 window.DE_EXTRAS = function (map) {
   (window.DE_LESSONS || []).forEach(l => {

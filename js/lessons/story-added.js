@@ -2,39 +2,39 @@
    docs/narration-style.md and docs/build-spec.md rules. English only. One line per step; {n} = cue for action n. */
 DE_NARRATE({
   'sql-patterns': [
-    { en: `The SQL round {1}gives you forty five minutes and an orders table. Most questions are a few patterns in new clothes: top per group, dedupe, streaks, sessions, retention. Spot the pattern first, and the query follows.` },
-    { en: `Top three restaurants per city: {1}rank inside each city by revenue, then {2}keep rank three or less. Ask about ties first. {4}Row number picks one of the two tied places, rank keeps both, and dense rank never skips a number.` },
-    { en: `A retried load sends the same rows twice. Number each order's rows newest first and {3}keep number one. Add a tie breaker, like the load id, or two identical timestamps make the result change between runs.` },
-    { en: `Login streaks are gaps and islands. Subtract each row's number from its date. {3}Consecutive days land on the same value, so {4}grouping by it gives islands: a three day streak, a gap, then two days.` },
-    { en: `Sessions need two windows. Lag gives the gap since the last event, and any gap over thirty minutes {3}flags a new session. A running sum of those flags {4}numbers the sessions, one, one, two, two.` },
-    { en: `Retention starts from each customer's first order month, their cohort. Count distinct active customers per month after joining, divide by the cohort size, and October's thousand new customers {3}keep forty two percent a month later.` },
-    { en: `Then come the traps. Count star counts rows, and {3}count of a column skips nulls. Seven divided by two is three in Postgres integer math. And null if turns a divide by zero into a null, not an error.` },
-    { en: `In a SQL round we name the pattern out loud before typing, then ask about ties and nulls. Last, we run it on the sample rows and check one count by hand.` }
+    { en: `In a SQL interview you get an {1}orders table and forty five minutes. The questions sound new, but most are one of {2}five shapes. Spot the shape first, and half the query writes itself.` },
+    { en: `Find the top three restaurants in Riyadh. {1}Rank them by sales, then {2}keep rank three or less. Two of them {3}tie for third, and rank keeps both. Row number would {4}drop one. Ask which they want.` },
+    { en: `A load ran twice, and one row is {1}here twice. {2}Number each order's rows, newest first, and {3}keep number one. When two rows have the {4}same time, add a tie breaker, or the answer can change every run.` },
+    { en: `How long is each login streak? {1}Number the days, then {2}subtract that number from the date. Days in a row give the {3}same answer. Group by it, and out come the streaks: {4}three days, then two.` },
+    { en: `{1}Lag gives the gap since the last tap. A gap of more than {2}thirty minutes starts a new visit, and we {3}mark it with a one. {4}Add up the ones as you go, and every row gets its visit number.` },
+    { en: `Put each customer in the month of their {1}first order. October had {2}one thousand new customers. A month later, {3}four hundred twenty of them ordered again. Divide the two: {4}forty two percent came back.` },
+    { en: `Small things lose interviews. Count star counts {1}every row, but count phone {2}skips the empty ones. In Postgres, seven divided by two is {3}three. And null if {4}turns a divide by zero into an empty answer, not an error.` },
+    { en: `In the interview, we {1}name the shape out loud before typing. Then we {2}ask about ties and empty values. And before we say done, we {3}check one row by hand.` }
   ],
   'join-algorithms': [
-    { en: `We write a join and say what we want, not how. {1}The planner reads table statistics, prices a few ways to run it, and {2}picks the cheapest plan. There are three join algorithms to choose from.` },
-    { en: `Nested loop is the simplest. {2}For each row on the outer side, {3}look up its matches on the inner side. {4}With three orders and an index on restaurant id, that is three quick lookups. With ten million orders, it crawls.` },
-    { en: `Hash join {3}builds a hash table from the smaller input, two thousand restaurants, in memory. Then {4}it streams ten million orders past it, one lookup each. One pass over each side, but it only works for equality joins.` },
-    { en: `Merge join needs {3}both inputs sorted on the join key. Two pointers walk side by side and {5}advance whichever is behind. If an index gives the order, it is cheap. Sorting both sides first costs more.` },
-    { en: `Each algorithm wins in a different place. Nested loop for a small outer side with an index, and it is the only one for range conditions. {3}Hash join for big unsorted inputs. Merge join when both sides arrive sorted.` },
-    { en: `EXPLAIN shows the plan as a tree. Read it from the most indented line up: {3}scans feed the hash, {4}the hash feeds the join. Add ANALYZE and it really runs the query, {5}printing estimated and actual rows side by side.` },
-    { en: `The planner guessed fifty matching orders, so {2}it picked nested loop. Forty eight thousand arrived, and {3}the inner lookup ran forty eight thousand times. When estimate and actual differ this much, refresh statistics with ANALYZE before touching anything else.` },
-    { en: `Memory matters too. If the hash table outgrows work mem, Postgres splits it into batches on disk, and {3}the plan says batches eight. A sort that spills says external merge. Raise memory for that query, or feed it fewer rows.` },
-    { en: `Spark uses the same three ideas across machines. {4}A small table is broadcast for a hash join on every executor. Two big tables are shuffled and sort merged, the default. A range join falls back to nested loops.` },
-    { en: `Before tuning a slow query, we run explain analyze and {4}find the node where estimated and actual rows differ most. That node is usually the whole story.` }
+    { en: `You write a join, and you say {1}what you want, not how to do it. The {2}planner looks at how big the tables are, {3}prices a few ways to run it, and picks the cheapest. Know these {4}three.` },
+    { en: `Way one: take {1}each order and {2}look up its restaurant. With three orders, that's {3}three quick lookups. Perfect. With ten million orders, it's {4}ten million lookups. That's a nested loop.` },
+    { en: `Way two: put the {1}small table in memory, in numbered boxes. Two thousand restaurants fit easily. Then {2}stream ten million orders past, and each one {3}goes straight to its box. That's a {4}hash join. It only works with equals.` },
+    { en: `Way three: when both lists are {1}sorted by restaurant, put a finger on each. When they {2}match, keep the pair. When one is {3}behind, move it forward. You read each list just once. That's a {4}merge join.` },
+    { en: `{1}Nested loop wins when one side is tiny and the other has an index. {2}Hash join wins when both are big and unsorted. {3}Merge join wins when both are already sorted. For {4}between, Postgres can only use the loop.` },
+    { en: `Explain shows the plan the database chose. Read it from the {1}inside out: scan the restaurants, {2}build the hash, scan the orders, {3}join. Add {4}analyze, and it really runs, and shows what it got next to what it guessed.` },
+    { en: `The planner {1}guessed fifty orders and picked nested loop. {2}Forty eight thousand came, and it had to do {3}forty eight thousand lookups. The method is fine. The {4}guess was wrong. Refresh the table's statistics first.` },
+    { en: `Sometimes the hash table doesn't fit in memory. It's {1}cut into eight batches on {2}disk, and that's slow. A big sort can {3}spill the same way. Give that query more memory, or {4}send it fewer rows.` },
+    { en: `Spark uses the same three ideas on many machines. A {1}small table is copied to everyone for a hash join. Two {2}big tables are shuffled, sorted and merged. And a {3}range condition goes back to loops.` },
+    { en: `Before we tune a slow join, we {1}run explain analyze. We look for the line where the {2}guess and the real count are furthest apart, and we {3}start there.` }
   ],
   'isolation-mvcc': [
-    { en: `Isolation decides what one transaction sees of another {1}that is running at the same time. It is a dial. Stricter levels prevent more anomalies, but cost more waiting or more retries. Let's meet the anomalies one by one.` },
-    { en: `A refund {1}sets a balance to five hundred but has not committed. {2}A report reads five hundred anyway, {3}then the refund rolls back. That is a dirty read. Read committed stops it, and Postgres never allows it.` },
-    { en: `Under read committed, every statement takes a fresh snapshot. We read three hundred, {2}another transaction commits a withdrawal, and {3}the same select now says one hundred. Inside one transaction, the value changed. That is a non repeatable read.` },
-    { en: `A phantom is the same problem for a set of rows. We count ten orders today, {2}someone inserts one and commits, and {3}the same count returns eleven. Repeatable read stops it in Postgres, though the standard allows it.` },
-    { en: `Two top ups both read three hundred, add two hundred, and {2}write five hundred. The balance should be seven hundred. {4}One update is lost. Fix it with an atomic update, select for update, or a level that aborts one.` },
-    { en: `Write skew is subtler. Each dispatcher checks that two couriers are on shift in Olaya, then {3}takes a different one off. Neither touched the other's row, so snapshot isolation lets both commit. {5}Now nobody is on shift.` },
-    { en: `Put together, Postgres gives this grid. Read committed stops only dirty reads. Repeatable read is snapshot isolation: no non repeatable reads or phantoms, and it aborts lost updates. {4}Only serializable stops write skew.` },
-    { en: `Postgres keeps row versions. {3}An update writes a new version and stamps the old one expired. {4}Each snapshot picks the version it may see, so readers never block writers, and writers never block readers.` },
-    { en: `Old versions are dead weight until no snapshot needs them, then vacuum reclaims the space. {2}One session left idle in a transaction for six hours {3}blocks that cleanup. {4}The table bloats to three times its size. Keep transactions short.` },
-    { en: `Serializable in Postgres runs on snapshots too, but {3}it tracks who read what. When two transactions form a dangerous pattern, like our dispatchers, {5}one fails with a serialization error. {6}The app must retry the whole transaction.` },
-    { en: `We start at read committed. Hot counters get atomic updates or select for update. When a rule spans several rows, we run that transaction as serializable and wrap it in a retry loop.` }
+    { en: `Two people use the database at the {1}same moment. How much should one see of the other's {2}unfinished work? Isolation is a {3}dial. Turn it up and you get fewer surprises, but more {4}waiting and trying again.` },
+    { en: `A refund {1}sets a balance to five hundred, but isn't finished. A report {2}reads five hundred. Then the refund is {3}cancelled. The report saw money that never existed. That's a {4}dirty read, and Postgres never allows it.` },
+    { en: `We read a balance: {1}three hundred. Someone else {2}takes out two hundred. We read it again, in the same transaction, and it says {3}one hundred. The answer changed while we were working. That's a {4}non repeatable read.` },
+    { en: `The same thing can happen to a count. We count {1}ten orders today. Someone {2}adds one. We count again and get {3}eleven. No row changed, but a new one {4}appeared. We call it a phantom.` },
+    { en: `Two top ups land together. Both {1}read three hundred, both add two hundred, and both {2}write five hundred. It should be {3}seven hundred, and one top up is lost. {4}Let the database do the adding, or lock the row first.` },
+    { en: `Olaya always needs one courier. Two dispatchers {1}check at once, and both see two. Each one {2}sends a different courier home. Both checks passed, and {3}nobody is left. That's {4}write skew: two good decisions, one broken rule.` },
+    { en: `Postgres has {1}three levels. Read committed {2}stops only dirty reads. Repeatable read {3}stops everything here except write skew. Serializable {4}stops them all.` },
+    { en: `How can people read and write without waiting? Postgres doesn't overwrite the row. It {1}writes a new version and {2}keeps the old one. Whoever started earlier {3}still sees the old one. {4}Readers don't wait for writers.` },
+    { en: `Old versions pile up. A cleaner called {1}vacuum removes the ones nobody can still see. But if someone leaves a transaction {2}open for six hours, it has to {3}keep them, and the table {4}grows to three times its size.` },
+    { en: `Serializable adds a {1}referee, who notes what everyone {2}read. When both dispatchers try to {3}finish, the referee sees the clash and {4}stops one. That one tries again, sees one courier, and {5}says no.` },
+    { en: `We start with {1}read committed. For counters, we let the database {2}do the adding. And when a rule covers several rows, we use {3}serializable, with code that tries again.` }
   ],
   'nosql-models': [
     { en: `Our app stores four shapes of data. {1}Carts are looked up by key. {2}Menus are nested documents. {3}Courier pings are a firehose of writes. {4}Referrals form a graph. NoSQL is a family of models, each built for one shape.` },

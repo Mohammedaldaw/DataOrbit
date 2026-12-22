@@ -35,6 +35,9 @@
   --radius: 14px;
   --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* the paper and inks of the notebook lessons (js/sheet.js) */
+  --s-desk: #efe4cf; --s-rule: #e0d4bc; --s-paper: #fffaf0; --s-grid: #cfc3ac; --s-ink: #23262e; --s-dim: #5d5443; --s-hi: #ffcf4a; --s-wash: .17; --s-hi-a: .75;
+  --s-red: #b32f2b; --s-orange: #a84420; --s-blue: #2657b0; --s-green: #1a6a43; --s-purple: #6042a8; --s-gold: #7a530a;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -46,6 +49,8 @@
     --z-bronze: #d4935e; --z-silver: #a3afbc; --z-gold: #e0b43c;
     --c-write: #e8794e; --c-read: #69aef5; --c-ok: #5cc68a; --c-warn: #e6b04a; --c-err: #ef6b6b; --c-muted: #8d867b; --c-base: #7a7469;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .3);
+    --s-desk: #1b1a16; --s-rule: #26241f; --s-paper: #2b2924; --s-grid: #56514a; --s-ink: #f2ede2; --s-dim: #b8b0a2; --s-hi: #7a5f0e; --s-wash: .17; --s-hi-a: .95;
+    --s-red: #ff8a82; --s-orange: #f39a70; --s-blue: #9dbaff; --s-green: #72d69f; --s-purple: #c4b0f7; --s-gold: #efc067;
   }
 }
 :root[data-theme="dark"] {
@@ -57,6 +62,8 @@
   --z-bronze: #d4935e; --z-silver: #a3afbc; --z-gold: #e0b43c;
   --c-write: #e8794e; --c-read: #69aef5; --c-ok: #5cc68a; --c-warn: #e6b04a; --c-err: #ef6b6b; --c-muted: #8d867b; --c-base: #7a7469;
   --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .3);
+  --s-desk: #1b1a16; --s-rule: #26241f; --s-paper: #2b2924; --s-grid: #56514a; --s-ink: #f2ede2; --s-dim: #b8b0a2; --s-hi: #7a5f0e; --s-wash: .17; --s-hi-a: .95;
+  --s-red: #ff8a82; --s-orange: #f39a70; --s-blue: #9dbaff; --s-green: #72d69f; --s-purple: #c4b0f7; --s-gold: #efc067;
 }
 
 /* keyboard focus + skip link */

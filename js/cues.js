@@ -16,7 +16,8 @@
       clean += raw.slice(last, m.index);
       last = m.index + m[0].length;
       const n = (s.do || []).length;
-      const acts = m[1].split(',').map(x => +x.trim()).filter(x => x >= 0 && x < n);
+      // in a notebook lesson the numbers are the drawing's own marks (js/sheet.js), not places in `do`
+      const acts = m[1].split(',').map(x => +x.trim()).filter(x => l.view === 'sheet' || (x >= 0 && x < n));
       if (acts.length) cues.push({ w: wordsIn(clean), c: clean.length, acts });
       else if (window.console) console.warn(`cue out of range in ${l.id}: ${m[0]}`);
     }
