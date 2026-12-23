@@ -27,8 +27,8 @@
 
 Every lesson has:
 
-- **An animated diagram** (3D, with a 2.5D fallback) that changes step by step, with captions and recorded narration.
-- **A "try it" control** that changes one variable and shows the effect on the diagram.
+- **One black board** where the same things move from place to place while a recorded voice explains them, with captions. It is drawn wide for a computer and tall for a phone.
+- **A "try it" control** that plays the moment that shows your choice.
 - **A deep dive** with tables, SQL and code, **a quiz**, and an **Interview tab**: a 30-second answer, X-vs-Y tables and trick questions.
 - A place on the **concept map**, which links ideas across lessons by how they relate.
 

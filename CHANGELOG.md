@@ -7,6 +7,7 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 ### Added
 - A volume slider in every lesson. The voice now starts 30% quieter, and your choice is remembered.
 - Foundations lessons on a board: all 13 are drawn again as one black board where the same things move from place to place while the voice explains them. New scripts and recordings, a seek bar, full screen, a tall layout for phones, and notes for engineers under each part. "Try it" plays the moment that shows your choice.
+- The other 35 lessons on the board too, from data modeling to system design, with new shorter scripts and recordings in the same voice. Amounts in lessons are in dollars.
 - Today: the home page opens with a short list made from your own answers. What is due, the idea underneath your last mistakes, the next lesson and one exercise.
 - A Progress page: how much you still know after a night or more, your weak spots, and a file with all your progress that you can load on another device.
 - Connections, a new lab: two ideas from the map, and you explain why they belong together. Missed ones come back in Review.

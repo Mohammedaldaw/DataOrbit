@@ -1,57 +1,56 @@
 /* Module 06 narration, v3 storytelling style (docs/narration-style.md). English only. */
 DE_NARRATE({
   'data-quality': [
-    { en: `Every morning the CFO opens this revenue dashboard. An empty dashboard is annoying. A wrong number is worse, because the CFO acts on it, and after one bad number they doubt every report we send.` },
-    { en: `It's tempting to trust the source, since the team that owns it tests their own app. Those tests guard their app and never look at our table. The checks on the right do, one for each of six quality dimensions.` },
-    { en: `Our checks run after every load, as dbt tests, Great Expectations or Soda checks. Tonight's batch {0,1}arrives, the checks {2}run, and {3,4}one fails with two hundred fourteen duplicate order IDs. The source retried and sent that batch twice.` },
-    { en: `Every check has a severity. Duplicate orders inflate revenue, so this one is an error. The pipeline {0,3,4}stops before gold and {1,2}alerts the team, and the CFO {5}keeps yesterday's correct numbers. A warning lets data through and tells us.` },
-    { en: `But stopping everything for a few bad rows can be too harsh. We {1}send them to a quarantine table with the rule they broke, and {2}clean rows carry on. The first copy of each duplicate stays, and gold {3,4,5}updates.` },
-    { en: `Some failures pass every rule. A new app release broke order tracking, and only a tenth of the usual orders arrived. Each row is valid. A {1,2,3}volume monitor catches it by comparing today with the same weekday in past weeks.` },
-    { en: `We fix the cause upstream with a data contract, an agreement in code between the producing team and us. It pins the schema, each field's meaning and the promised quality. When a developer renames status, {2,3,4}their CI fails before production.` },
-    { en: `Before any dashboard reads a new table, we put tests on it and agree a contract with its producer. Then every load {1,2,3,4}runs through the checks, and we hear about bad data before the CFO does.` }
+    { en: `Every morning, your boss opens the sales number. Today it says two million dollars, twice as much as yesterday. Everyone is happy for ten minutes, and then someone looks closer. The orders are all in there twice.` },
+    { en: `An empty dashboard is annoying. But a wrong one is worse, because people believe it. And after that, they don't believe the next one either.` },
+    { en: `So between loading and showing, you put a gate, with a few simple questions. Is the order number unique? Is anything empty? Is the status one we know? Does every order have a real customer?` },
+    { en: `Tonight, two hundred orders came twice, so the first question fails. What now? If it makes the number wrong, stop. The boss sees yesterday's number, and you get a message.` },
+    { en: `But don't stop everything for three bad rows. Put those on the side, with the reason, and let the good ones through. You can fix them in the morning.` },
+    { en: `Some problems have no bad rows at all. Today, only a tenth of the orders arrived, and every one of them is perfect. So also compare with a normal day. Is it on time? Is it about as many as last Tuesday?` },
+    { en: `And the best fix is at the beginning. You agree with the app team on what the data looks like. That's a data contract. If they rename a column, their own test fails, before it ever reaches you.` },
+    { en: `So check it where it's made, check it again before people see it, and make sure you find the mistake before your boss does.` }
   ],
   'governance-security': [
-    { en: `A new analyst {0}runs select star on the customers table and {1}gets everything. Sara's phone number, Omar's national ID, every customer we have. Under Saudi Arabia's Personal Data Protection Law, that access is a real problem.` },
-    { en: `Hiding the columns we know about sounds like enough. But new tables land every week, and nobody reads them all. A {0}catalog like Purview or DataHub {2}scans each one and {3,4}tags three columns here as personal data.` },
-    { en: `Access goes to roles, never to individual people, and each role gets the minimum it needs. {3}Analysts study trends and never need a phone number. {4}Support agents do, to call a customer about a late order.` },
-    { en: `A masking policy sits on the personal data tag. The analyst {2,3}runs select star again, and {4}Sara's phone comes back partly starred, with her national ID fully hidden. {5}Support sees the real number from the same table.` },
-    { en: `Masking isn't the only way to hide a phone. {3}Encryption scrambles it at rest, for key holders only. Tokenization swaps it for a token a vault can reverse. And an unsalted hash is guessable, so we use a keyed HMAC.` },
-    { en: `Masking hides columns. Row level security hides rows. The Jeddah operations team sees only Jeddah orders, and the Riyadh team sees only Riyadh. Our analyst in Riyadh {2,3}loses Omar's Jeddah row. One policy does it, with no copy per city.` },
-    { en: `We encrypt data on disk and in transit, with keys in a vault. An audit log {2}records who read sensitive columns, and we {3}review it. Regulated data stays in a cloud region inside the Kingdom, as many Saudi organizations require.` },
-    { en: `But the longer we keep personal data, the more there is to leak. The law wants it deleted once we no longer need it. This table {2}keeps rows for two years. A customer's deletion request reaches every layer and backup.` },
-    { en: `When a new table lands, we tag its personal data in the catalog before anyone gets access. Then every grant {2}goes to a role, and the masking policies {3,4}follow the tags on their own.` }
+    { en: `A new analyst joins the team. On the first day, they open the customers table, and there's everything. Sara's phone number, Omar's national ID. They only wanted to count orders by city.` },
+    { en: `So first, find out what you have. A catalog is a list of all your tables, what's in them, and who owns them. It can also look through new tables, and put a tag on anything personal.` },
+    { en: `Then decide who sees what. Not for every single person, because that never ends. You make roles. Analysts get this, support gets that. When somebody changes jobs, you change their role, and that's all.` },
+    { en: `Now the same table looks different. The analyst sees Sara's phone as stars. Support sees the real number, because they have to call her. One table, one rule, and no copies. That's masking.` },
+    { en: `You can hide rows too. The Jeddah team sees orders from Jeddah, and the Riyadh team sees Riyadh. That's row level security.` },
+    { en: `Sometimes you don't need the phone at all, only something that's always the same for one person, so you can still join. Then you replace it with a code, made with a secret key. Without the secret, anyone could try every phone number, and find the match.` },
+    { en: `And write down who looked at what. That's the audit log. If something leaks, it's the first thing everybody will ask for.` },
+    { en: `But the safest data is the data you don't have. So delete it when you don't need it anymore. And when Sara asks you to forget her, find her in every copy, and the backups too.` }
   ],
   'mcp-ai': [
-    { en: `The revenue dashboard is empty for yesterday, and you {0}ask Claude why. It writes good SQL and can explain a Spark error. But on its own it can't see our tables, pipeline runs or code, so it guesses.` },
-    { en: `Pasting logs into a chat goes stale by the next run. The Model Context Protocol, MCP, is an open standard for connecting AI apps to tools and data. Each system {0}gets an MCP server that any client can use.` },
-    { en: `Claude {1,2,3}asks each server for its tools, each with a name, a description and an input schema. The current spec needs no session, so the list can be cached. {4}Six come back, enough to query, read runs and search code.` },
-    { en: `First, Claude {1,2}reads last night's DAG run through the Airflow server, the same run history an engineer would check. The answer {3,4,5}comes back red. The quality check failed, and zero rows loaded for yesterday.` },
-    { en: `Next it {2,3}queries the warehouse through a {6}read only role and {4,5}counts rows by day. Bronze got yesterday's rows as usual. Silver has none. The break sits in the transformation between them.` },
-    { en: `The dbt repo {1,2}holds the cause. Yesterday's commit renamed the order status column to status, and silver still filters on the old name. It {3}drafts a pull request with the fix, and you {4,5,6,7}review and merge once CI passes.` },
-    { en: `But this agent is a new hire holding keys to production. It gets {1,2}read only roles, masked personal data and row limits, with every call logged. A person approves each write, and text inside the data never grants permissions.` },
-    { en: `We hook up read only servers first, and the agent {1,2,3,4}investigates and drafts while people approve the changes. The time we save goes into docs and clear models, because that's the context the agent works from.` }
+    { en: `It's eight in the morning, and the sales dashboard is empty. You ask an AI assistant why. It's smart, but it can't see your data, or your jobs. So it guesses.` },
+    { en: `You could copy and paste things into the chat all morning. Or you give it a way to look for itself. That's what MCP is for. The Model Context Protocol, one standard plug between AI and your tools.` },
+    { en: `Each tool gets a small server. One for Airflow, one for the warehouse, and one for your code. And each server says, here's what I can do. List the jobs, run a query, read a file.` },
+    { en: `Now ask again. First, it looks at last night's jobs. One of them is red. The check on the silver table found zero rows.` },
+    { en: `So it runs a query. Bronze has yesterday's orders, and silver has none. The problem is between those two.` },
+    { en: `Then it reads the code. Yesterday, somebody renamed a column. Order status is now just status, and silver still asks for the old name. That's it. It writes the fix, and sends it to you.` },
+    { en: `It doesn't put it live by itself. It can only read the data, it can't see anything personal, everything it does is written down, and a person presses the button. Think of a new colleague, on the first day.` },
+    { en: `And be careful with what it reads. A text inside your data can say, delete everything. For the assistant, that has to stay data, and never become an order.` },
+    { en: `So it did the searching, and you made the decision. And it works best when your tables have clear names, and good descriptions.` }
   ],
   'ai-workflow': [
-    { en: `Ask an AI for an orders pipeline and you'll {0,3}have one in two minutes. You {1}ship it, and it runs. But it invented a column called order total and joined payments without checking the grain. Revenue {2,4}comes out doubled.` },
-    { en: `It guessed because it couldn't see anything. We {2,3}hand it the {4}real table schemas through MCP or the dbt project, a conventions file with our naming rules, and one existing model as an example. Most invented columns disappear.` },
-    { en: `Before any code, we {2}ask for a plan. Which sources, what {4}grain, which joins, which tests. Fixing a plan is cheap. Then it builds {3}one model at a time, each run and checked before the next.` },
-    { en: `A confident answer can be wrong, so {2,3}tests decide. We ask the AI to write the dbt tests too. Unique order IDs, no null keys, known statuses, revenue that {4}matches the source. Fail one, and it doesn't ship.` },
-    { en: `Then we review it like a smart junior's pull request. We check the grain, joins that multiply rows, time zones and nulls, and the {3}query plan's cost. Twenty five minutes instead of two, and {4,5,6,7}revenue is right.` },
-    { en: `Some jobs suit AI and save us hours. It {2,3}explains an old stored procedure nobody understands, or moves SQL between dialects. It writes column docs and edge case tests, and reads a failed run's logs to find the cause.` },
-    { en: `But some lines never move. Customer personal data and secrets never go into a tool the company hasn't approved. An agent never {2}writes to production directly. And no number reaches management until we've checked it against the source.` },
-    { en: `As AI writes more of the code, {2}your part of the work moves up. You pick the architecture and the grain, agree what each business number means, and notice when a result is subtly wrong.` },
-    { en: `Before we ask for any code, we {2}load the real context and {3}agree a plan. After that, the {4}tests and our own review decide what {5}reaches production, and personal data stays inside approved tools.` }
+    { en: `You ask an AI for a query, revenue for each day. Two minutes later, you have it. It runs, it looks good, and it says forty thousand dollars. The real number is twenty thousand.` },
+    { en: `What went wrong? It never saw your tables. So it didn't know that one order can have two payments, and when it joined them, every order was counted twice.` },
+    { en: `So show it first. Give it the real tables and columns, the rules your team follows, and one good example from your own project. Most of the guessing stops right there.` },
+    { en: `Then ask for a plan before any code. Which tables, what is one row, which joins, which tests. Reading a plan takes a minute. Finding the mistake later takes a day.` },
+    { en: `Build it in small steps, and let tests decide, not how sure it sounds. Is every order there once? Does the total match the source? If not, it's not done.` },
+    { en: `And read it yourself, the way you'd read a colleague's work. Look at the joins, the time zones, the empty values, and the price of the query. It took twenty minutes, not two, but now it says twenty thousand.` },
+    { en: `Some things it's really good at. It explains an old query that nobody understands, it moves SQL from one database to another, and it writes the descriptions you never had time for.` },
+    { en: `And some rules never change. Customer data only goes into tools your company has approved. And nothing goes live, until a person has checked it.` },
+    { en: `So the typing is faster now. The part that's left is yours: knowing what the number should mean, and noticing when it's wrong.` }
   ],
   'ai-data-pipelines': [
-    { en: `A customer's order arrives fifty minutes late, and they {0}ask our new support assistant for a refund. The general model behind it has never seen our refund policy, so it {1,2,3}promises a full refund the policy never offers.` },
-    { en: `A bigger model won't help, since no model has read our policy. Retrieval augmented generation, RAG, first {1,2}finds the relevant parts of our own documents, and the model answers from those. Building that retrieval side is our job.` },
-    { en: `It starts like any pipeline. We {1}pull help articles and policies, and {2}resolved tickets as real examples. {3}Duplicates and old versions go, and names and phone numbers are stripped from tickets before anything reaches an AI index.` },
-    { en: `Long articles are {1,2}cut into chunks of about four hundred words, each with its heading. Neighboring chunks share fifty words, so no sentence is split. Too big, and search turns vague. Too small, and a chunk loses its meaning.` },
-    { en: `An {1}embedding model turns each chunk into a vector, numbers where similar meanings sit close together. Each lands in a {2}store like pgvector with its source, update date, language and access level. {3}Eight thousand four hundred chunks are in.` },
-    { en: `The customer's question {1}becomes a vector too, and the store {2,4}returns the three closest chunks. The model {3,5}answers from those alone, with a link. Late by over forty five minutes, the delivery fee returns as wallet credit.` },
-    { en: `Vectors blur exact words, so a search for error code E four zero one two can miss. We add keyword search alongside, then a {3}reranker. In Anthropic's tests with contextual chunks, that {0}cut retrieval failures by two thirds.` },
-    { en: `But the refund policy {1}changes. Only changed articles are {2,3}chunked and embedded again, and {4}deleted ones leave the index, like CDC for documents. Each search filters by permission, so internal chunks never reach a customer.` },
-    { en: `How do we know a change helped? We keep {1,2}fifty real questions with known answers, and after every change we check the right chunks come back. Today {3}forty six of the answers hold.` },
-    { en: `When the assistant gives a bad answer, we {4}open the retrieved chunks before we touch the model. Most RAG failures we see start in the {1,2,3}data, with a stale, missing or badly cut chunk.` }
+    { en: `Omar's dinner is fifty minutes late. He asks the support chatbot for his money back, and it says, sure, you get a full refund. But that's not your rule. The bot never read your rules. It just sounded sure.` },
+    { en: `A bigger model won't know your rules either. So before it answers, you look up the right page, and hand it over. That's retrieval augmented generation, or RAG. And finding the right page is a data job.` },
+    { en: `First, collect the pages: the help articles, the rules, the old questions. Throw away the outdated ones, and take out the names and phone numbers.` },
+    { en: `Then cut them into pieces, a few paragraphs each. If a piece is too big, the answer gets lost in it. If it's too small, it doesn't mean anything by itself. And keep the title on every piece.` },
+    { en: `How do you find the right piece? Each one is turned into a list of numbers, so that texts with a similar meaning end up close to each other. That's an embedding, and you save them in a vector store.` },
+    { en: `Now Omar asks again. His question gets numbers too, and you take the three closest pieces. One of them says, over forty five minutes late, the delivery fee comes back. And that's what the bot tells him, with a link.` },
+    { en: `But numbers like this are bad with exact words, like an error code. So you also do a normal word search, and put both results together.` },
+    { en: `And then the rule changes. So the pipeline has to notice, cut that page again, replace the old pieces, and remove what was deleted. It's the same work as any other pipeline.` },
+    { en: `How do you know it's good? Keep fifty real questions, with the right answers, and run them after every change. And when the bot is wrong, look at the pieces it got, before you blame the model.` }
   ]
 });

@@ -2,22 +2,12 @@
 DE_EXTRAS({
   'batch-stream': {
     knob: {
-      label: { en: 'How fresh the number must be' },
-      from: 3,
-      start: 2,
+      label: { en: 'When the work happens' },
+      from: 7,
       options: [
-        { label: { en: 'By tomorrow' },
-          caption: { en: 'A nightly batch job is enough: complete data, cheap to run, and a rerun fixes bugs.' },
-          do: [{ flow: 'b2', tone: 'read' }, { flow: 'b3', delay: 700 },
-            { metric: 'mode', v: 'batch' }, { metric: 'lat', v: { en: 'hours' }, tone: 'warn' }, { metric: 'cost', v: { en: 'low' }, tone: 'ok' }] },
-        { label: { en: 'Within minutes' },
-          caption: { en: 'Micro-batch, like Spark Structured Streaming, processes whatever arrived every minute or so.' },
-          do: [{ flow: 's1', count: 2, gap: 400 }, { flow: 's2', delay: 900 },
-            { metric: 'mode', v: 'micro-batch' }, { metric: 'lat', v: { en: 'minutes' } }, { metric: 'cost', v: { en: 'medium' } }] },
-        { label: { en: 'Within seconds' },
-          caption: { en: 'Surge pricing needs streaming: an always-on Flink job, with on-call, state and late events.' },
-          do: [{ flow: 's1', count: 3, gap: 300 }, { flow: 's2', count: 3, gap: 300, delay: 700 }, { flow: 's3', count: 2, gap: 500, delay: 1400 },
-            { metric: 'mode', v: 'streaming' }, { metric: 'lat', v: { en: 'seconds' }, tone: 'ok' }, { metric: 'cost', v: { en: 'higher' }, tone: 'warn' }] }
+        { label: { en: 'Once a night' }, caption: { en: 'Cheap and calm, and the report is ready in the morning.' }, play: [[1, 0], [3, 0]] },
+        { label: { en: 'At once' }, caption: { en: 'The price changes in seconds, and the job never sleeps.' }, play: [[3, 0], [5, 0]] },
+        { label: { en: 'Every minute' }, caption: { en: 'In between: collect for a minute, then work on it.' }, play: [[5, 0], [6, 0]] }
       ]
     },
     sources: [
@@ -29,34 +19,13 @@ DE_EXTRAS({
 
   'kafka': {
     knob: {
-      label: { en: 'Consumers in the group' },
-      from: 4,
-      start: 1,
+      label: { en: 'Try it' },
+      from: 9,
       options: [
-        { label: { en: '1' },
-          caption: { en: 'One consumer reads all three partitions, so lag climbs to about 4,200 messages.' },
-          do: [{ hide: ['c1', 'r0', 'r1'] }, { show: ['c2', 'x0', 'x1', 'r2'] }, { state: 'c1', s: '' },
-            { label: 'c1', text: 'consumer A1', sub: 'not running' }, { label: 'c2', text: 'consumer A2', sub: 'reads P0, P1, P2' },
-            { flow: 'x0', tone: 'read', count: 2 }, { flow: 'x1', tone: 'read', count: 2, delay: 300 }, { flow: 'r2', tone: 'read', delay: 600 },
-            { metric: 'lag', v: { en: '4,200 msgs' }, tone: 'warn' }] },
-        { label: { en: '2' },
-          caption: { en: 'Two consumers split three partitions, two and one, as in the story.' },
-          do: [{ hide: ['x0', 'x1'] }, { show: ['c1', 'c2', 'r0', 'r1', 'r2'] }, { state: 'c1', s: '' },
-            { label: 'c1', text: 'consumer A1', sub: 'reads P0, P1' }, { label: 'c2', text: 'consumer A2', sub: 'reads P2' },
-            { flow: 'r0', tone: 'read', count: 2 }, { flow: 'r1', tone: 'read', count: 2, delay: 200 }, { flow: 'r2', tone: 'read', count: 2, delay: 400 },
-            { metric: 'lag', v: { en: '9 msgs' }, tone: 'ok' }] },
-        { label: { en: '3' },
-          caption: { en: 'One partition each: three busy consumers, the most a classic group can use here.' },
-          do: [{ hide: ['x0', 'x1'] }, { show: ['c1', 'c2', 'r0', 'r1', 'r2'] }, { state: 'c1', s: '' },
-            { label: 'c1', text: 'consumers A1, A3', sub: 'A1 reads P0 · A3 reads P1' }, { label: 'c2', text: 'consumer A2', sub: 'reads P2' },
-            { flow: 'r0', tone: 'read', count: 2 }, { flow: 'r1', tone: 'read', count: 2 }, { flow: 'r2', tone: 'read', count: 2 },
-            { metric: 'lag', v: { en: 'low' }, tone: 'ok' }] },
-        { label: { en: '4' },
-          caption: { en: 'Classic group: three partitions keep at most three consumers busy, so one idles. Share groups lift this.' },
-          do: [{ hide: ['x0', 'x1'] }, { show: ['c1', 'c2', 'r0', 'r1', 'r2'] }, { state: 'c1', s: '' },
-            { label: 'c1', text: 'consumers A1, A3', sub: 'A1 reads P0 · A3 reads P1' }, { label: 'c2', text: 'consumers A2, A4', sub: 'A2 reads P2 · A4 idle' },
-            { flow: 'r0', tone: 'read', count: 2 }, { flow: 'r1', tone: 'read', count: 2 }, { flow: 'r2', tone: 'read', count: 2 },
-            { metric: 'lag', v: { en: 'low' }, tone: 'ok' }] }
+        { label: { en: 'Checkout calls everyone' }, caption: { en: 'One slow team makes everybody wait.' }, play: [[0, 0], [1, 0]] },
+        { label: { en: 'Write it down once' }, caption: { en: 'Everyone reads when they\'re ready.' }, play: [[1, 0], [2, 0]] },
+        { label: { en: 'The same key' }, caption: { en: 'Placed, paid and delivered stay in order.' }, play: [[3, 0], [4, 0]] },
+        { label: { en: 'A reader crashes' }, caption: { en: 'Another one opens at the bookmark and continues.' }, play: [[5, 0], [6, 0]] }
       ]
     },
     sources: [
@@ -69,30 +38,12 @@ DE_EXTRAS({
 
   'windows-watermarks': {
     knob: {
-      label: { en: 'Watermark delay' },
-      from: 4,
-      start: 2,
+      label: { en: 'How long you wait' },
+      from: 8,
       options: [
-        { label: { en: '0 s' },
-          caption: { en: 'No waiting: the window closes at 412 and the 20 s late order goes to the side output.' },
-          do: [{ show: ['side', 'e4'] }, { flow: 'e4', label: '20 s late', tone: 'err' }, { state: 'side', s: 'warn' },
-            { metric: 'wm', v: { en: 'max event time' } },
-            { rows: 'tW', set: [{ c: ['10:00–10:01', '412', 'closed, 1 late'], t: 'bad' }, ['10:01–10:02', '388', 'open']], mark: [0] }] },
-        { label: { en: '10 s' },
-          caption: { en: 'Ten seconds is shorter than the 20 s delay, so the tunnel order still misses its window.' },
-          do: [{ show: ['side', 'e4'] }, { flow: 'e4', label: '20 s late', tone: 'err' }, { state: 'side', s: 'warn' },
-            { metric: 'wm', v: { en: 'max event time − 10 s' } },
-            { rows: 'tW', set: [{ c: ['10:00–10:01', '412', 'closed, 1 late'], t: 'bad' }, ['10:01–10:02', '388', 'open']], mark: [0] }] },
-        { label: { en: '30 s' },
-          caption: { en: 'Thirty seconds covers the 20 s delay: the order counts and the window is final at 413.' },
-          do: [{ flow: 'eT', tone: 'err', dur: 1600 }, { flow: 'e3', tone: 'ok', delay: 1200 }, { state: 'side', s: '' },
-            { metric: 'wm', v: { en: 'max event time − 30 s' } },
-            { rows: 'tW', set: [{ c: ['10:00–10:01', '413', 'final ✓'], t: 'new' }, ['10:01–10:02', '388', 'open']], mark: [0] }] },
-        { label: { en: '2 min' },
-          caption: { en: 'The order counts, but every minute waits about two extra minutes before its number is final.' },
-          do: [{ flow: 'eT', tone: 'err', dur: 1600 }, { state: 'side', s: '' },
-            { metric: 'wm', v: { en: 'max event time − 2 min' }, tone: 'warn' },
-            { rows: 'tW', set: [{ c: ['10:00–10:01', '413', 'open until ~10:03'], t: 'hot' }, ['10:01–10:02', '388', 'open']], mark: [0] }] }
+        { label: { en: 'No waiting' }, caption: { en: 'The box closes at once, and Sara\'s order is missing.' }, play: [[3, 0], [4, 0]] },
+        { label: { en: 'Two minutes' }, caption: { en: 'The box stays open a little, and her order is counted.' }, play: [[5, 0], [6, 0]] },
+        { label: { en: 'An hour late' }, caption: { en: 'It goes on the side, and tonight\'s batch job adds it.' }, play: [[7, 0], [8, 0]] }
       ]
     },
     sources: [
@@ -104,25 +55,12 @@ DE_EXTRAS({
 
   'delivery-semantics': {
     knob: {
-      label: { en: 'Order of operations' },
-      from: 1,
-      start: 0,
+      label: { en: 'Where it crashes' },
+      from: 7,
       options: [
-        { label: { en: 'Commit, then credit' },
-          caption: { en: 'At-most-once: a crash after the commit loses the credit, so the customer gets 0 SAR.' },
-          do: [{ flow: 'c' }, { flow: 'o', label: 'commit', delay: 700 }, { state: 'cons', s: 'err' }, { state: 'db', s: '' },
-            { metric: 'sem', v: 'at-most-once' }, { metric: 'wallet', v: '0 SAR ✗', tone: 'err' },
-            { rows: 'tL', set: [['1. commit offset', 'done'], { c: ['2. crash before credit', 'cashback lost'], t: 'bad' }] }] },
-        { label: { en: 'Credit, then commit' },
-          caption: { en: 'At-least-once: a crash before the commit replays P-77, so the customer gets 20 SAR.' },
-          do: [{ state: 'cons', s: '' }, { state: 'db', s: '' }, { flow: 'c' }, { flow: 'w', label: '+10', delay: 700 }, { flow: 'c', label: 'again', delay: 1600 }, { flow: 'w', label: '+10', delay: 2300 },
-            { metric: 'sem', v: 'at-least-once' }, { metric: 'wallet', v: '20 SAR ✗', tone: 'err' },
-            { rows: 'tL', set: [['1. credit +10', 'done'], { c: ['2. crash before commit', 'offset not saved'], t: 'bad' }, { c: ['3. restart, read P-77 again', 'credit +10 again'], t: 'bad' }] }] },
-        { label: { en: 'Credit with ID check, then commit' },
-          caption: { en: 'The replayed P-77 hits the unique event ID and is skipped, so the wallet stays at 10 SAR.' },
-          do: [{ state: 'cons', s: '' }, { flow: 'c', label: 'P-77 again' }, { flow: 'w', label: 'already processed', tone: 'ok', delay: 800 }, { state: 'db', s: 'ok' },
-            { metric: 'sem', v: { en: 'effectively once' } }, { metric: 'wallet', v: '10 SAR ✓', tone: 'ok' },
-            { rows: 'tL', set: [['BEGIN'], ['INSERT processed_events (P-77) -- unique'], ['UPDATE wallet SET balance = balance + 10'], { c: ['COMMIT · duplicate → skip', '10 SAR ✓'], t: 'new' }] }] }
+        { label: { en: 'Bookmark first' }, caption: { en: 'Omar gets nothing, and nobody notices.' }, play: [[2, 0], [3, 0]] },
+        { label: { en: 'Money first' }, caption: { en: 'Omar gets four dollars.' }, play: [[3, 0], [4, 0]] },
+        { label: { en: 'Remember the number' }, caption: { en: 'It comes back, it\'s in the list, and it\'s skipped.' }, play: [[4, 0], [6, 0]] }
       ]
     },
     sources: [

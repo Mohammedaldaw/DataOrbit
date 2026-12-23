@@ -57,23 +57,13 @@ DE_EXTRAS({
   },
   'nosql-models': {
     knob: {
-      label: { en: 'Partition key' },
-      from: 5,
-      to: 5,
-      start: 1,
+      label: { en: 'Which store' },
+      from: 7,
       options: [
-        { label: { en: '(courier_id)' }, caption: { en: 'One ping every 10 seconds is 8,640 rows a day, forever, in one partition: it never stops growing.' },
-          do: [{ label: 'wide', text: 'Wide-column', sub: 'key: (courier_id)' }, { state: 'wide', s: 'err' },
-            { rows: 'tHot', set: [{ c: ['(courier_id)', 'grows forever', 'unbounded'], t: 'bad' }, ['(courier_id, day)', '8,640 a day, then a new one', 'bounded'], ['(city)', 'every courier in Riyadh', 'hot spot']], mark: [0] },
-            { metric: 'key', v: '(courier_id)' }, { metric: 'trade', v: { en: 'unbounded partitions' }, tone: 'err' }] },
-        { label: { en: '(courier_id, day)' }, caption: { en: 'A day bucket caps each partition at 8,640 rows; queries must name the day.' },
-          do: [{ label: 'wide', text: 'Wide-column', sub: 'key: (courier_id, day)' }, { state: 'wide', s: 'ok' },
-            { rows: 'tHot', set: [['(courier_id)', 'grows forever', 'unbounded'], { c: ['(courier_id, day)', '8,640 a day, then a new one', 'bounded'], t: 'new' }, ['(city)', 'every courier in Riyadh', 'hot spot']], mark: [1] },
-            { metric: 'key', v: '(courier_id, day)' }, { metric: 'trade', v: { en: 'a day bucket in every query' } }] },
-        { label: { en: '(city)' }, caption: { en: 'Every Riyadh ping lands on the same replicas: one hot spot while other nodes sit idle.' },
-          do: [{ label: 'wide', text: 'Wide-column', sub: 'key: (city)' }, { state: 'wide', s: 'err' },
-            { rows: 'tHot', set: [['(courier_id)', 'grows forever', 'unbounded'], ['(courier_id, day)', '8,640 a day, then a new one', 'bounded'], { c: ['(city)', 'every courier in Riyadh', 'hot spot'], t: 'bad' }], mark: [2] },
-            { metric: 'key', v: '(city)' }, { metric: 'trade', v: { en: 'one hot node' }, tone: 'err' }] }
+        { label: { en: 'Key value' }, caption: { en: 'One key, one value, straight back. It cannot search inside the carts.' }, play: [[1, 0], [2, 0]] },
+        { label: { en: 'Document' }, caption: { en: 'The whole menu is one document, so the page is one read.' }, play: [[2, 0], [3, 0]] },
+        { label: { en: 'Wide column' }, caption: { en: 'Courier and day pick the machine, and time keeps the rows sorted.' }, play: [[3, 0], [4, 0]] },
+        { label: { en: 'Graph' }, caption: { en: 'The links are stored, so you just follow them.' }, play: [[5, 0], [6, 0]] }
       ]
     },
     sources: [
@@ -85,23 +75,12 @@ DE_EXTRAS({
   },
   'system-design': {
     knob: {
-      label: { en: 'Freshness target' },
-      from: 5,
-      to: 5,
-      start: 1,
+      label: { en: 'What they ask' },
+      from: 8,
       options: [
-        { label: { en: 'Next morning' }, caption: { en: 'A nightly batch is enough: cheapest to build and run, nothing streaming to page anyone at night.' },
-          do: [{ label: 'lake', text: 'Lakehouse', sub: 'nightly batch' },
-            { rows: 'tFresh', set: [{ c: ['nightly batch', 'hours', 'lowest; meets this target'], t: 'new' }, ['micro-batch every minute', '1 to 2 min', 'moderate; a scheduled job'], { c: ['streaming (Flink)', 'seconds', 'highest: state, watermarks, on-call'], t: 'del' }], mark: [0] },
-            { metric: 'scale', v: { en: 'next-day target' } }, { metric: 'choice', v: { en: 'nightly batch' } }] },
-        { label: { en: '5 minutes' }, caption: { en: 'A micro-batch every minute meets it; streaming would cost far more for no visible gain.' },
-          do: [{ label: 'lake', text: 'Lakehouse', sub: 'micro-batch every minute' },
-            { rows: 'tFresh', set: [{ c: ['nightly batch', 'hours', 'lowest; misses the target'], t: 'del' }, { c: ['micro-batch every minute', '1 to 2 min', 'moderate; a scheduled job'], t: 'new' }, ['streaming (Flink)', 'seconds', 'highest: state, watermarks, on-call']], mark: [1] },
-            { metric: 'scale', v: { en: '≤ 5 min target' } }, { metric: 'choice', v: { en: 'micro-batch' } }] },
-        { label: { en: 'A few seconds' }, caption: { en: 'Only a streaming job with state can do it: plan for watermarks, checkpoints and on-call.' },
-          do: [{ label: 'lake', text: 'Lakehouse', sub: 'history only; Flink serves live' },
-            { rows: 'tFresh', set: [{ c: ['nightly batch', 'hours', 'lowest; misses the target'], t: 'del' }, { c: ['micro-batch every minute', '1 to 2 min', 'moderate; misses the target'], t: 'del' }, { c: ['streaming (Flink)', 'seconds', 'highest: state, watermarks, on-call'], t: 'new' }], mark: [2] },
-            { metric: 'scale', v: { en: 'seconds target' } }, { metric: 'choice', v: { en: 'streaming' } }] }
+        { label: { en: 'Is five minutes streaming?' }, caption: { en: 'A small batch every minute is enough, and cheaper.' }, play: [[5, 0], [6, 0]] },
+        { label: { en: 'Do the sales match?' }, caption: { en: 'Merge on the order number, and rebuild the last three days.' }, play: [[6, 0], [7, 0]] },
+        { label: { en: 'What if it breaks?' }, caption: { en: 'Three copies, a message, and the raw data to run again.' }, play: [[7, 0], [8, 0]] }
       ]
     },
     sources: [
@@ -114,20 +93,12 @@ DE_EXTRAS({
   },
   'ml-basics': {
     knob: {
-      label: { en: 'Threshold' }, from: 7, to: 7, start: 1,
+      label: { en: 'What goes wrong' },
+      from: 8,
       options: [
-        { label: { en: '0.3' }, caption: { en: 'Flag more orders: 92 of 100 fraud caught, but 400 false alarms. Precision 19%, recall 92%.' },
-          do: [{ label: 'pred', text: 'prediction', sub: 'flag if P(fraud) ≥ 0.3' },
-            { rows: 'tPR', set: [{ c: ['precision', 'caught ÷ flagged', '92 ÷ 492 = 19%'], t: 'bad' }, { c: ['recall', 'caught ÷ all fraud', '92 ÷ 100 = 92%'], t: 'new' }, ['F1', 'harmonic mean of the two', '31%']], mark: [0, 1] },
-            { metric: 'result', v: { en: 'P 19%, R 92%' } }] },
-        { label: { en: '0.5' }, caption: { en: '80 caught, 120 false alarms: precision 40%, recall 80%.' },
-          do: [{ label: 'pred', text: 'prediction', sub: 'flag if P(fraud) ≥ 0.5' },
-            { rows: 'tPR', set: [{ c: ['precision', 'caught ÷ flagged', '80 ÷ 200 = 40%'], t: 'hot' }, { c: ['recall', 'caught ÷ all fraud', '80 ÷ 100 = 80%'], t: 'hot' }, ['F1', 'harmonic mean of the two', '53%']], mark: [0, 1] },
-            { metric: 'result', v: { en: 'P 40%, R 80%' } }] },
-        { label: { en: '0.8' }, caption: { en: 'Flag only the surest: 50 caught, 25 false alarms. Precision 67%, recall 50%.' },
-          do: [{ label: 'pred', text: 'prediction', sub: 'flag if P(fraud) ≥ 0.8' },
-            { rows: 'tPR', set: [{ c: ['precision', 'caught ÷ flagged', '50 ÷ 75 = 67%'], t: 'new' }, { c: ['recall', 'caught ÷ all fraud', '50 ÷ 100 = 50%'], t: 'bad' }, ['F1', 'harmonic mean of the two', '57%']], mark: [0, 1] },
-            { metric: 'result', v: { en: 'P 67%, R 50%' } }] }
+        { label: { en: 'Learned by heart' }, caption: { en: 'Perfect on old orders, useless on tomorrow\'s.' }, play: [[3, 0], [4, 0]] },
+        { label: { en: 'It knew the answer' }, caption: { en: 'The delivery time doesn\'t exist yet when the order comes in.' }, play: [[5, 0], [6, 0]] },
+        { label: { en: 'Ninety nine percent' }, caption: { en: 'Always saying no is right 99 times, and catches nothing.' }, play: [[6, 0], [7, 0]] }
       ]
     },
     sources: [
@@ -140,24 +111,13 @@ DE_EXTRAS({
   },
   'vector-search': {
     knob: {
-      label: { en: 'Index' }, from: 6, to: 6, start: 2,
+      label: { en: 'How it searches' },
+      from: 8,
       options: [
-        { label: { en: 'Flat' }, caption: { en: 'Exact: every vector compared. Perfect recall, but slow and memory heavy at 10M vectors.' },
-          do: [{ label: 'idx', text: 'vector index', sub: 'flat (exact)' },
-            { rows: 'tPick', set: [{ c: ['flat (exact)', 'slow at scale', 'full', 'perfect recall'], t: 'hot' }, ['IVF', 'fast', 'full', 'needs training; rebuild on drift'], ['HNSW', 'fastest', 'above full', 'memory, slower builds'], ['+ PQ compression', 'fast', 'a fraction', 'some recall lost']], mark: [0] },
-            { metric: 'method', v: { en: 'flat' } }] },
-        { label: { en: 'IVF' }, caption: { en: 'Clusters first, scans a few: cheap to build, but clusters go stale as the data changes.' },
-          do: [{ label: 'idx', text: 'vector index', sub: 'IVF' },
-            { rows: 'tPick', set: [['flat (exact)', 'slow at scale', 'full', 'perfect recall'], { c: ['IVF', 'fast', 'full', 'needs training; rebuild on drift'], t: 'hot' }, ['HNSW', 'fastest', 'above full', 'memory, slower builds'], ['+ PQ compression', 'fast', 'a fraction', 'some recall lost']], mark: [1] },
-            { metric: 'method', v: 'IVF' }] },
-        { label: { en: 'HNSW' }, caption: { en: 'A layered graph: fastest queries and high recall, paid for in memory and build time.' },
-          do: [{ label: 'idx', text: 'vector index', sub: 'HNSW' },
-            { rows: 'tPick', set: [['flat (exact)', 'slow at scale', 'full', 'perfect recall'], ['IVF', 'fast', 'full', 'needs training; rebuild on drift'], { c: ['HNSW', 'fastest', 'above full', 'memory, slower builds'], t: 'hot' }, ['+ PQ compression', 'fast', 'a fraction', 'some recall lost']], mark: [2] },
-            { metric: 'method', v: 'HNSW' }] },
-        { label: { en: 'IVF + PQ' }, caption: { en: 'Compressed codes shrink memory many times over; some recall is lost, so measure it.' },
-          do: [{ label: 'idx', text: 'vector index', sub: 'IVF + product quantization' },
-            { rows: 'tPick', set: [['flat (exact)', 'slow at scale', 'full', 'perfect recall'], ['IVF', 'fast', 'full', 'needs training; rebuild on drift'], ['HNSW', 'fastest', 'above full', 'memory, slower builds'], { c: ['+ PQ compression', 'fast', 'a fraction', 'some recall lost'], t: 'hot' }], mark: [3] },
-            { metric: 'method', v: 'IVF + PQ' }] }
+        { label: { en: 'Compare words' }, caption: { en: 'Not one word matches, so it finds nothing.' }, play: [[0, 0], [1, 0]] },
+        { label: { en: 'Check them all' }, caption: { en: 'Correct, but ten million comparisons for each search.' }, play: [[4, 0], [5, 0]] },
+        { label: { en: 'Only the closest group' }, caption: { en: 'Much faster, but it can miss one across the border.' }, play: [[5, 0], [6, 0]] },
+        { label: { en: 'Walk to the neighbor' }, caption: { en: 'Big jumps, then small steps, and a lot of memory.' }, play: [[6, 0], [7, 0]] }
       ]
     },
     sources: [
@@ -168,20 +128,13 @@ DE_EXTRAS({
   },
   'transformers': {
     knob: {
-      label: { en: 'Context length' }, from: 6, to: 6, start: 1,
+      label: { en: 'What the word sees' },
+      from: 8,
       options: [
-        { label: { en: '1,000 tokens' }, caption: { en: '1,000 × 1,000 = 1 million pairs per head per layer.' },
-          do: [{ label: 'att', text: 'attention layers', sub: '1,000 tokens → 1M pairs' }, { state: 'att', s: '' },
-            { rows: 'tCost', set: [{ c: ['1,000 tokens', '1 million', '1×'], t: 'hot' }, ['4,000 tokens', '16 million', '16×'], ['16,000 tokens', '256 million', '256×']], mark: [0] },
-            { metric: 'size', v: '1M pairs' }] },
-        { label: { en: '4,000 tokens' }, caption: { en: 'Four times the tokens, sixteen times the pairs.' },
-          do: [{ label: 'att', text: 'attention layers', sub: '4,000 tokens → 16M pairs' }, { state: 'att', s: 'warn' },
-            { rows: 'tCost', set: [['1,000 tokens', '1 million', '1×'], { c: ['4,000 tokens', '16 million', '16×'], t: 'hot' }, ['16,000 tokens', '256 million', '256×']], mark: [1] },
-            { metric: 'size', v: '16M pairs', tone: 'warn' }] },
-        { label: { en: '16,000 tokens' }, caption: { en: 'Sixteen times the tokens, 256 times the pairs: why stuffing the context is expensive.' },
-          do: [{ label: 'att', text: 'attention layers', sub: '16,000 tokens → 256M pairs' }, { state: 'att', s: 'err' },
-            { rows: 'tCost', set: [['1,000 tokens', '1 million', '1×'], ['4,000 tokens', '16 million', '16×'], { c: ['16,000 tokens', '256 million', '256×'], t: 'bad' }], mark: [2] },
-            { metric: 'size', v: '256M pairs', tone: 'err' }] }
+        { label: { en: 'Only itself' }, caption: { en: '"it" could mean anything.' }, play: [[0, 0], [1, 0]] },
+        { label: { en: 'Everyone else' }, caption: { en: 'It looks at courier, at ready, and most of all at order.' }, play: [[3, 0], [4, 0]] },
+        { label: { en: 'Only what came before' }, caption: { en: 'A chatbot guesses the next word, so it never looks forward.' }, play: [[5, 0], [6, 0]] },
+        { label: { en: 'Twice as much text' }, caption: { en: 'Four times as many looks.' }, play: [[6, 0], [7, 0]] }
       ]
     },
     sources: [
@@ -193,20 +146,13 @@ DE_EXTRAS({
   },
   'llm-training': {
     knob: {
-      label: { en: 'Method' }, from: 6, to: 6, start: 1,
+      label: { en: 'Which school' },
+      from: 8,
       options: [
-        { label: { en: 'Full fine-tuning' }, caption: { en: 'Every weight gets gradients and optimizer state: several times the model\'s own memory.' },
-          do: [{ label: 'chat', text: 'assistant model', sub: 'all weights updated' },
-            { rows: 'tFT', set: [{ c: ['full fine-tuning', 'all 7B', 'weights + gradients + optimizer state'], t: 'hot' }, ['LoRA', 'small adapters, often under 1%', 'base frozen: much lower'], ['QLoRA', 'the same adapters', 'base in 4-bit: ≈ 3.5 GB of weights']], mark: [0] },
-            { metric: 'out', v: { en: 'a full new model' } }] },
-        { label: { en: 'LoRA' }, caption: { en: 'The base is frozen; only small low-rank adapters train, so memory drops sharply.' },
-          do: [{ label: 'chat', text: 'assistant model', sub: 'LoRA adapters on a frozen base' },
-            { rows: 'tFT', set: [['full fine-tuning', 'all 7B', 'weights + gradients + optimizer state'], { c: ['LoRA', 'small adapters, often under 1%', 'base frozen: much lower'], t: 'hot' }, ['QLoRA', 'the same adapters', 'base in 4-bit: ≈ 3.5 GB of weights']], mark: [1] },
-            { metric: 'out', v: { en: 'LoRA adapter' } }] },
-        { label: { en: 'QLoRA' }, caption: { en: 'LoRA on a 4-bit base: about 3.5 GB of frozen weights, so one GPU is enough.' },
-          do: [{ label: 'chat', text: 'assistant model', sub: 'LoRA on a 4-bit base' },
-            { rows: 'tFT', set: [['full fine-tuning', 'all 7B', 'weights + gradients + optimizer state'], ['LoRA', 'small adapters, often under 1%', 'base frozen: much lower'], { c: ['QLoRA', 'the same adapters', 'base in 4-bit: ≈ 3.5 GB of weights'], t: 'hot' }], mark: [2] },
-            { metric: 'out', v: { en: 'adapter, 4-bit base' } }] }
+        { label: { en: 'Pretraining' }, caption: { en: 'Guess the next word, trillions of times.' }, play: [[1, 0], [2, 0]] },
+        { label: { en: 'Fine tuning' }, caption: { en: 'Good conversations teach it to answer.' }, play: [[4, 0], [5, 0]] },
+        { label: { en: 'Preference tuning' }, caption: { en: 'People pick the better of two answers.' }, play: [[5, 0], [6, 0]] },
+        { label: { en: 'LoRA' }, caption: { en: 'Freeze the big model and train a small piece.' }, play: [[6, 0], [7, 0]] }
       ]
     },
     sources: [
@@ -218,24 +164,13 @@ DE_EXTRAS({
   },
   'llm-inference': {
     knob: {
-      label: { en: 'Temperature' }, from: 4, to: 4, start: 2,
+      label: { en: 'What you change' },
+      from: 8,
       options: [
-        { label: { en: '0' }, caption: { en: 'Greedy: always the top token. What extraction and classification jobs want.' },
-          do: [{ label: 'out', text: 'answer', sub: 'temperature 0 (greedy)' },
-            { rows: 'tTemp', set: [{ c: ['delivered', '1.00'], t: 'hot' }, { c: ['late', '0.00'], t: 'old' }, { c: ['cancelled', '0.00'], t: 'old' }], mark: [0] },
-            { metric: 'lever', v: { en: 'temperature 0' } }] },
-        { label: { en: '0.5' }, caption: { en: 'Sharper: the top token rises to 0.90.' },
-          do: [{ label: 'out', text: 'answer', sub: 'temperature 0.5' },
-            { rows: 'tTemp', set: [{ c: ['delivered', '0.90'], t: 'hot' }, ['late', '0.09'], ['cancelled', '0.01']], mark: [0] },
-            { metric: 'lever', v: { en: 'temperature 0.5' } }] },
-        { label: { en: '1.0' }, caption: { en: 'The model\'s own probabilities, unchanged.' },
-          do: [{ label: 'out', text: 'answer', sub: 'temperature 1.0' },
-            { rows: 'tTemp', set: [{ c: ['delivered', '0.70'], t: 'hot' }, ['late', '0.22'], ['cancelled', '0.08']], mark: [0] },
-            { metric: 'lever', v: { en: 'temperature 1.0' } }] },
-        { label: { en: '1.5' }, caption: { en: 'Flatter: unlikely tokens get picked more often. More variety, more mistakes.' },
-          do: [{ label: 'out', text: 'answer', sub: 'temperature 1.5' },
-            { rows: 'tTemp', set: [['delivered', '0.59'], { c: ['late', '0.27'], t: 'hot' }, { c: ['cancelled', '0.14'], t: 'hot' }], mark: [1, 2] },
-            { metric: 'lever', v: { en: 'temperature 1.5' }, tone: 'warn' }] }
+        { label: { en: 'Notes for every token' }, caption: { en: 'Only the new one is work, but the notes fill the memory.' }, play: [[2, 0], [3, 0]] },
+        { label: { en: 'A low temperature' }, caption: { en: 'It takes the top word almost every time.' }, play: [[4, 0], [5, 0]] },
+        { label: { en: 'Short answers, in a batch' }, caption: { en: 'You pay for tokens, and a batch is often half the price.' }, play: [[6, 0], [7, 0]] },
+        { label: { en: 'A gate behind it' }, caption: { en: 'An answer that isn\'t allowed goes on the side.' }, play: [[7, 0], [8, 0]] }
       ]
     },
     sources: [
@@ -247,16 +182,13 @@ DE_EXTRAS({
   },
   'mlops': {
     knob: {
-      label: { en: 'Training join' }, from: 2, to: 2, start: 0,
+      label: { en: 'What goes wrong' },
+      from: 8,
       options: [
-        { label: { en: 'As of order time' }, caption: { en: 'Each order gets the courier average that existed when it was placed: honest training data.' },
-          do: [{ label: 'train', text: 'training job', sub: 'as-of join on order time' }, { state: 'train', s: 'ok' },
-            { rows: 'tPIT', set: [{ c: ['#5001', 'Mon 19:00', '31 min', 'as of Mon'], t: 'new' }, { c: ['#5002', 'Wed 12:00', '28 min', 'as of Wed'], t: 'new' }], mark: [0, 1] },
-            { metric: 'fix', v: { en: 'point-in-time join' }, tone: 'ok' }] },
-        { label: { en: 'Latest value' }, caption: { en: 'Both orders get today\'s average, computed after they were delivered: the future leaks into training.' },
-          do: [{ label: 'train', text: 'training job', sub: 'joined on the latest value' }, { state: 'train', s: 'err' },
-            { rows: 'tPIT', set: [{ c: ['#5001', 'Mon 19:00', '26 min', 'today: leak'], t: 'bad' }, { c: ['#5002', 'Wed 12:00', '26 min', 'today: leak'], t: 'bad' }], mark: [0, 1] },
-            { metric: 'fix', v: { en: 'leakage!' }, tone: 'err' }] }
+        { label: { en: 'Today\'s average for March' }, caption: { en: 'The model learns from the future.' }, play: [[3, 0], [4, 0]] },
+        { label: { en: 'Written twice' }, caption: { en: 'No error, just a model that\'s quietly worse.' }, play: [[4, 0], [5, 0]] },
+        { label: { en: 'Release in steps' }, caption: { en: 'In the shadow, then five percent, then everybody.' }, play: [[5, 0], [6, 0]] },
+        { label: { en: 'Ramadan' }, caption: { en: 'Everybody orders after sunset, and it gets worse.' }, play: [[6, 0], [7, 0]] }
       ]
     },
     sources: [
@@ -267,20 +199,13 @@ DE_EXTRAS({
   },
   'llm-evals': {
     knob: {
-      label: { en: 'Judge' }, from: 5, to: 5, start: 1,
+      label: { en: 'How you check it' },
+      from: 8,
       options: [
-        { label: { en: 'Always PASS' }, caption: { en: '95% agreement, yet it catches none of the 5 bad outputs.' },
-          do: [{ state: 'judge', s: 'err' },
-            { rows: 'tTPR', set: [{ c: ['always PASS', '95%', '0%', '100%'], t: 'bad' }, ['our judge', '94%', '80%', '95%']], mark: [0] },
-            { metric: 'signal', v: { en: 'TPR 0%, TNR 100%' }, tone: 'err' }] },
-        { label: { en: 'Our judge' }, caption: { en: 'Catches 4 of 5 bad and passes 90 of 95 good: lower agreement, far more useful.' },
-          do: [{ state: 'judge', s: 'ok' },
-            { rows: 'tTPR', set: [['always PASS', '95%', '0%', '100%'], { c: ['our judge', '94%', '80%', '95%'], t: 'new' }], mark: [1] },
-            { metric: 'signal', v: { en: 'TPR 80%, TNR 95%' } }] },
-        { label: { en: 'Strict judge' }, caption: { en: 'Catches all 5 bad but fails 15 good ones: TPR 100%, TNR 84%, agreement 85%. Too noisy to gate deploys.' },
-          do: [{ state: 'judge', s: 'warn' },
-            { rows: 'tTPR', set: [['always PASS', '95%', '0%', '100%'], { c: ['strict judge', '85%', '100%', '84%'], t: 'hot' }], mark: [1] },
-            { metric: 'signal', v: { en: 'TPR 100%, TNR 84%' }, tone: 'warn' }] }
+        { label: { en: 'Compare the text' }, caption: { en: 'The same answer in other words would fail.' }, play: [[1, 0], [2, 0]] },
+        { label: { en: 'A rule for the answer' }, caption: { en: 'It has to say ten o\'clock.' }, play: [[3, 0], [4, 0]] },
+        { label: { en: 'Ask a judge' }, caption: { en: 'One clear question, pass or fail.' }, play: [[5, 0], [6, 0]] },
+        { label: { en: 'A judge who always says pass' }, caption: { en: 'Right 95 times, and useless.' }, play: [[6, 0], [7, 0]] }
       ]
     },
     sources: [

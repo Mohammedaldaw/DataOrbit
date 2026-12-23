@@ -2,32 +2,13 @@
 DE_EXTRAS({
   'partitioning': {
     knob: {
-      label: { en: 'Partition the table by' },
-      from: 3,
-      start: 1,
+      label: { en: 'How the files are laid out' },
+      from: 7,
       options: [
-        { label: { en: 'Nothing' }, caption: { en: 'No folders to skip, so the day filter still scans all 30 TB.' }, do: [
-          { hide: ['p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'e4', 'e0'] }, { show: ['all', 'eAll'] }, { state: 'all', s: 'err' },
-          { flow: 'eAll', tone: 'err', label: 'scan 30 TB', count: 3, gap: 400 },
-          { metric: 'scan', v: '30 TB', tone: 'err' }, { metric: 'files', v: '240,000', tone: 'err' }, { metric: 'cost', v: '$$$$', tone: 'err' }] },
-        { label: { en: 'Day' }, caption: { en: 'The filter matches one day folder, so the engine reads 40 GB and skips the rest.' }, do: [
-          { hide: ['all', 'eAll'] }, { show: ['p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'e4', 'e0'] },
-          { label: 'p0', text: 'day=11-18', sub: '~40 GB' }, { label: 'p1', text: 'day=11-19', sub: '~40 GB' }, { label: 'p2', text: 'day=11-20', sub: '~40 GB' },
-          { label: 'p3', text: 'day=11-21', sub: '~40 GB' }, { label: 'p4', text: 'day=11-22', sub: '40 GB' }, { label: 'p5', text: 'day=11-23', sub: '~40 GB' },
-          { label: 'p6', text: 'day=11-24', sub: '~40 GB' }, { state: 'p4', s: 'ok' }, { flow: 'e4', label: 'only 11-22', count: 2 },
-          { metric: 'scan', v: '40 GB', tone: 'ok' }, { metric: 'files', v: '320', tone: 'ok' }, { metric: 'cost', v: '$', tone: 'ok' }] },
-        { label: { en: 'Month' }, caption: { en: 'About 30 days share one folder, so one day costs a whole month, about 1.2 TB.' }, do: [
-          { hide: ['all', 'eAll'] }, { show: ['p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'e4', 'e0'] },
-          { label: 'p0', text: 'month=05', sub: '~1.2 TB' }, { label: 'p1', text: 'month=06', sub: '~1.2 TB' }, { label: 'p2', text: 'month=07', sub: '~1.2 TB' },
-          { label: 'p3', text: 'month=08', sub: '~1.2 TB' }, { label: 'p4', text: 'month=11', sub: '~1.2 TB' }, { label: 'p5', text: 'month=09', sub: '~1.2 TB' },
-          { label: 'p6', text: 'month=10', sub: '~1.2 TB' }, { state: 'p4', s: 'warn' }, { flow: 'e4', label: 'all of November', count: 2 },
-          { metric: 'scan', v: '~1.2 TB', tone: 'warn' }, { metric: 'files', v: '~9,600', tone: 'warn' }, { metric: 'cost', v: '$$', tone: 'warn' }] },
-        { label: { en: 'Driver ID' }, caption: { en: 'A day filter cannot skip driver folders, so it opens millions of tiny files.' }, do: [
-          { hide: ['all', 'eAll'] }, { show: ['p0', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'e4', 'e0'] },
-          { label: 'p0', text: 'driver=00001', sub: '3 KB' }, { label: 'p1', text: 'driver=00002', sub: '1 KB' }, { label: 'p2', text: 'driver=00003', sub: '5 KB' },
-          { label: 'p3', text: 'driver=00004', sub: '2 KB' }, { label: 'p4', text: '… 40k more', sub: 'metadata explodes' }, { label: 'p5', text: 'driver=00006', sub: '1 KB' },
-          { label: 'p6', text: 'driver=00007', sub: '4 KB' }, { state: 'p4', s: 'err' }, { flow: 'e4', tone: 'err', label: 'every folder', count: 3, gap: 300 },
-          { metric: 'scan', v: '30 TB', tone: 'err' }, { metric: 'files', v: '4,000,000', tone: 'err' }, { metric: 'cost', v: '$$$$', tone: 'err' }] }
+        { label: { en: 'One pile' }, caption: { en: 'Every file is opened, all 30 terabytes.' }, play: [[1, 0], [2, 0]] },
+        { label: { en: 'A folder for each day' }, caption: { en: 'Yesterday has its own folder, about 30 gigabytes.' }, play: [[3, 0], [4, 0]] },
+        { label: { en: 'A folder for each customer' }, caption: { en: 'Millions of tiny folders, and opening them is the slow part.' }, play: [[5, 0], [6, 0]] },
+        { label: { en: 'Sorted inside' }, caption: { en: 'Each file holds a small range, so files are skipped too.' }, play: [[7, 0], [8, 0]] }
       ]
     },
     sources: [
@@ -39,29 +20,13 @@ DE_EXTRAS({
 
   'lakehouse': {
     knob: {
-      label: { en: 'Spark dies mid write, on a' },
-      from: 3,
-      start: 1,
+      label: { en: 'What the table is' },
+      from: 7,
       options: [
-        { label: { en: 'Plain folder' }, caption: { en: 'No metadata, so Trino lists the folder, reads half-written c.parquet and reports a wrong total.' }, do: [
-          { hide: ['cat', 'meta', 'c', 'm', 'tSnap', 'w', 'rT', 'rS', 'snow'] }, { show: ['raw', 'rr'] },
-          { flow: 'raw', label: 'writing…', tone: 'err' }, { flow: 'rr', tone: 'read', delay: 900 }, { state: 'trino', s: 'err' },
-          { rows: 'tFiles', set: [['a.parquet', '1M', '—'], ['b.parquet', '1M', '—'], { c: ['c.parquet', '0.4M', 'half-written!'], t: 'bad' }], mark: [2] },
-          { metric: 'snap', v: '—' }, { metric: 'acid', v: { en: 'no' } }, { metric: 'tt', v: { en: 'no' } }] },
-        { label: { en: 'Iceberg, crash' }, caption: { en: 'The crash came before the pointer swap, so Trino still reads S1 and never sees c.parquet.' }, do: [
-          { hide: ['raw', 'rr'] }, { show: ['cat', 'meta', 'c', 'm', 'tSnap', 'w', 'rT'] },
-          { state: 'cat', s: '' }, { label: 'cat', text: 'Catalog', sub: 'pointer → v1' }, { label: 'meta', text: 'metadata', sub: 'v1.json' },
-          { flow: 'rT', tone: 'read', label: 'current?' }, { flow: 'c', tone: 'read', label: 'v1', delay: 800 }, { flow: 'm', tone: 'read', delay: 1500 }, { state: 'trino', s: 'ok' },
-          { rows: 'tFiles', set: [['a.parquet', '1M', 'S1'], ['b.parquet', '1M', 'S1'], { c: ['c.parquet', '0.4M', 'not committed'], t: 'old' }], mark: [2] },
-          { rows: 'tSnap', set: [['S1', 'append', 'a, b']] },
-          { metric: 'snap', v: 'S1' }, { metric: 'acid', v: { en: 'yes' }, tone: 'ok' }, { metric: 'tt', v: { en: 'no' } }] },
-        { label: { en: 'Iceberg, retry' }, caption: { en: 'The retry rewrites c.parquet and swaps the pointer to v2, so Trino sees all three files at once.' }, do: [
-          { hide: ['raw', 'rr'] }, { show: ['cat', 'meta', 'c', 'm', 'tSnap', 'w', 'rT'] },
-          { flow: 'w', label: 'commit v2' }, { state: 'cat', s: 'hot' }, { label: 'cat', text: 'Catalog', sub: 'pointer → v2' }, { label: 'meta', text: 'metadata', sub: 'v2.json' },
-          { flow: 'rT', tone: 'read', label: 'current?', delay: 900 }, { state: 'trino', s: 'ok' },
-          { rows: 'tFiles', set: [['a.parquet', '1M', 'S1, S2'], ['b.parquet', '1M', 'S1, S2'], { c: ['c.parquet', '1M', 'S2'], t: 'new' }], mark: [2] },
-          { rows: 'tSnap', set: [['S1', 'append', 'a, b'], { c: ['S2', 'append', 'a, b, c'], t: 'new' }], mark: [1] },
-          { metric: 'snap', v: 'S2' }, { metric: 'acid', v: { en: 'yes' }, tone: 'ok' }, { metric: 'tt', v: { en: 'yes' }, tone: 'ok' }] }
+        { label: { en: 'Only a folder' }, caption: { en: 'The job dies after two files, and the report counts them.' }, play: [[0, 0], [1, 0]] },
+        { label: { en: 'A folder with a list' }, caption: { en: 'Nobody sees the files until the new list is ready.' }, play: [[2, 0], [4, 0]] },
+        { label: { en: 'Last week\'s list' }, caption: { en: 'Old lists stay, so you can go back.' }, play: [[4, 0], [5, 0]] },
+        { label: { en: 'A deleted row' }, caption: { en: 'A small note tells readers to skip it.' }, play: [[5, 0], [6, 0]] }
       ]
     },
     sources: [
@@ -74,19 +39,13 @@ DE_EXTRAS({
 
   'mpp-warehouse': {
     knob: {
-      label: { en: 'BI warehouse at 9 a.m.' },
-      from: 2,
-      start: 2,
+      label: { en: 'What you change' },
+      from: 6,
       options: [
-        { label: { en: 'S × 1' }, caption: { en: 'Illustrative: one small cluster, so 300 users queue and dashboards take about 20 s.' }, do: [
-          { label: 'whB', text: 'BI warehouse', sub: 'S × 1 cluster' }, { state: 'whB', s: 'err' },
-          { flow: 'e2', tone: 'err', count: 4, gap: 500 }, { metric: 'bi', v: '~20 s', tone: 'err' }] },
-        { label: { en: 'L × 1' }, caption: { en: 'Illustrative: each query runs faster, but users still queue on one cluster, about 10 s.' }, do: [
-          { label: 'whB', text: 'BI warehouse', sub: 'L × 1 (scaled up)' }, { state: 'whB', s: 'warn' },
-          { flow: 'e2', tone: 'warn', count: 4, gap: 350 }, { metric: 'bi', v: '~10 s', tone: 'warn' }] },
-        { label: { en: 'S × 4' }, caption: { en: 'Four small clusters share the crowd, so dashboards answer in 2 s again.' }, do: [
-          { label: 'whB', text: 'BI warehouse', sub: 'S × 4 clusters (out)' }, { state: 'whB', s: 'ok' },
-          { flow: 'e2', count: 4, gap: 200 }, { metric: 'bi', v: '2 s', tone: 'ok' }] }
+        { label: { en: 'One shared machine' }, caption: { en: 'The load and the dashboards slow each other down.' }, play: [[0, 0], [1, 0]] },
+        { label: { en: 'A group for each job' }, caption: { en: 'Same data, separate computers: 2 seconds again.' }, play: [[3, 0], [4, 0]] },
+        { label: { en: 'Many machines on one question' }, caption: { en: 'Each adds up its part, and the answers are put together.' }, play: [[4, 0], [5, 0]] },
+        { label: { en: 'Skip by date' }, caption: { en: 'Pieces that end before November are never opened.' }, play: [[5, 0], [6, 0]] }
       ]
     },
     sources: [
@@ -98,19 +57,13 @@ DE_EXTRAS({
 
   'replication-cap': {
     knob: {
-      label: { en: 'Replication to the standby' },
-      from: 5,
-      start: 1,
+      label: { en: 'What goes wrong' },
+      from: 7,
       options: [
-        { label: { en: 'Async' }, caption: { en: 'Writes confirm at once, but a failover can lose up to the last second of payments.' }, do: [
-          { state: 'r2', s: '' }, { flow: 'w' }, { flow: 'rep2', label: 'WAL', delay: 700 },
-          { metric: 'rpo', v: { en: '≤ 1 s (async)' }, tone: 'warn' }, { metric: 'lag', v: '2 s', tone: 'warn' }] },
-        { label: { en: 'Sync' }, caption: { en: 'A payment confirms only after the standby has it: zero loss, about 8 ms more per write.' }, do: [
-          { state: 'r2', s: '' }, { flow: 'w' }, { flow: 'rep2', label: 'wait for ack', delay: 700 },
-          { metric: 'rpo', v: '0', tone: 'ok' }, { metric: 'lag', v: { en: '+8 ms per write' }, tone: 'warn' }] },
-        { label: { en: 'Sync, standby down' }, caption: { en: 'With no standby to acknowledge, synchronous commits wait, so payments stall until it returns.' }, do: [
-          { state: 'r2', s: 'err' }, { flow: 'w' }, { flow: 'rep2', tone: 'err', label: 'no ack', delay: 700 },
-          { metric: 'rpo', v: '0', tone: 'ok' }, { metric: 'lag', v: { en: 'writes wait' }, tone: 'err' }] }
+        { label: { en: 'The copy is late' }, caption: { en: 'The app reads a replica and shows the old balance.' }, play: [[2, 0], [3, 0]] },
+        { label: { en: 'The primary dies' }, caption: { en: 'A replica takes over, and the last second is gone.' }, play: [[4, 0], [5, 0]] },
+        { label: { en: 'You wait for the copy' }, caption: { en: 'Nothing is lost, and every write is a little slower.' }, play: [[5, 0], [6, 0]] },
+        { label: { en: 'The cable is cut' }, caption: { en: 'Stop and stay correct, or keep going and fix it later.' }, play: [[6, 0], [7, 0]] }
       ]
     },
     sources: [
@@ -123,19 +76,12 @@ DE_EXTRAS({
 
   'cost-optimization': {
     knob: {
-      label: { en: 'Raw logs 2023 stored in' },
-      from: 4,
-      start: 2,
+      label: { en: 'What you change' },
+      from: 5,
       options: [
-        { label: { en: 'Hot tier' }, caption: { en: 'Never-read logs stay at the top price, so savings stop at 93,000 SAR.' }, do: [
-          { state: 'old', s: 'warn' }, { label: 'old', text: 'Raw logs 2023', sub: 'hot tier, never read' }, { flow: 'o', tone: 'warn', label: 'hot' },
-          { metric: 'saved', v: '93,000 SAR', tone: 'ok' }, { metric: 'bill', v: '159,000 SAR', tone: 'warn' }] },
-        { label: { en: 'Cool tier' }, caption: { en: 'Illustrative: cool storage costs roughly half, saving about 13,000 SAR more.' }, do: [
-          { state: 'old', s: 'ok' }, { label: 'old', text: 'Raw logs 2023', sub: 'cool tier' }, { flow: 'o', tone: 'ok', label: 'hot → cool' },
-          { metric: 'saved', v: '~106,000 SAR', tone: 'ok' }, { metric: 'bill', v: '~146,000 SAR', tone: 'ok' }] },
-        { label: { en: 'Archive tier' }, caption: { en: 'Archive is the cheapest tier for data nobody reads, saving 22,000 SAR more.' }, do: [
-          { state: 'old', s: 'ok' }, { label: 'old', text: 'Raw logs 2023', sub: 'archive tier' }, { flow: 'o', tone: 'ok', label: 'hot → archive' },
-          { metric: 'saved', v: '115,000 SAR', tone: 'ok' }, { metric: 'bill', v: '137,000 SAR', tone: 'ok' }] }
+        { label: { en: 'Switch off when idle' }, caption: { en: 'The test warehouse stops running all weekend: $11,000.' }, play: [[2, 0], [3, 0]] },
+        { label: { en: 'A small summary' }, caption: { en: 'The dashboard stops reading the whole table every five minutes: $15,000.' }, play: [[3, 0], [4, 0]] },
+        { label: { en: 'Move old files' }, caption: { en: 'Three year old logs leave the expensive place: $2,000.' }, play: [[4, 0], [5, 0]] }
       ]
     },
     sources: [
