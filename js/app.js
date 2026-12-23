@@ -15,6 +15,7 @@
     { id: 'quality', n: '07', title: { en: 'Quality and AI' } },
     { id: 'interviews', n: '08', title: { en: 'Interview practice' } }
   ];
+  window.DE_MODULES = MODULES;   // the board shows the module's name
   const LESSONS = (window.DE_LESSONS || []).slice().sort((a, b) =>
     MODULES.findIndex(m => m.id === a.module) - MODULES.findIndex(m => m.id === b.module) || (a.order || 0) - (b.order || 0));
   const byId = Object.fromEntries(LESSONS.map(l => [l.id, l]));
@@ -712,7 +713,8 @@
     $('#nextBtn').classList.remove('ready');
     $('#subs').innerHTML = `<div class="sub-title"><span>${i + 1}/${P.L.steps.length}</span> ${esc(T(P.L.steps[i].title))}</div>`;
     const note = P.L.board.notes.filter(n => n[0] <= i).pop();
-    $('#boardNotes').innerHTML = `<h2>${esc(note[1])}</h2>${note[2].map(x => `<p>${esc(x)}</p>`).join('')}`;
+    $('#boardNotes').hidden = !note;   // some lessons start with the story alone
+    if (note) $('#boardNotes').innerHTML = `<h2>${esc(note[1])}</h2>${note[2].map(x => `<p>${esc(x)}</p>`).join('')}`;
   }
   function runBoardStep(i) {
     clearTimeout(P.endTimer); P.run++; P.ended = false;

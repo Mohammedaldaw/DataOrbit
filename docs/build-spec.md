@@ -72,7 +72,7 @@ Inside an `en:` line, write `{n}` right before the word at which action `n` of t
 
 ## 2b. Board lessons: `view: 'board'` and `js/lessons/board-<module>.js`
 
-The Foundations module uses them. The whole lesson is one black board and one recording. Nothing appears out of nowhere: the same things move from place to place, and the camera shows where to look. Such a lesson has no `nodes`, `edges`, `tables`, `metrics` or `do`; a step is only `{ title, short }` and its narration.
+Every lesson uses them. The whole lesson is one black board and one recording. Nothing appears out of nowhere: the same things move from place to place, and the camera shows where to look. Such a lesson has no `nodes`, `edges`, `tables`, `metrics` or `do`; a step is only `{ title, short }` and its narration.
 
 ```js
 DE_BOARDS({
@@ -93,10 +93,12 @@ DE_BOARDS({
 });
 ```
 
-- The words of a storyboard (`add`, `show`, `hide`, `move`, `hot`, `flip`, `copy`, `link`, `table`, `cases`, `fit`, `head`) are defined in `Story` in `js/board.js`.
+- The words of a storyboard (`add`, `show`, `hide`, `move`, `hot`, `flip`, `copy`, `link`, `table`, `cases`, `fit`, `head`) are defined in `Story` in `js/board.js`. Shorter words for the usual things are there too: `icon`, `box`, `label`, `frame` and `glow`.
+- A lesson can be laid out as scenes, one for each step: `spot(scene, x, y, phoneX, phoneY)` and `to(...)` give a place inside a scene, and `titles(s, [...])` writes one heading for each line.
 - Word times live in `audio/boards.js` and belong to the recording. The transcript has to say exactly what the recording says, so changing a line means recording the lesson again.
 - Steps are cut at the scenes of the recording: at most 50 words, and a scene may start with "So".
-- "Try it" options have `play: [[line, mark], [line, mark]]`, the moment of the lesson that shows this choice.
+- "Try it" options have `play: [[line, mark], [line, mark]]`, the moment of the lesson that shows this choice. Leave out the second mark to play to the end.
+- Notes for engineers may start later than the first step; the panel stays hidden until then.
 - `tools/validate.js` runs `DEBoard.audit`: both shapes are built, every mark and word exists, and no text is too long for its box.
 
 ## 3. Knob, one per lesson (D8), and sources: `js/lessons/extras-<module>.js`

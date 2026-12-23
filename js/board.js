@@ -123,7 +123,7 @@ class Glass extends Node {
     // a long trip across the board dims on the way, so nothing rushes past the eye
     const C0 = this.g.cam, at0 = (k, t) => now(C0, k, t), z0 = at0('w', T), far = 10 * Math.hypot((at0('x', T + 0.05) - at0('x', T - 0.05)) * z0 / W, (at0('y', T + 0.05) - at0('y', T - 0.05)) * z0 / H), veil = Math.min(1, Math.max(0, (far - 0.7) / 0.8));
     if (veil > 0) faded(c, 0.88 * veil * veil * (3 - 2 * veil), () => { c.fillStyle = BG; c.fillRect(-9, -9, W + 18, H + 18);});
-    edge(top, 1); edge(low, -1); text(c, 'Foundations', x0, wide ? 28 : 50, 21, GREY);
+    edge(top, 1); edge(low, -1); text(c, kicker, x0, wide ? 28 : 50, 21, GREY);
     heads.forEach(([t, a, b, col], i) => { const e = heads[i + 1] ? heads[i + 1][0] - 0.3 : 1e9; if (T < t || T > e + 0.6) return; let X = x0; c.font = `700 46px ${MONO}`;
       [[a, INK], [b, col]].forEach(([s, k], j) => { if (!s) return; const y = wide || !j ? (wide ? 72 : 100) : 156, u = easeOutCubic(prog(T, t + j * 0.18, calm ? 0.01 : 0.6)), z = easeInOutCubic(prog(T, e + j * 0.05, calm ? 0.01 : 0.35)); c.save(); c.beginPath(); c.rect(X - 4, y - 31, W, 62); c.clip(); text(c, s, X, y + 62 * (1 - u) - 62 * z, 46, k, 'left', 700); c.restore(); if (wide) { c.font = `700 46px ${MONO}`; X += c.measureText(s + ' ').width;}});});
     if (plain()) { let i = -1; caps.forEach((z, n) => { if (T >= z[0] - 0.08) i = n;}); if (i < 0) return; c.font = `500 27px ${SANS}`; const L = ['']; for (const w of caps[i][1].split(' ')) { const n = (L[L.length - 1] + ' ' + w).trim(); if (c.measureText(n).width > (wide ? 1100 : 620)) L.push(w); else L[L.length - 1] = n;}
@@ -165,6 +165,12 @@ function Story(wide) {
     cases(id, x, y, rows, o = {}) { const A = o.a || (wide ? 430 : 300), B = o.b || (wide ? 430 : 300), G = wide ? 130 : 70, H = o.h || (wide ? 84 : 96), V = o.v || (wide ? 118 : 136), f = o.f || (wide ? 28 : 25), out = [];
       rows.forEach(([t, a, b, col, t2], i) => { const Y = y + i * V, k = id + i; s.add(k + 'a', {x, y: Y, w: A, h: H, s: a, f, al: 'center'}); s.add(k + 'b', {x: x + A + G, y: Y, w: B, h: H, s: b, f, col, hc: col, al: 'center'}); s.show(k + 'a', t); s.link(k + 'a', k + 'b', {on: (t2 ?? t + 0.7) - 0.3, d: 0.5, col, arrow: 1, gap: 6}); s.show(k + 'b', t2 ?? t + 0.7, {up: 0}); s.hot(k + 'b', (t2 ?? t + 0.7) + 0.35, col); out.push(k + 'a', k + 'b');}); return out;},
     head(t, a, b = '', col = '#4ecdc4') { s.heads.push([t, a, b, col]);},
+    // short words for the usual things: a drawing with a name, a box with centred words, centred words alone, a big outline
+    icon(id, icon, x, y, name = '', col = INK, o = {}) { return s.add(id, {kind: 'icon', icon, x, y, w: wide ? 104 : 100, s: name, f: wide ? 26 : 28, col, hc: col, ...o});},
+    box(id, x, y, w, h, words, col = INK, o = {}) { return s.add(id, {x, y, w, h, s: words, f: wide ? 28 : 29, al: 'center', col, hc: col, ...o});},
+    label(id, x, y, words, col = GREY, o = {}) { return s.add(id, {kind: 'label', s: words, x, y, al: 'center', f: wide ? 28 : 29, col, ...o});},
+    frame(id, x, y, w, h, words = '', col = GREY, o = {}) { return s.add(id, {kind: 'frame', x, y, w, h, s: words, f: wide ? 27 : 29, col, hc: col, ...o});},
+    glow(ids, t, d = 1.2, col) { s.hot(ids, t, col, 0.06); s.cool(ids, t + d);},
 }; return s;
 }
 
@@ -200,9 +206,14 @@ return {
 
 /* What a storyboard may use: colours, one value for each shape of the board, and the moment a word is spoken. */
 const COLOURS = { INK, GREY, RED: '#ff6b6b', GREEN: '#7ddc8b', BLUE: '#56b8f0', ORANGE: '#ff9f5a', TEAL: '#4ecdc4', YELLOW: '#ffc145', PURPLE: '#b79bff' };
+const placeOf = (L) => ((window.DE_MODULES || []).find((m) => m.id === L.module) || { title: { en: '' } }).title.en;   // the module's name, above the heading
 function storyOf(L, voice, wide) {
   return L.board.draw({
     ...COLOURS, WIDE: wide, P: (a, b) => (wide ? a : b), range: n => [...Array(n).keys()],   // P: a computer, or a phone held upright
+    // a place in scene n: x, y on a computer, then x, y on a phone. Scenes lie side by side on a computer and below each other on a phone.
+    spot: (n, x, y, px, py) => (wide ? [n * 1500 + x, y] : [px, n * 1500 + py]),
+    to: (n, x, y, px, py) => (wide ? { x: n * 1500 + x, y } : { x: px, y: n * 1500 + py }),
+    titles: (s, list) => list.forEach(([a, b, col], i) => s.head(i ? voice.q[i][0] - 0.1 : 0.3, a, b, col)),   // one heading for each line
     q: (line, mark) => { const t = (voice.q[line] || [])[mark]; if (t === undefined) throw Error(`no mark ${line}, ${mark}`); return t; },
     w: (line, word, n = 0) => { const a = voice.w[line].filter(x => x[0] === word)[n]; if (!a) throw Error(`line ${line} never says "${word}" ${n + 1} times`); return a[1]; }
   });
@@ -235,7 +246,7 @@ window.DEBoard = class {
   /* ---- what the player asks for ---- */
   play(i, voice) { this.until = null; this.back = null; this.t = this.starts[i]; this.go(voice); }                    // from step i to the end
   run(i) { this.until = this.starts[i + 1] ?? this.d; this.back = null; this.t = calm ? this.until - 0.4 : this.starts[i]; this.go(false); }   // step i, without sound, then rest
-  clip([a, b]) { const m = ([n, k]) => this.v.q[n][k] - LEAD; if (this.back == null) this.back = this.t; this.until = m(b); this.t = calm ? this.until - 0.4 : m(a); this.go(false); }   // one moment of the lesson
+  clip([a, b]) { const m = (at) => at ? this.v.q[at[0]][at[1]] - LEAD : this.d - 0.3; if (this.back == null) this.back = this.t; this.until = m(b); this.t = calm ? this.until - 0.4 : m(a); this.go(false); }   // one moment of the lesson; without b, to the end
   resume(voice) { if (this.back != null) { this.t = this.back; this.back = null; } this.until = null; this.go(voice); }
   hold() { this.moving = false; this.want = false; this.au.pause(); this.dirty = true; }
   seek(t) { this.t = clamp(0, this.d, t); this.back = null; if (this.until != null) this.moving = false; this.started = true; if (this.voice && this.sound) this.au.currentTime = Math.min(this.t, this.d - 0.02); this.dirty = true; this.tell(); }
@@ -277,7 +288,7 @@ window.DEBoard = class {
     this.cv.width = Math.round(r.width * z); this.cv.height = Math.round(r.height * z); this.dirty = true;
     const wide = r.width > r.height; if (wide === this.wide) return;
     this.wide = wide; this.ready = false; const s = storyOf(this.L, this.v, wide); this.poster = s.poster;
-    if (await this.board.open(this.cv, s, this.v, wide, 'Foundations')) { this.ready = true; this.dirty = true; }
+    if (await this.board.open(this.cv, s, this.v, wide, placeOf(this.L))) { this.ready = true; this.dirty = true; }
   }
 
   static async audit(L) {
@@ -294,7 +305,7 @@ window.DEBoard = class {
     for (const wide of [true, false]) {
       cv.width = wide ? 1280 : 720; cv.height = wide ? 720 : 1280;
       try {
-        const board = createBoard(), s = storyOf(L, v, wide), seen = new Set(); await board.open(cv, s, v, wide, 'Foundations');
+        const board = createBoard(), s = storyOf(L, v, wide), seen = new Set(); await board.open(cv, s, v, wide, placeOf(L));
         let before = [];
         for (let t = 0.5; t < v.d; t += 1) {   // still too long a second later: not just a box on its way to its full size
           board.paint(t); const long = board.lint(t).filter(x => x.startsWith('long'));
