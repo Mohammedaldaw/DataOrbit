@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const Sim = window.DEStore, ALL = window.DE_STORES, KNOBS = window.DE_STORE_KNOBS, SHOW = window.DE_STORE_SHOW, T = Sim.TABLE;
-  const byId = Object.fromEntries(ALL.map(c => [c.id, c])), CALM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const byId = Object.fromEntries(ALL.map(c => [c.id, c])), CALM = () => window.DEMotion.calm();
   const MAX_CELLS = 1100, SCAN = 1400;   // squares on screen, and how long a scan plays
   let S = null, api = null;
   const $ = s => S.root.querySelector(s), $$ = s => [...S.root.querySelectorAll(s)], esc = s => api.esc(s);

@@ -8,7 +8,7 @@
   'use strict';
   const Sim = window.DEPipe, ALL = window.DE_PIPES, KNOBS = window.DE_PIPE_KNOBS, N = Sim.TICKS - 1;
   const byId = Object.fromEntries(ALL.map(c => [c.id, c]));
-  const CALM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CALM = () => window.DEMotion.calm();
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   const sar = n => n.toLocaleString('en-US');
   let S = null, api = null;

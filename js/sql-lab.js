@@ -11,7 +11,7 @@
   'use strict';
   const D = window.DE_SQL, Q = window.DESql;
   const byId = Object.fromEntries(D.challenges.map(c => [c.id, c]));
-  const CALM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CALM = () => window.DEMotion.calm();
   const MAX_SHOWN = 40;
   const FREE = { id: 'free', title: 'Free play', start: "SELECT r.name, COUNT(*) AS orders, SUM(o.amount) AS revenue\nFROM orders o\nJOIN restaurants r ON r.id = o.restaurant_id\nWHERE o.status = 'delivered'\nGROUP BY r.name\nHAVING COUNT(*) > 1\nORDER BY revenue DESC" };
   let S = null, api = null;

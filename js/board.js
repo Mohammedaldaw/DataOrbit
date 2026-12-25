@@ -41,7 +41,7 @@ const ICONS = {
 
 const BG = '#0a0a0b', INK = '#f2f2f0', GREY = '#a0a0a6', MONO = '"JetBrains Mono",ui-monospace,monospace', SANS = 'Inter,system-ui,sans-serif';
 class NoEvents { onChanged = {subscribe() {}}; register() { return 0;} set() {}}
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isCalm = () => window.DEMotion.calm();   // fewer movements, when the learner asks for it
 const clock = createSignal(0), cl = (x) => clamp(0, 1, x);
 // a soft landing: a little too far, back, rest
 const soft = (p) => (p >= 1 ? 1 : 1 - Math.exp(-7.5 * p) * (Math.cos(6.5 * p) + 1.15 * Math.sin(6.5 * p)) * (1 - p * p * p));
@@ -60,11 +60,11 @@ const words = (c, o, T, x, y, col, al) => {
   let i = -1; o.say.forEach((z, n) => { if (T >= z[0]) i = n;});
   const get = (n) => { const v = n < 0 ? o.s : o.say[n][1]; return typeof v === 'function' ? v(T) : v;}, one = (s, k, a) => faded(c, a, () => { c.save(); c.translate(x, y); c.scale(k, k); text(c, s, 0, 0, o.f, col, al, o.bold); c.restore();});
   if (i < 0) return one(get(-1), 1, 1); const p = T - o.say[i][0];
-  if (typeof o.say[i][1] === 'function' || calm) return one(get(i), 1, 1);
+  if (typeof o.say[i][1] === 'function' || isCalm()) return one(get(i), 1, 1);
   if (p < 0.24) one(get(i - 1), 1 - 0.25 * (p / 0.24), 1 - p / 0.24); if (p > 0.12) one(get(i), 1.3 - 0.3 * easeOutBack(cl((p - 0.12) / 0.42)), cl((p - 0.12) / 0.2));
 };
 // how much a thing stretches while it flies
-const stretch = (o, T) => { let x = 1, y = 1; if (calm) return [1, 1]; for (const k of ['x', 'y']) for (const s of o.track[k] || []) if (s.far) { const p = prog(T, s.t, s.d); if (p > 0 && p < 1) { const v = 0.1 * Math.sin(Math.PI * cl(p / 0.5)) - 0.045 * Math.sin(Math.PI * cl((p - 0.5) / 0.4)); if (k === 'x') { x += v; y -= v * 0.8;} else { y += v * 0.8; x -= v * 0.6;}}} return [x, y];};
+const stretch = (o, T) => { let x = 1, y = 1; if (isCalm()) return [1, 1]; for (const k of ['x', 'y']) for (const s of o.track[k] || []) if (s.far) { const p = prog(T, s.t, s.d); if (p > 0 && p < 1) { const v = 0.1 * Math.sin(Math.PI * cl(p / 0.5)) - 0.045 * Math.sin(Math.PI * cl((p - 0.5) / 0.4)); if (k === 'x') { x += v; y -= v * 0.8;} else { y += v * 0.8; x -= v * 0.6;}}} return [x, y];};
 
 class Cell extends Node { // a box with words: its outline draws itself, its highlight sweeps in from the left
   o; constructor(p) { const {o, ...r} = p; super(r); this.o = o;}
@@ -95,22 +95,27 @@ class Icon extends Node { // a line drawing that draws itself, with a name under
 }
 const rect = (o) => { const v = at(o); return o.kind === 'icon' ? {x: v.x - v.w / 2, y: v.y - v.w / 2, w: v.w, h: v.w, a: v.a} : {x: v.x, y: v.y, w: v.w, h: v.h, a: v.a};};
 const under = (o) => (o.kind === 'icon' && o.s ? (o.f || 24) + 14 : 0); // room for the name under an icon
+// where a line runs, from the edge of one thing to the edge of the other
+const path = (l, A, B) => {
+    const S = l.side, g = l.gap, mA = [A.x + A.w / 2, A.y + A.h / 2], mB = [B.x + B.w / 2, B.y + B.h / 2]; let p;
+    if (S === 'left') { const x = A.x - g, X = B.x - g, h = l.bend || 90; p = [[x, mA[1]], [x - h, mA[1]], [X - h, mB[1]], [X, mB[1]]];}
+    else if (S === 'wrap') { const x = A.x + A.w + g, X = B.x + B.w + g, h = l.bend || 120; p = [[x, mA[1]], [x + h, mA[1]], [X + h, mB[1]], [X, mB[1]]];}
+    else if (S === 'down') { const s = mB[1] > mA[1] ? 1 : -1, y = mA[1] + s * (A.h / 2 + g + (l.pa ?? (s > 0 ? under(l.A) : 0))), Y = mB[1] - s * (B.h / 2 + g + (l.pb ?? (s < 0 ? under(l.B) : 0))), h = (Y - y) * 0.5; p = [[mA[0], y], [mA[0], y + h], [mB[0], Y - h], [mB[0], Y]];}
+    else { const s = mB[0] > mA[0] ? 1 : -1, x = mA[0] + s * (A.w / 2 + g), X = mB[0] - s * (B.w / 2 + g), h = (X - x) * 0.5; p = [[x, mA[1]], [x + h, mA[1]], [X - h, mB[1]], [X, mB[1]]];}
+    return p;
+};
 class Wire extends Node { // a line glued to two things, with dots that travel along it
   l; constructor(p) { const {l, ...r} = p; super(r); this.l = l;}
                      draw(c) {
     const l = this.l, T = clock(), k = easeInOutCubic(prog(T, l.on, l.d)); if (k <= 0) return; const A = rect(l.A), B = rect(l.B); let a = Math.min(A.a, B.a) * (l.off ? 1 - prog(T, l.off, 0.4) : 1); for (const [t, v] of l.dim) if (T >= t) a *= 1 - (1 - v) * prog(T, t, 0.5); if (a < 0.01) return;
-    const S = l.side, g = l.gap, mA = [A.x + A.w / 2, A.y + A.h / 2], mB = [B.x + B.w / 2, B.y + B.h / 2]; let p;
-    if (S === 'left') { const x = A.x - g, X = B.x - g, h = l.bend || 90; p = [[x, mA[1]], [x - h, mA[1]], [X - h, mB[1]], [X, mB[1]]];}
-    else if (S === 'wrap') { const x = A.x + A.w + g, X = B.x + B.w + g, h = l.bend || 120; p = [[x, mA[1]], [x + h, mA[1]], [X + h, mB[1]], [X, mB[1]]];}
-    else if (S === 'down') { const s = mB[1] > mA[1] ? 1 : -1, y = mA[1] + s * (A.h / 2 + g + (s > 0 ? l.pa ?? under(l.A) : 0)), Y = mB[1] - s * (B.h / 2 + g + (s < 0 ? l.pb ?? under(l.B) : 0)), h = (Y - y) * 0.5; p = [[mA[0], y], [mA[0], y + h], [mB[0], Y - h], [mB[0], Y]];}
-    else { const s = mB[0] > mA[0] ? 1 : -1, x = mA[0] + s * (A.w / 2 + g), X = mB[0] - s * (B.w / 2 + g), h = (X - x) * 0.5; p = [[x, mA[1]], [x + h, mA[1]], [X - h, mB[1]], [X, mB[1]]];}
+    const p = path(l, A, B);
     const Q = (u) => { const v = 1 - u; return [0, 1].map((i) => v ** 3 * p[0][i] + 3 * v * v * u * p[1][i] + 3 * v * u * u * p[2][i] + u ** 3 * p[3][i]);};
     const part = (u, w, col, lw) => { c.beginPath(); for (let i = 0; i <= 30; i++) { const [x, y] = Q(u + ((w - u) * i) / 30); i ? c.lineTo(x, y) : c.moveTo(x, y);} c.strokeStyle = col; c.lineWidth = lw; c.stroke();};
     faded(c, a, () => { c.lineCap = c.lineJoin = 'round'; c.setLineDash(l.dash || []); part(0, k, l.col, 3); c.setLineDash([]);
       if (l.arrow) { const [x, y] = Q(k), [u, w] = Q(Math.max(0, k - 0.05)), r = Math.atan2(y - w, x - u); c.beginPath(); for (const s of [-1, 1]) { c.moveTo(x, y); c.lineTo(x - 14 * Math.cos(r + s * 0.5), y - 14 * Math.sin(r + s * 0.5));} c.strokeStyle = l.col; c.lineWidth = 3; c.stroke();}
       const dot = (u, col, s = 1) => { const [x, y] = Q(u); c.beginPath(); c.arc(x, y, 9 * s, 0, 7); c.fillStyle = col; c.fill();};
       for (const [t, col, back, d = 1] of l.dots) { const u = prog(T, t, d), z = prog(T, t + d + 0.1, 0.7); if (u <= 0 || z >= 1) continue; const e = easeInOutCubic(u), f = easeInOutCubic(z); back ? part(1 - e, 1 - f, col, 4.5) : part(f, e, col, 4.5); if (u < 1) dot(back ? 1 - e : e, col, Math.min(1, Math.sin(u * Math.PI) * 3));}
-      for (const f of l.flow) { if (T < f.on || calm) continue; const n = f.n || 3, v = f.v || 0.45; for (let i = -n; i <= Math.ceil((T - f.on) * v * n); i++) { const s = f.on + i / (v * n), u = (T - s) * v; if (i < 0 || u <= 0 || u >= 1 || (f.off && s > f.off)) continue; dot(f.back ? 1 - u : u, f.col, 0.85 * Math.min(1, Math.sin(u * Math.PI) * 4));}}});
+      for (const f of l.flow) { if (T < f.on || isCalm()) continue; const n = f.n || 3, v = f.v || 0.45; for (let i = -n; i <= Math.ceil((T - f.on) * v * n); i++) { const s = f.on + i / (v * n), u = (T - s) * v; if (i < 0 || u <= 0 || u >= 1 || (f.off && s > f.off)) continue; dot(f.back ? 1 - u : u, f.col, 0.85 * Math.min(1, Math.sin(u * Math.PI) * 4));}}});
 }
 }
 class World extends Node { cam; mid; constructor(p) { const {cam, mid, ...r} = p; super(r); this.cam = cam; this.mid = mid; const v = (k) => now(cam, k, clock()); this.scale(() => v('w')); this.position(() => [mid[0] - v('x') * v('w'), mid[1] - v('y') * v('w')]);}}
@@ -125,7 +130,7 @@ class Glass extends Node {
     if (veil > 0) faded(c, 0.88 * veil * veil * (3 - 2 * veil), () => { c.fillStyle = BG; c.fillRect(-9, -9, W + 18, H + 18);});
     edge(top, 1); edge(low, -1); text(c, kicker, x0, wide ? 28 : 50, 21, GREY);
     heads.forEach(([t, a, b, col], i) => { const e = heads[i + 1] ? heads[i + 1][0] - 0.3 : 1e9; if (T < t || T > e + 0.6) return; let X = x0; c.font = `700 46px ${MONO}`;
-      [[a, INK], [b, col]].forEach(([s, k], j) => { if (!s) return; const y = wide || !j ? (wide ? 72 : 100) : 156, u = easeOutCubic(prog(T, t + j * 0.18, calm ? 0.01 : 0.6)), z = easeInOutCubic(prog(T, e + j * 0.05, calm ? 0.01 : 0.35)); c.save(); c.beginPath(); c.rect(X - 4, y - 31, W, 62); c.clip(); text(c, s, X, y + 62 * (1 - u) - 62 * z, 46, k, 'left', 700); c.restore(); if (wide) { c.font = `700 46px ${MONO}`; X += c.measureText(s + ' ').width;}});});
+      [[a, INK], [b, col]].forEach(([s, k], j) => { if (!s) return; const y = wide || !j ? (wide ? 72 : 100) : 156, u = easeOutCubic(prog(T, t + j * 0.18, isCalm() ? 0.01 : 0.6)), z = easeInOutCubic(prog(T, e + j * 0.05, isCalm() ? 0.01 : 0.35)); c.save(); c.beginPath(); c.rect(X - 4, y - 31, W, 62); c.clip(); text(c, s, X, y + 62 * (1 - u) - 62 * z, 46, k, 'left', 700); c.restore(); if (wide) { c.font = `700 46px ${MONO}`; X += c.measureText(s + ' ').width;}});});
     if (plain()) { let i = -1; caps.forEach((z, n) => { if (T >= z[0] - 0.08) i = n;}); if (i < 0) return; c.font = `500 27px ${SANS}`; const L = ['']; for (const w of caps[i][1].split(' ')) { const n = (L[L.length - 1] + ' ' + w).trim(); if (c.measureText(n).width > (wide ? 1100 : 620)) L.push(w); else L[L.length - 1] = n;}
       if (L.length === 2) { const w = caps[i][1].split(' '); let bt = 1e9, bi = 1; for (let n = 1; n < w.length; n++) { const m = Math.max(c.measureText(w.slice(0, n).join(' ')).width, c.measureText(w.slice(n).join(' ')).width); if (m < bt) { bt = m; bi = n;}} L[0] = w.slice(0, bi).join(' '); L[1] = w.slice(bi).join(' ');}
       const y = wide ? [676, 658, 640][Math.min(2, L.length - 1)] : 1140 + (L.length < 3 ? 14 : L.length > 3 ? -10 : 0); L.forEach((s, n) => text(c, s, W / 2, y + n * (wide ? 36 : 37), 27, '#c9c9ce', 'center', 500, SANS));}
@@ -136,7 +141,7 @@ class Glass extends Node {
 function Story(wide) {
   const I = {}, order = [], links = [], cam = {from: {x: 0, y: 0, w: 1}, track: {}, end: null};
   const list = (i) => (Array.isArray(i) ? i.flat(9) : [i]), get = (i) => { if (!I[i]) throw Error('nothing is called ' + i); return I[i];};
-  const push = (o, t, d, v, ease) => { t = Math.max(0, t); if (calm) d = Math.min(d, 0.01); const far = Math.hypot((v.x ?? o.end.x) - o.end.x, (v.y ?? o.end.y) - o.end.y);
+  const push = (o, t, d, v, ease) => { t = Math.max(0, t); if (isCalm()) d = Math.min(d, 0.01); const far = Math.hypot((v.x ?? o.end.x) - o.end.x, (v.y ?? o.end.y) - o.end.y);
     for (const k in v) { const by = v[k] - o.end[k]; if (!NUM.includes(k)) throw Error('cannot move ' + k); if (Math.abs(by) < 1e-9) continue; const fly = o !== cam && far > 100 && (k === 'x' || k === 'y') && d > 0.1; (o.track[k] ||= []).push({t, d: d * (fly ? 1.25 : k === 'a' ? 0.7 : k === 'hot' ? 1.2 : 1), by, e: ease || (fly ? soft : easeInOutCubic), far: fly, up: k === 'a' && o.end[k] < 0.02 && by > 0}); o.end[k] = v[k];}};
   const s = {
     I, order, links, cam, wide, heads: [], list,
@@ -200,6 +205,14 @@ return {
       if (!o.glass) r = [(r[0] - c.x) * c.z + M[0], (r[1] - c.y) * c.z + M[1], r[2] * c.z, r[3] * c.z]; const [x, y, W, H] = r; if (!W || !H) continue; if (x + W < 0 || x > S.W || y + H < 60 || y > V[3] + 20) continue;
       if (!o.glass && (x < V[0] - 1 || y < V[1] - 1 || x + W > V[2] + 1 || y + H > V[3] + 1)) out.push(`cut ${o.id} "${String(str).slice(0, 14)}" ${[x, y, x + W, y + H].map(Math.round)}`); if (str && o.f * (o.glass ? 1 : c.z) < (w ? 15 : 17)) out.push(`small ${o.id} ${(o.f * c.z).toFixed(0)}`); B.push({o, r, z: v.a});}
     for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) { const a = B[i], b = B[j]; if (a.o.free || b.o.free || a.o.kind === 'frame' || b.o.kind === 'frame') continue; const ox = Math.min(a.r[0] + a.r[2], b.r[0] + b.r[2]) - Math.max(a.r[0], b.r[0]), oy = Math.min(a.r[1] + a.r[3], b.r[1] + b.r[3]) - Math.max(a.r[1], b.r[1]); if (a.r.every((v, n) => Math.abs(v - b.r[n]) < 2)) continue; if (ox > 4 && oy > 4) out.push(`over ${a.o.id} + ${b.o.id} ${Math.round(ox)}x${Math.round(oy)}`);}
+    // words against everything else: half across an outline, or with a line running through them. An icon's name counts as words
+    const T = B.flatMap(({o, r}) => { if (o.free) return []; if (o.kind === 'label') return [[o, r, 0]]; const n = o.say.reduce((v, q) => (t >= q[0] ? q[1] : v), o.s); if (o.kind !== 'icon' || typeof n !== 'string' || !n) return []; const v = at(o), L = n.split('\n'); ctx.font = `${o.bold} ${o.f}px ${MONO}`; const tw = Math.max(...L.map((l) => ctx.measureText(l).width)), th = L.length * o.f * 1.1, y = v.y + v.w * 0.5 + (o.ly ?? 24); return [[o, [(v.x - tw / 2 - c.x) * c.z + M[0], (y - th / 2 - c.y) * c.z + M[1], tw * c.z, th * c.z], 1]];});
+    const hit = ([x, y, W, H], [u, v, K, J], m) => Math.min(x + W, u + K) - Math.max(x, u) > m && Math.min(y + H, v + J) - Math.max(y, v) > m, inside = ([x, y, W, H], [u, v, K, J]) => x >= u - 1 && x + W <= u + K + 1 && y >= v - 1 && y + H <= v + J + 1;
+    for (const [o, r, icon] of T) { const name = `${o.id} "${String(o.s).replace(/\n/g, ' ').slice(0, 18)}"`;
+      for (const b of B) { if (b.o === o || b.o.free || b.o.kind === 'label') continue; const q = b.o.kind === 'icon' ? (({x, y, w}) => [(x - w / 2 - c.x) * c.z + M[0], (y - w / 2 - c.y) * c.z + M[1], w * c.z, w * c.z])(at(b.o)) : b.r; if (hit(r, q, 3) && !inside(r, q)) out.push(`edge ${name} + ${b.o.id}`);}
+      for (const [p, q] of T) if (p !== o && p.id > o.id && hit(r, q, 4)) out.push(`edge ${name} + ${p.id}`);
+      for (const l of S.links) { if (t < l.on + l.d || (l.off && t > l.off) || Math.min(at(l.A).a, at(l.B).a) < 0.45 || l.dim.some(([z, v]) => t >= z && v < 0.45)) continue; const p = path(l, rect(l.A), rect(l.B)); let n = 0; for (let i = 1; i < 40; i++) { const u = i / 40, v = 1 - u, [X, Y] = [0, 1].map((k) => (v ** 3 * p[0][k] + 3 * v * v * u * p[1][k] + 3 * v * u * u * p[2][k] + u ** 3 * p[3][k] - [c.x, c.y][k]) * c.z + M[k]); if (X > r[0] + 2 && X < r[0] + r[2] - 2 && Y > r[1] + 4 && Y < r[1] + r[3] - 4) n++;} if (n) out.push(`line ${name} + ${l.id}`);}}
+    for (const a of B) { if (a.o.kind !== 'frame' || a.o.free) continue; for (const b of B) if (b !== a && !b.o.free && !['label', 'frame'].includes(b.o.kind) && hit(b.r, a.r, 4) && !inside(b.r, a.r) && !inside(a.r, b.r)) out.push(`half ${b.o.id} + ${a.o.id}`);}
     return out;},
 };
 };
@@ -245,8 +258,8 @@ window.DEBoard = class {
 
   /* ---- what the player asks for ---- */
   play(i, voice) { this.until = null; this.back = null; this.t = this.starts[i]; this.go(voice); }                    // from step i to the end
-  run(i) { this.until = this.starts[i + 1] ?? this.d; this.back = null; this.t = calm ? this.until - 0.4 : this.starts[i]; this.go(false); }   // step i, without sound, then rest
-  clip([a, b]) { const m = (at) => at ? this.v.q[at[0]][at[1]] - LEAD : this.d - 0.3; if (this.back == null) this.back = this.t; this.until = m(b); this.t = calm ? this.until - 0.4 : m(a); this.go(false); }   // one moment of the lesson; without b, to the end
+  run(i) { this.until = this.starts[i + 1] ?? this.d; this.back = null; this.t = isCalm() ? this.until - 0.4 : this.starts[i]; this.go(false); }   // step i, without sound, then rest
+  clip([a, b]) { const m = (at) => at ? this.v.q[at[0]][at[1]] - LEAD : this.d - 0.3; if (this.back == null) this.back = this.t; this.until = m(b); this.t = isCalm() ? this.until - 0.4 : m(a); this.go(false); }   // one moment of the lesson; without b, to the end
   resume(voice) { if (this.back != null) { this.t = this.back; this.back = null; } this.until = null; this.go(voice); }
   hold() { this.moving = false; this.want = false; this.au.pause(); this.dirty = true; }
   seek(t) { this.t = clamp(0, this.d, t); this.back = null; if (this.until != null) this.moving = false; this.started = true; if (this.voice && this.sound) this.au.currentTime = Math.min(this.t, this.d - 0.02); this.dirty = true; this.tell(); }
@@ -307,11 +320,11 @@ window.DEBoard = class {
       try {
         const board = createBoard(), s = storyOf(L, v, wide), seen = new Set(); await board.open(cv, s, v, wide, placeOf(L));
         let before = [];
-        for (let t = 0.5; t < v.d; t += 1) {   // still too long a second later: not just a box on its way to its full size
-          board.paint(t); const long = board.lint(t).filter(x => x.startsWith('long'));
+        for (let t = 0.5; t < v.d; t += 1) {   // still there a second later: not just something on its way to its place
+          board.paint(t); const long = board.lint(t).filter(x => /^(long|edge|line|half)/.test(x)).map(x => x.replace(/ \d+x\d+$/, ''));
           long.filter(x => before.includes(x)).forEach(x => seen.add(x)); before = long;
         }
-        seen.forEach(x => say(`${wide ? 'computer' : 'phone'}: text too long for its box, ${x.slice(5)}`));
+        seen.forEach(x => say(`${wide ? 'computer' : 'phone'}: ${{ long: 'text too long for its box', edge: 'words lie across an outline', line: 'a line runs through words', half: 'half inside a frame' }[x.slice(0, 4)]}, ${x.slice(5)}`));
       } catch (e) { say(`${wide ? 'computer' : 'phone'}: ${e.message}`); }
     }
     errors.slice(had).forEach(say);

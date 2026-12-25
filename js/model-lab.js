@@ -6,7 +6,7 @@
    review schedule. Registers itself in window.DE_LABS; js/app.js mounts it. */
 (function () {
   'use strict';
-  const ALL = window.DE_MODELS, byId = Object.fromEntries(ALL.map(x => [x.id, x])), CALM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ALL = window.DE_MODELS, byId = Object.fromEntries(ALL.map(x => [x.id, x])), CALM = () => window.DEMotion.calm();
   let S = null, api = null;
   const $ = s => S.root.querySelector(s), $$ = s => [...S.root.querySelectorAll(s)], esc = s => api.esc(s);
   const cards = () => api.store.get('modelCards', {}), isDue = k => k && k.due <= Date.now();

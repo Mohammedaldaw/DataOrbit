@@ -39,7 +39,7 @@
     S.log.push([x, ok]); keep(S.i + 1);
     $('.mx-why').innerHTML = `<p><b>${ok ? 'Yes.' : 'Not quite.'}</b> ${x.why(p)}</p>${x.sql ? proof(x.sql) : ''}<div class="sq-acts"><button class="btn primary" data-a="next">${S.i === S.keys.length - 1 ? 'See my result' : 'Next'}</button><a class="btn" href="${x.href}">${esc(x.from)}</a></div>`;
     const n = $('[data-a="next"]'); n.onclick = () => { S.i++; if (S.i < S.keys.length) show(); else finish(); }; n.focus({ preventScroll: true });
-    $('.mx-why').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    $('.mx-why').scrollIntoView({ block: 'nearest', behavior: window.DEMotion.calm() ? 'auto' : 'smooth' });
   }
   // what both queries return, on the rows of the SQL lab or, when they agree there, on its second set
   function proof(c) {
