@@ -2,6 +2,7 @@
 
    DE_PARTS     the parts in order: [id, title, what it is about in one line]
    DE_OUTLINE   lesson id -> [group inside its part, the question it answers, tools you meet for it]
+   DE_TOOLS     the same tools sorted by the job they do: [job, tools]. The page "Find by tool" shows them in this order
    Tools are examples people really use for the job; search finds a lesson by them too. Every lesson needs an entry
    (tools/validate.js checks it). Titles and order live in the lesson itself. */
 (function () {
@@ -16,6 +17,22 @@
     ['ai-foundations', 'AI and LLMs', 'How a language model works, and how to build something useful with one'],
     ['quality', 'Data you can trust', 'How to catch bad data, and who may see what'],
     ['interviews', 'Interview practice', 'How to answer well, with a full example of each kind of question']
+  ];
+  window.DE_TOOLS = [
+    ['Databases', ['Postgres', 'MySQL', 'SQL Server', 'Oracle', 'MongoDB', 'Cassandra', 'DynamoDB', 'Redis', 'Neo4j']],
+    ['Warehouses', ['Snowflake', 'BigQuery', 'Redshift', 'Databricks', 'ClickHouse', 'Teradata']],
+    ['Lakes and file formats', ['Amazon S3', 'Parquet', 'ORC', 'Iceberg', 'Delta Lake', 'Hudi']],
+    ['Working with data', ['SQL', 'SQL MERGE', 'EXPLAIN', 'Python', 'Spark']],
+    ['Getting data in', ['Airbyte', 'Fivetran', 'dlt', 'REST', 'Debezium', 'Informatica']],
+    ['Building tables and running jobs', ['dbt', 'dbt snapshots', 'AutomateDV', 'Airflow', 'Dagster', 'Prefect', 'Git']],
+    ['Streaming', ['Kafka', 'Confluent', 'Redpanda', 'Kafka Streams', 'Flink', 'Spark Structured Streaming']],
+    ['Reports and metrics', ['Power BI', 'Tableau', 'LookML', 'Cube', 'dbt Semantic Layer', 'Cognos']],
+    ['Quality and access', ['dbt tests', 'Great Expectations', 'Soda', 'Unity Catalog', 'Apache Ranger']],
+    ['AI you talk to', ['ChatGPT', 'Claude', 'Gemini', 'Llama', 'OpenAI API', 'Claude API', 'Claude Code', 'GitHub Copilot', 'Cursor']],
+    ['Building with AI', ['LangChain', 'LlamaIndex', 'LangGraph', 'MCP', 'pgvector', 'FAISS', 'Qdrant', 'Pinecone']],
+    ['Training and running models', ['PyTorch', 'scikit-learn', 'XGBoost', 'Hugging Face', 'Hugging Face Transformers', 'Hugging Face TRL', 'tiktoken', 'DeepSpeed', 'vLLM', 'Ollama', 'LM Studio', 'llama.cpp']],
+    ['Testing and watching models', ['Langfuse', 'Promptfoo', 'Ragas', 'MLflow', 'Feast', 'Amazon SageMaker']],
+    ['Where it started', ['COBOL', 'IMS', 'Hadoop', 'HDFS', 'MapReduce', 'Hadoop MapReduce', 'Hive']]
   ];
   window.DE_OUTLINE = {
     'de-lifecycle': ['The big picture', 'What happens to an order after the customer pays?', ['Postgres', 'Airbyte', 'Airflow', 'dbt', 'Snowflake']],

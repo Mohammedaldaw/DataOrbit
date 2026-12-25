@@ -32,7 +32,8 @@ The canonical layout. Anything outside it is either an entry point listed here o
 |---|---|---|
 | Lessons for an existing module | Append to the module's file; a batch of new lessons goes in the next numbered file (`foundations3.js` after `foundations2.js`). Files today run about 500 to 800 lines | Module id, lowercase |
 | Lessons for a new module | `js/lessons/<module>.js`, plus a cluster, colour and row in the concept map | Module id with hyphens: `ai-foundations` |
-| A lesson's group, question and tools on the Learn page | `js/lessons/outline.js` | Lesson id |
+| A lesson's group, question and tools on the Learn page, and the job of a new tool (`DE_TOOLS`) | `js/lessons/outline.js` | Lesson id |
+| The logo of a tool | `js/tool-icons.js` | Tool name, as in `DE_TOOLS` |
 | Narration | `js/lessons/story-<module>.js` for the original modules; `story-added.js` for lessons in later files (`foundations3.js`, `ai-foundations.js`, `interviews.js`, `history.js`) | `story-` prefix |
 | Storyboards of board lessons | `js/lessons/board-<module>.js`, next numbered file when it passes about 100 KB. New ones use `board-kit.js` | `board-` prefix |
 | "Try it" controls and sources | `js/lessons/extras-<module>.js` | `extras-` prefix |

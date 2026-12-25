@@ -219,7 +219,7 @@
     for (const theme of opts.themes) {
       document.documentElement.dataset.theme = theme;
       const labs = window.DE_SQL ? ['#/practice', '#/practice/sql', '#/practice/sql/free', '#/practice/sql/fan-out'] : [];
-      for (const route of ['#/', '#/cheatsheet', '#/map', '#/review', '#/review/interview/modeling', '#/favorites', '#/progress', ...labs]) { location.hash = route; await sleep(150); all.push(...page(`${theme} ${route}`)); }
+      for (const route of ['#/', '#/cheatsheet', '#/map', '#/review', '#/review/interview/modeling', '#/favorites', '#/tools', '#/learn/history', '#/progress', ...labs]) { location.hash = route; await sleep(150); all.push(...page(`${theme} ${route}`)); }
       // search results under the header box
       if (window.DEFind) { const q = document.getElementById('q'); q.value = 'partition'; q.oninput(); await sleep(60); all.push(...page(`${theme} search`)); q.value = ''; q.oninput(); }
       // the SQL lab: every step of a finished query

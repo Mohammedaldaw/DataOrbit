@@ -11,6 +11,13 @@ window.DEValidate = async function (module) {
   const O = window.DE_OUTLINE, parts = new Set(window.DE_PARTS.map(p => p[0]));
   L.forEach(l => { const o = O[l.id]; if (!o || typeof o[0] !== 'string' || !/\?$/.test(o[1] || '') || !Array.isArray(o[2])) problems.push(`${l.id}: no complete entry in js/lessons/outline.js`); if (!parts.has(l.module)) problems.push(`${l.id}: unknown part ${l.module}`); });
   if (!module) Object.keys(O).forEach(id => { if (!L.some(l => l.id === id)) problems.push(`js/lessons/outline.js: no lesson ${id}`); });
+  // the page "Find by tool" sorts the tools by their job: every tool has one place there, and nothing is listed without a lesson
+  if (!module) {
+    const used = new Set(L.flatMap(l => (O[l.id] || [])[2] || [])), listed = window.DE_TOOLS.flatMap(g => g[1]);
+    used.forEach(x => { if (!listed.includes(x)) problems.push(`js/lessons/outline.js: DE_TOOLS has no place for ${x}`); });
+    listed.forEach(x => { if (!window.DEToolIcon(x, 20)) problems.push(`js/tool-icons.js: no logo or icon for ${x}`); });
+    listed.forEach((x, i) => { if (!used.has(x)) problems.push(`js/lessons/outline.js: no lesson names the tool ${x}`); if (listed.indexOf(x) !== i) problems.push(`js/lessons/outline.js: ${x} is in DE_TOOLS twice`); });
+  }
   for (const l of L) if (l.view === 'board') problems.push(...await window.DEBoard.audit(l));
   for (const l of L) {
     const all = [...(l.nodes || []), ...(l.edges || []), ...(l.tables || []), ...(l.zones || [])];

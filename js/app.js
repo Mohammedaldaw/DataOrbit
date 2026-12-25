@@ -242,18 +242,18 @@
     window.DEFind.attach($('#q'), { LESSONS, T, esc, icon });
   }
 
-  // one lesson as a row: its number or tick, its name, the question it answers, the tools you meet
-  function row(l, n) {
-    const ok = done.has(l.id), fav = favs.has(l.id);
-    return `<li class="ls${ok ? ' is-done' : ''}"><a class="ls-link" href="#/lesson/${l.id}"><span class="ls-n"${ok ? ' role="img" aria-label="Finished"' : ' aria-hidden="true"'}>${ok ? icon('check', 14) : n}</span>
-      <span><b>${esc(T(l.title))}</b><span class="ls-ask">${esc(l.ask)}</span>${l.tools.length ? `<small class="ls-tools">${l.tools.map(esc).join(' · ')}</small>` : ''}</span></a>
+  const TICK = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.6 4.5L19 7.5"/></svg>';
+  // one lesson as a row: its number or tick, its name, the question it answers, the tools you meet (or the part it is in)
+  function row(l, n, part) {
+    const ok = done.has(l.id), fav = favs.has(l.id), small = part ? T(MODULES.find(m => m.id === l.module).title) : l.tools.join(' · ');
+    return `<li class="ls${ok ? ' is-done' : ''}"><a class="ls-link" href="#/lesson/${l.id}"><span class="ls-n"${ok ? ' role="img" aria-label="Finished"' : ' aria-hidden="true"'}>${ok ? TICK : n}</span>
+      <span><b>${esc(T(l.title))}</b><span class="ls-ask">${esc(l.ask)}</span>${small ? `<small class="ls-tools">${esc(small)}</small>` : ''}</span></a>
       <button class="fav-btn${fav ? ' on' : ''}" data-fav="${l.id}" aria-pressed="${fav}" aria-label="Favorite ${esc(T(l.title))}">${star(fav)}</button></li>`;
   }
-  // the rows of one part, under small headings where the part has them
-  function rows(ls) {
-    let out = '', g = null;
-    ls.forEach((l, i) => { if (l.group !== g) { out += `${g === null ? '' : '</ol>'}${l.group ? `<h3>${esc(l.group)}</h3>` : ''}<ol class="lss">`; g = l.group; } out += row(l, i + 1); });
-    return out + '</ol>';
+  // the lessons of one part: a panel for each of its groups, next to each other
+  function panels(ls) {
+    const groups = []; ls.forEach((l, i) => { const g = groups[groups.length - 1]; g && g.name === l.group ? g.rows.push(row(l, i + 1)) : groups.push({ name: l.group, rows: [row(l, i + 1)] }); });
+    return `<div class="grps">${groups.map(g => `<section class="grp">${g.name ? `<h2>${esc(g.name)}</h2>` : ''}<ol class="lss">${g.rows.join('')}</ol></section>`).join('')}</div>`;
   }
   function wireFavs(after) {
     document.querySelectorAll('[data-fav]').forEach(b => b.onclick = e => {
@@ -265,51 +265,76 @@
   }
 
   /* ---------- pages ---------- */
-  const homeTabs = on => `<nav class="rev-modes home-tabs" aria-label="Which lessons">${[['', 'All lessons'], ['tools', 'By tool'], ['favorites', t('favorites')]].map(([h, name]) => `<a href="#/${h}"${on === h ? ' class="on" aria-current="page"' : ''}>${name}${h === 'favorites' && favs.size ? ` <span class="count">${favs.size}</span>` : ''}</a>`).join('')}</nav>`;
+  // The Learn pages share one frame: every part, the tools and the favorites stay in a list at the side, the choice fills the rest.
+  // On a phone the list folds into one button.
+  function learnPage(on, body, above) {
+    const fin = LESSONS.filter(l => done.has(l.id)).length;
+    const item = (href, id, mark, label, end) => `<a href="${href}"${on === id ? ' class="on" aria-current="page"' : ''}><span class="sd-n" aria-hidden="true">${mark}</span><span>${esc(label)}</span>${end ? `<small>${end}</small>` : ''}</a>`;
+    view.innerHTML = header('learn') + `<main class="home learn" id="main" tabindex="-1">${above || ''}<div class="learn-in">
+      <nav class="side" aria-label="Lessons"><button class="side-btn" aria-expanded="false" aria-controls="sideList"><span>All parts, tools and favorites</span>${icon('down', 18)}</button>
+        <div class="side-list" id="sideList">${MODULES.map(m => {
+          const ls = LESSONS.filter(l => l.module === m.id), n = ls.filter(l => done.has(l.id)).length;
+          return item(`#/learn/${m.id}`, m.id, n === ls.length ? TICK : +m.n, T(m.title), n ? `${n} of ${ls.length}` : ls.length);
+        }).join('')}<hr>${item('#/tools', 'tools', icon('search', 16), 'Find by tool')}${item('#/favorites', 'favorites', star(false), t('favorites'), favs.size || '')}
+          <div class="side-prog"><span>${fin} of ${LESSONS.length} lessons finished</span><div class="prog"><i style="width:${fin / LESSONS.length * 100}%"></i></div></div></div></nav>
+      <div class="learn-body">${body}</div></div></main>`;
+    wireHeader();
+    const b = $('.side-btn'); b.onclick = () => b.setAttribute('aria-expanded', b.parentElement.classList.toggle('open'));
+  }
   // what js/coach.js and js/progress.js work with
   const ctx = () => ({ store, LESSONS, MODULES, byId, T, esc, rich, icon, toast, mastery, due: reviewQueue().due.length + labsDue().length });
   // The top of the home page: a welcome the first time, then today's list
   function todayHtml(plan) {
     if (!plan) {
       const first = LESSONS[0];
-      return `<section class="today"><h2>Learn data engineering by doing it</h2><p class="today-lead">Watch an idea work, break it in a lab, then prove that you still know it next week.</p>
+      return `<section class="today is-new"><div><h2>Learn data engineering by doing it</h2><p class="today-lead">Watch an idea work, break it in a lab, then prove that you still know it next week.</p></div>
         <div class="rev-actions"><a class="btn primary big" href="#/lesson/${first.id}">${PLAY_SVG} Start: <span>${esc(T(first.title))}</span></a><a class="btn big" href="#/practice/mix">I know some of this, test me</a></div></section>`;
     }
     const go = plan.find(x => !x.done), save = done.size >= 5 && Date.now() - store.get('savedAt', 0) > 30 * 864e5;
-    return `<section class="today"><h2>Today</h2><ul class="today-list">${plan.map(x => `<li><a href="${x.href}" class="${x.done ? 'done' : ''}"><span class="tick" aria-hidden="true">${x.done ? icon('check', 14) : ''}</span><span><b>${esc(x.title)}</b><small>${esc(x.done ? 'Done' : x.why)}</small></span></a></li>`).join('')}</ul>
-      <div class="rev-actions">${go ? `<a class="btn primary big" href="${go.href}">${PLAY_SVG} <span>${esc(go.title)}</span></a>` : '<p class="today-done">That was today\'s list.</p><button class="btn" id="moreToday">Give me another round</button>'}</div>
+    return `<section class="today has-list"><h2>Today</h2><ul class="today-list">${plan.map(x => `<li><a href="${x.href}" class="${x.done ? 'done' : ''}"><span class="tick" aria-hidden="true">${x.done ? TICK : ''}</span><span><b>${esc(x.title)}</b><small>${esc(x.done ? 'Done' : x.why)}</small></span></a></li>`).join('')}</ul>
+      <div class="rev-actions">${go ? `<a class="btn primary" href="${go.href}" aria-label="Start: ${esc(go.title)}">${PLAY_SVG} Start</a>` : '<p class="today-done">That was today\'s list.</p><button class="btn" id="moreToday">Give me another round</button>'}</div>
       ${save ? '<p class="today-save">Your progress is only in this browser. <a href="#/progress">Save a copy</a></p>' : ''}</section>`;
   }
-  function renderHome() {
-    stopPlayer(); setTitle('');
-    const plan = window.DECoach.plan(ctx());
-    const fin = LESSONS.filter(l => done.has(l.id)).length, at = store.get('partOpen', '') || (LESSONS.find(l => !done.has(l.id)) || LESSONS[0]).module;
-    view.innerHTML = header('learn') + `
-    <main class="home learn" id="main" tabindex="-1">
-      <h1 class="sr-only">DataOrbit</h1>
-      ${todayHtml(plan)}
-      <div class="home-bar">${homeTabs('')}
-        <div class="home-prog"><span>${fin} of ${LESSONS.length}</span><div class="prog"><i style="width:${fin / LESSONS.length * 100}%"></i></div></div>
-      </div>
-      ${MODULES.map(m => {
-        const ls = LESSONS.filter(l => l.module === m.id), n = ls.filter(l => done.has(l.id)).length;
-        const tools = [...new Set([0, 1, 2, 3, 4, 5].flatMap(i => ls.map(l => l.tools[i]).filter(Boolean)))];   // the main tool of every lesson first
-        return ls.length ? `<details class="part${n === ls.length ? ' is-done' : ''}" id="mod-${m.id}" name="part"${m.id === at ? ' open' : ''}><summary><span class="part-n">${n === ls.length ? icon('check', 18) : +m.n}</span>
-          <span class="part-t"><h2>${esc(T(m.title))}</h2><span>${esc(m.about)}</span>${tools.length ? `<small class="ls-tools">${tools.slice(0, 7).map(esc).join(' · ')}</small>` : ''}</span><small class="part-c">${n ? `${n} of ${ls.length}` : `${ls.length} lessons`}</small></summary>${rows(ls)}</details>` : '';
-      }).join('')}
-    </main>`;
-    wireHeader(); wireFavs();
-    document.querySelectorAll('.part').forEach(d => d.ontoggle = () => { if (d.open) store.set('partOpen', d.id.slice(4)); });
+  // #/ opens the part you are in, #/learn/<part> any other one
+  function renderHome(part) {
+    stopPlayer();
+    const at = MODULES.find(m => m.id === part) || MODULES.find(m => m.id === store.get('partOpen', '')) || MODULES.find(m => m.id === (LESSONS.find(l => !done.has(l.id)) || LESSONS[0]).module);
+    const ls = LESSONS.filter(l => l.module === at.id), after = MODULES[MODULES.indexOf(at) + 1];
+    store.set('partOpen', at.id); setTitle(part ? T(at.title) : '');
+    learnPage(at.id, `<header class="lp-head"><h1>${esc(T(at.title))}</h1><p>${esc(at.about)}</p></header>${panels(ls)}
+      ${after ? `<a class="lp-next" href="#/learn/${after.id}"><span><small>Next part</small><b>${esc(T(after.title))}</b></span>${icon('right', 20)}</a>` : `<a class="lp-next" href="#/practice"><span><small>That was the last part</small><b>Now practice it</b></span>${icon('right', 20)}</a>`}`, todayHtml(window.DECoach.plan(ctx())));
+    wireFavs();
     const more = $('#moreToday'); if (more) more.onclick = () => { window.DECoach.plan(ctx(), true); route(); };
   }
-  // the same lessons, found by the tool you have heard of
-  function renderTools() {
+  // The same lessons, found by a tool you have heard of: the tools sorted by their job, and the lessons of the chosen one next to them.
+  function renderTools(name) {
     stopPlayer(); setTitle('Lessons by tool');
     const by = new Map(); LESSONS.forEach(l => l.tools.forEach(x => by.set(x, [...(by.get(x) || []), l])));
-    const all = [...by].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
-    view.innerHTML = header('learn') + `<main class="home learn" id="main" tabindex="-1">${homeTabs('tools')}<h1 class="tl-h">Find a lesson by tool</h1><p class="pr-lead">You heard a name and want to know what it is for. The lessons explain the idea behind the tool.</p>
-      <dl class="tl">${all.map(([x, ls]) => `<div><dt>${esc(x)}</dt><dd>${ls.map(l => `<a href="#/lesson/${l.id}">${esc(T(l.title))}</a>`).join('')}</dd></div>`).join('')}</dl></main>`;
-    wireHeader();
+    let at = by.has(name) ? name : 'Postgres';
+    const job = x => window.DE_TOOLS.find(g => g[1].includes(x))[0];
+    const lessons = () => `<h2>${window.DEToolIcon(at, 28)}<span>${esc(at)}</span></h2><p>${esc(job(at))} · ${by.get(at).length === 1 ? '1 lesson' : by.get(at).length + ' lessons'}</p><ol class="lss">${by.get(at).map((l, i) => row(l, i + 1, true)).join('')}</ol>`;
+    learnPage('tools', `<header class="lp-head"><h1>Find a lesson by tool</h1><p>Heard a name at work or in a job post? Pick it, and see which lessons explain the idea behind it.</p></header>
+      <div class="tools"><div class="tl-pick"><label class="search tl-find">${icon('search', 16)}<input id="toolQ" type="search" placeholder="Type a tool, like Kafka" aria-label="Filter the tools" autocomplete="off"></label>
+        ${window.DE_TOOLS.map(([title, xs]) => `<section class="tl-job"><h2>${esc(title)}</h2><div>${xs.map(x => `<button class="tl-tool" data-tool="${esc(x)}" aria-pressed="${x === at}">${window.DEToolIcon(x, 20)}<span>${esc(x)}</span></button>`).join('')}</div></section>`).join('')}
+        <p class="empty" id="toolNone" hidden>No lesson names that tool. The search at the top also looks inside the lessons.</p></div>
+      <section class="grp tl-at${by.has(name) ? '' : ' is-first'}" id="toolAt" aria-live="polite">${lessons()}</section></div>`);
+    const box = $('#toolAt'), q = $('#toolQ'), all = [...document.querySelectorAll('.tl-tool')];
+    const favsHere = () => wireFavs(() => { const id = document.activeElement && document.activeElement.dataset.fav; fill(); const b = id && box.querySelector(`[data-fav="${id}"]`); if (b) b.focus(); const [k, kind] = pendingToast; pendingToast = null; toast(t(k), kind); });
+    const fill = () => { box.innerHTML = lessons(); favsHere(); };
+    const pick = x => {
+      at = x; box.classList.remove('is-first'); all.forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === x)); fill();
+      here = `#/tools/${encodeURIComponent(x)}`; history.replaceState(null, '', here);   // the address keeps the choice, so Back returns to it
+      const r = box.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * .7) box.scrollIntoView({ block: 'start' });
+    };
+    all.forEach(b => b.onclick = () => pick(b.dataset.tool));
+    q.oninput = () => {
+      const w = q.value.trim().toLowerCase(); let n = 0;
+      all.forEach(b => { b.hidden = !b.dataset.tool.toLowerCase().includes(w); if (!b.hidden) n++; });
+      document.querySelectorAll('.tl-job').forEach(s => { s.hidden = !s.querySelector('.tl-tool:not([hidden])'); });
+      $('#toolNone').hidden = n > 0;
+    };
+    q.onkeydown = e => { const b = e.key === 'Enter' && all.find(x => !x.hidden); if (b) pick(b.dataset.tool); };
+    favsHere();
   }
   function renderProgress() {
     stopPlayer(); setTitle('Progress');
@@ -321,9 +346,9 @@
   function renderFavorites() {
     stopPlayer(); setTitle(t('favorites'));
     const ls = LESSONS.filter(l => favs.has(l.id));
-    view.innerHTML = header('learn') + `<main class="home learn" id="main" tabindex="-1">${homeTabs('favorites')}<section><h1 class="fav-h1">${star(true)} <span>${t('favorites')}</span></h1>
-      ${ls.length ? `<ol class="lss">${ls.map((l, i) => row(l, i + 1)).join('')}</ol>` : `<p class="empty">${t('noFav')}</p>`}</section></main>`;
-    wireHeader(); wireFavs();
+    learnPage('favorites', `<header class="lp-head"><h1>${t('favorites')}</h1><p>${ls.length ? 'The lessons you starred. Their questions also come up in Review.' : 'Press the star next to a lesson to keep it here.'}</p></header>
+      ${ls.length ? `<div class="grps"><section class="grp"><ol class="lss">${ls.map((l, i) => row(l, i + 1, true)).join('')}</ol></section></div>` : `<a class="btn primary" href="#/">Choose a lesson</a>`}`);
+    wireFavs();
   }
 
   /* ---------- trick questions (Interview tab and Review page share one card) ---------- */
@@ -497,7 +522,7 @@
     <main class="lesson" id="main" tabindex="-1">
       <div class="lesson-bar">
         <div class="lb-left">
-          <a class="btn back-btn" data-up="mod-${mod.id}" href="#/">${icon('back', 16)}<span>All lessons</span></a>
+          <a class="btn back-btn" data-up href="#/learn/${mod.id}">${icon('back', 16)}<span>${esc(T(mod.title))}</span></a>
           <h1>${esc(T(L.title))}</h1>
           <button class="fav-btn big${favs.has(L.id) ? ' on' : ''}" data-fav="${L.id}" aria-pressed="${favs.has(L.id)}" aria-label="Favorite this lesson">${star(favs.has(L.id))}</button>
           <a class="map-link" href="#/map/${L.id}" title="See how this lesson connects to everything else">${icon('dag', 14)} ${t('map')}</a>
@@ -1020,10 +1045,11 @@
     if (p[0] === 'practice' && p[1]) { const x = window.DEPractice.find(p[1], p[2]), l = (window.DE_LABS || []).find(y => y.id === p[1]); return x || l ? { href: came, label: (x || l).title } : null; }
     return null;
   }
+  const toolName = x => { try { return decodeURIComponent(x || ''); } catch (e) { return ''; } };
   function route() {
     document.documentElement.lang = 'en';
     const hash = location.hash || '#/', parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-    if (here !== null && here !== hash) { spots[here] = window.scrollY; came = here; }
+    if (here !== null && here !== hash) { spots[here] = window.scrollY; came = here; if (here === '#/') spots[`#/learn/${store.get('partOpen', '')}`] = window.scrollY; }
     const first = here === null, a = clicked; clicked = null;
     move = first || (a && !a.hasAttribute('data-up')) ? 'go' : a ? 'up' : 'history';
     const same = here === hash; here = hash;
@@ -1034,18 +1060,17 @@
     if (parts[0] === 'map') renderMap(parts[1]);
     else if (parts[0] === 'lesson' && parts[1]) renderLesson(parts[1], parts[2]);
     else if (parts[0] === 'favorites') renderFavorites();
-    else if (parts[0] === 'tools') renderTools();
+    else if (parts[0] === 'tools') renderTools(toolName(parts[1]));
     else if (parts[0] === 'cheatsheet') renderCheatsheet();
     else if (parts[0] === 'practice') renderPractice(parts[1], parts[2]);
     else if (parts[0] === 'progress') renderProgress();
     else if (parts[0] === 'review') renderReview(parts[1], parts[2]);
-    else renderHome();
+    else renderHome(parts[0] === 'learn' ? parts[1] : '');
     if (!same && move !== 'go') {
-      const sec = move === 'up' && a.dataset.up && document.getElementById(a.dataset.up);
-      if (spots[hash] != null) window.scrollTo(0, spots[hash]); else if (sec) sec.scrollIntoView();
+      if (spots[hash] != null) window.scrollTo(0, spots[hash]);
     }
     // keyboard and screen-reader users continue from the new page, not from the link that is gone
-    if (!first && !same && (!document.activeElement || document.activeElement === document.body)) { const m = $('#main'); if (m) m.focus({ preventScroll: true }); }
+    if (!first && !same && (!document.activeElement || document.activeElement === document.body)) { const m = (a && a.closest('.side') && $('.side a[aria-current]')) || $('#main'); if (m) m.focus({ preventScroll: true }); }
     if (pendingToast) { const [k, kind] = pendingToast; pendingToast = null; toast(t(k), kind); }
   }
   window.addEventListener('hashchange', route);

@@ -12,7 +12,7 @@ Order matters: each group relies on the ones before it.
 
 0. **`js/motion.js`** comes first: `DEMotion` decides if pictures move. They do unless the learner turns movement down on the Progress page; the Windows setting that switches off animation effects no longer ends a simulation at once.
 1. **Diagram engines:** `js/engine.js` (flat SVG), `js/iso.js` (isometric SVG), `js/vendor/three.min.js`, `js/vendor/gsap.min.js`, `js/scene3d.js` (3D), `js/vendor/motion-canvas.min.js` with `js/board.js` (board lessons: one black board, one recording, one clock).
-2. **`js/lessons/outline.js`:** the parts of the Learn page in order (`DE_PARTS`), and for each lesson its group, the question it answers and its tools (`DE_OUTLINE`). `tools/validate.js` fails when a lesson has no entry.
+2. **`js/lessons/outline.js`:** the parts of the Learn page in order (`DE_PARTS`), and for each lesson its group, the question it answers and its tools (`DE_OUTLINE`). `DE_TOOLS` sorts the tools by their job for the page "Find by tool", and `js/tool-icons.js` (`DEToolIcon`) has their logos. `tools/validate.js` fails when a lesson has no entry or a tool has no place or no icon.
    **Lesson data** (each starts with `window.DE_LESSONS = window.DE_LESSONS || []` and pushes lessons): `foundations.js`, `foundations2.js`, `modeling.js`, `pipelines.js`, `streaming.js`, `storage.js`, `quality-ai.js`, `foundations3.js`, `ai-foundations.js`, `interviews.js`, `history.js`.
 3. **`narrate.js`** defines the three enrichers: `DE_NARRATE`, `DE_EXTRAS`, `DE_INTERVIEW`.
 4. **Narration:** `story-*.js` call `DE_NARRATE({ lessonId: [{ en }, ...] })`, one line per step. `story-added.js` covers the lessons from step 2's later files.

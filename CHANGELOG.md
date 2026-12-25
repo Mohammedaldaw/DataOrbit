@@ -9,7 +9,7 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 - Two AI lessons: what a large language model really is, and how to run one on your own computer.
 - Two interview lessons: how to answer so they understand you, and solving a SQL question out loud.
 - Interview practice one question at a time: answer out loud, tick what you really said, read a good answer, then get the follow-up. 36 questions, also about finding a problem and about yourself. They come back on the review schedule.
-- Tools: every lesson shows the tools you meet for it, and a page lists the lessons by tool. Search finds them too.
+- Tools: every lesson shows the tools you meet for it, and "Find by tool" shows every tool with its logo, sorted by the job it does, and the lessons of the one you pick. Search finds them too.
 - Arabic captions for every lesson. Pick them next to the speed; the voice stays in English.
 - A switch on the Progress page for less movement.
 - A volume slider in every lesson. The voice now starts 30% quieter, and your choice is remembered.
@@ -43,11 +43,11 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 
 ### Changed
 - Lesson names say what you will understand, with the technical name next to them.
-- Learn shows one part at a time, each lesson with the question it answers. Lessons follow each other in an order that builds up.
+- Learn keeps every part in a list at the side and shows the chosen one next to it, so nothing hides below a long page. Each lesson stands with the question it answers. Lessons follow each other in an order that builds up.
 - The bar for going back and forward is inside the picture, and arrow keys move it five seconds. Full screen shows the picture, the captions and that bar, and nothing else.
 - Practice puts one exercise in front of you, and the labs go one step at a time.
 - "How LLMs are trained" and "Design a whole data system" are told again from the start, slower and as one story.
-- Favorites moved from the menu to a tab above the lessons, and the phone menu shows a name under every icon.
+- Favorites moved from the menu to the list next to the lessons, and the phone menu shows a name under every icon.
 - Browser tabs show the name of the page.
 - The concept map has a new layout: concepts orbit their lesson, lessons fill the whole card, and every line finds its own way around the nodes. No line runs through a node any more, and lines cross half as often.
 - Renamed the course from DE Academy to **DataOrbit**: new name and orbit mark in the app, favicon, Windows launcher, container and Kubernetes resources. Saved progress is kept.
