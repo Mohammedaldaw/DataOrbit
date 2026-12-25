@@ -509,7 +509,7 @@ svg.iso.dimmed .node:not(.focus), svg.iso.dimmed .edge:not(.focus), svg.iso.dimm
 .side-list a { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 10px; align-items: center; min-height: 40px; padding: 4px 12px 4px 8px; border-radius: 10px; color: var(--ink-2); font-weight: 500; transition: background .15s, color .15s; }
 .side-list a:hover { background: var(--panel); color: var(--ink); } .side-list a:focus-visible { outline-offset: -3px; }
 .side-list a.on { background: var(--accent-soft); color: var(--ink); font-weight: 600; } .side-list small { color: var(--ink-3); font-size: 12.5px; font-weight: 500; white-space: nowrap; } .side-list .on small { color: var(--ink-2); }
-.sd-n { display: grid; place-items: center; color: var(--ink-3); font-size: 13px; font-weight: 600; } .on .sd-n { color: var(--accent); }
+.sd-n { display: grid; place-items: center; color: var(--ink-3); font-size: 13px; font-weight: 600; } .on .sd-n { color: var(--ink); }
 .side-prog { margin: 12px 12px 4px 8px; color: var(--ink-3); font-size: 12.5px; } .side-prog .prog { margin-top: 8px; }
 .lp-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 0 0 14px; } .lp-head h1 { font-size: 26px; } .lp-head p { margin: 0; color: var(--ink-2); font-size: 16px; }
 .grps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
