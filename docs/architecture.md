@@ -10,14 +10,17 @@ DataOrbit is a static site: `index.html` loads plain browser scripts in a fixed 
 
 Order matters: each group relies on the ones before it.
 
+0. **`js/motion.js`** comes first: `DEMotion` decides if pictures move. They do unless the learner turns movement down on the Progress page; the Windows setting that switches off animation effects no longer ends a simulation at once.
 1. **Diagram engines:** `js/engine.js` (flat SVG), `js/iso.js` (isometric SVG), `js/vendor/three.min.js`, `js/vendor/gsap.min.js`, `js/scene3d.js` (3D), `js/vendor/motion-canvas.min.js` with `js/board.js` (board lessons: one black board, one recording, one clock).
-2. **Lesson data** (each starts with `window.DE_LESSONS = window.DE_LESSONS || []` and pushes lessons): `foundations.js`, `foundations2.js`, `modeling.js`, `pipelines.js`, `streaming.js`, `storage.js`, `quality-ai.js`, `foundations3.js`, `ai-foundations.js`, `interviews.js`.
+2. **`js/lessons/outline.js`:** the parts of the Learn page in order (`DE_PARTS`), and for each lesson its group, the question it answers and its tools (`DE_OUTLINE`). `tools/validate.js` fails when a lesson has no entry.
+   **Lesson data** (each starts with `window.DE_LESSONS = window.DE_LESSONS || []` and pushes lessons): `foundations.js`, `foundations2.js`, `modeling.js`, `pipelines.js`, `streaming.js`, `storage.js`, `quality-ai.js`, `foundations3.js`, `ai-foundations.js`, `interviews.js`, `history.js`.
 3. **`narrate.js`** defines the three enrichers: `DE_NARRATE`, `DE_EXTRAS`, `DE_INTERVIEW`.
 4. **Narration:** `story-*.js` call `DE_NARRATE({ lessonId: [{ en }, ...] })`, one line per step. `story-added.js` covers the lessons from step 2's later files.
-   **Storyboards:** `board-*.js` call `DE_BOARDS` to attach the board of each `view: 'board'` lesson.
+   **Storyboards:** `board-*.js` call `DE_BOARDS` to attach the board of each `view: 'board'` lesson. `board-kit.js` loads before them: a short way to write a board as a list of scenes.
 5. **Extras:** `extras-*.js` call `DE_EXTRAS` to attach the "Try it" knob and the sources list.
 6. **Interview:** `interview-*.js` call `DE_INTERVIEW` to attach the 30-second answer, comparison tables and trick questions (`lesson.iv`).
 7. **Runtime helpers:** `js/cues.js` (narration cue marks), `audio/manifest.js` (`DE_AUDIO`: which recorded clips exist, with text hashes), `audio/words.js` (`DE_WORDS`: word timings for highlighted captions), `audio/boards.js` (`DE_BOARD_WORDS`: when every word of a board lesson is spoken), `js/fsrs.js` (spaced repetition).
+   **Arabic captions:** `audio/captions-ar.js` (`DE_CAPTIONS_AR`) is not in `index.html`. `js/board.js` loads it the first time somebody picks Arabic, and shows each line at the time of its English caption.
 8. **Concept map:** `js/graph-data.js` (concepts and typed links), `js/map-layout.js` (where every node sits and how every link is routed around the others), `js/map.js` (drawing and interaction).
 9. **`js/app.js`** last: router, lesson player, quiz, review, Interview tab, settings.
 
@@ -66,7 +69,7 @@ The lab files load after the runtime helpers (step 7) and before the concept map
 
 **Connections.** `js/link-lab.js` asks about the links in `js/graph-data.js` and answers with `js/graph-why.js`. The map's Challenge mode writes to the same cards (`dea.linkCards`).
 
-**Mock interview.** `js/mock-data.js` holds the questions, checklists and answers, and `js/mock-lab.js` the timed interview and the grading. Queries are checked like in the SQL lab.
+**Mock interview.** `js/mock-data.js` holds the questions, checklists and answers: whole interviews (`DE_MOCKS`) and more single questions (`DE_ASKS`). `js/mock-lab.js` has two ways to use them. One question at a time, without a clock and with the checklist right after your answer (cards in `dea.askCards`), and the timed interview with grading at the end (`dea.mockCards`). Queries are checked like in the SQL lab.
 
 ## Narration audio pipeline (maintainer only)
 

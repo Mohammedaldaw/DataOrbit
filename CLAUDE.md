@@ -23,9 +23,10 @@ Set up once (Python 3.10+): `python -m pip install -r tools/ci/requirements.txt`
 | Test the labs | `python tools/ci/sql.py`, `python tools/ci/pipeline.py`, `python tools/ci/model.py`, `python tools/ci/storage.py`, `python tools/ci/practice.py` | SQL engine against SQLite, pipeline simulator on random settings, storage simulator against a real table, every challenge, incident and modeling exercise; then the Practice page in a real browser. Under 2 minutes |
 | Test the pages | `python tools/ci/pages.py` | Back buttons, scroll position, search, kept sessions, dead ends, phone menu. Under 1 minute. To run checks side by side, give each its own `DATAORBIT_TEST_PORT` |
 | Test the learner's record | `python tools/ci/coach.py` | Today's list, recall, chatbot prompt, backup and restore, Connections. Under 1 minute |
+| Test the captions | `python tools/ci/captions.py` | Arabic captions against the English ones: none missing, none out of date, short enough to read. Seconds |
 | Lint | `python tools/ci/rules.py` | Binaries, audio, file sizes, emoji, JSON, script load order. Seconds. Narration lint is inside `check.py`; CI also runs `node --check` on every JS file and `actionlint` on workflows |
 | Typecheck | none | Plain browser JavaScript, no TypeScript |
-| Accessibility | `python tools/ci/audit.py` | Every page and step, desktop and phone, light and dark. About 4 minutes. Run for visual changes |
+| Accessibility | `python tools/ci/audit.py` | Every page and step, desktop and phone, light and dark. About 8 minutes, or half with `--width desktop` and `--width phone` side by side, each on its own `DATAORBIT_TEST_PORT`. Run for visual changes |
 | Screenshots | `python tools/ci/screenshots.py --lessons <id>` | Look at changed steps; the audit misses some overlaps |
 | Container | `docker build -t dataorbit .` | |
 
@@ -37,8 +38,8 @@ Before every commit: `rules.py` and `check.py`; for visual changes also `audit.p
 |---|---|
 | `index.html` | App shell; loads every script in order |
 | `css/` | `style.css` (tokens, base), `v2.css` (layout, player), `map.css` (concept map), `practice.css` (labs) |
-| `js/` | App code: `app.js`, diagram engines, board lessons (`board.js`), concept map, practice labs (`sql-*.js`, `pipe-*.js`, `model-*.js`, `store-*.js`, `mix-*.js`, `mock-*.js`, `link-lab.js`, `practice-index.js`), the daily plan and Progress page (`coach.js`, `progress.js`), search (`find.js`), `fsrs.js`, `cues.js` |
-| `js/lessons/` | Course content, flat, by prefix: `<module>.js` data, `story-*` narration, `board-*` storyboards of the board lessons, `extras-*` knobs and sources, `interview-*` interview content |
+| `js/` | App code: `app.js`, diagram engines, board lessons (`board.js`), concept map, practice labs (`sql-*.js`, `pipe-*.js`, `model-*.js`, `store-*.js`, `mix-*.js`, `mock-*.js`, `link-lab.js`, `practice-index.js`), the daily plan and Progress page (`coach.js`, `progress.js`), search (`find.js`), `fsrs.js`, `motion.js`, `cues.js` |
+| `js/lessons/` | Course content, flat, by prefix: `<module>.js` data, `outline.js` the Learn page (groups, questions, tools), `story-*` narration, `board-*` storyboards of the board lessons, `extras-*` knobs and sources, `interview-*` interview content |
 | `js/vendor/` | Third-party libraries. Do not edit |
 | `audio/` | Audio index files only; recordings (`audio/en/`) are not in git |
 | `tools/` | Browser QA tools: `validate.js`, `audit.js`, `lint-narration.html` |
@@ -78,7 +79,7 @@ Write like a person, short and to the point. No jargon, no prefixes such as `fea
 
 ## Content rules
 
-- **English only.** No Arabic text, no `ar:` keys, no right-to-left layouts, no Arabic voices.
+- **English only, except the captions.** The voice, the lessons and the interface are in English: no `ar:` keys, no right-to-left layouts, no Arabic voices. The one exception is `audio/captions-ar.js`, Arabic captions the learner can pick. When the English captions change, change them too (`python tools/ci/captions.py`).
 - **No emoji in the interface.**
 - **Every fact must be true.** Use primary sources (official docs pinned to a version, specs, peer-reviewed papers, recognised books). Verify anything uncertain before writing it; leave it out if it cannot be verified. Version-stamp volatile facts (defaults, versions, prices) in the deep-dive text.
 - **Every number spoken must be visible on screen**, and on-screen data must agree with itself. Draw structures (blocks, files, partitions); do not describe them in a note.

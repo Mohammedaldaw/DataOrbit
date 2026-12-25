@@ -37,4 +37,15 @@ A senior data engineer standing next to you at the screen. Brief, warm, a bit dr
 
 ## Voices
 
-English only (Arabic was removed on 2026-12-16). Chatterbox, cloned from *The Explainer*.
+The voice is English only (Arabic voices were removed on 2026-12-16). Captions can also be shown in Arabic, see the end of this page. Chatterbox, cloned from *The Explainer*.
+
+## Arabic captions
+
+`audio/captions-ar.js` has one Arabic line for every English caption, so the words, the picture and the voice stay together. The rules follow the [Arabic Timed Text Style Guide](https://partnerhelp.netflixstudios.com/hc/en-us/articles/215517947-Arabic-Timed-Text-Style-Guide) from Netflix, with two additions for a technical course.
+
+- **Simple Modern Standard Arabic.** No dialect. Say what the sentence means, not word for word.
+- **Short.** At most two lines of 42 characters, and at most 20 characters a second. Cut a longer one with `|` where the sentence takes a breath.
+- **The term stays in English.** Give the Arabic word first and the English one in brackets when a lesson introduces it, because the picture and the interview use the English one. Tool names and SQL keywords are never translated.
+- **Numbers match the picture.** Words up to ten, then digits (1, 2, 3), and always digits when the same number is on the screen.
+- **Lines break between ideas.** The board keeps brackets, tool names, and small words with the word after them on one line.
+- After a change in English: fix the Arabic line, then run `python tools/ci/captions.py`.

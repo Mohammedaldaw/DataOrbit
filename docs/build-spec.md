@@ -95,6 +95,10 @@ DE_BOARDS({
 
 - The words of a storyboard (`add`, `show`, `hide`, `move`, `hot`, `flip`, `copy`, `link`, `table`, `cases`, `fit`, `head`) are defined in `Story` in `js/board.js`. Shorter words for the usual things are there too: `icon`, `box`, `label`, `frame` and `glow`.
 - A lesson can be laid out as scenes, one for each step: `spot(scene, x, y, phoneX, phoneY)` and `to(...)` give a place inside a scene, and `titles(s, [...])` writes one heading for each line.
+- New boards use `DEKit.lesson` from `js/lessons/board-kit.js`: a list of scenes, one for each line, each with its items, its links and what happens then. An item is `[id, what, [x, y], [phoneX, phoneY], words, colour, when, options]`, where `what` is an icon name, `box`, `label`, `frame`, `table` or `bar`, and `when` is a word of the line (`'tape'`, the second one is `'tape#2'`). The head of the file explains it, and `board-history.js` is a good example.
+- No words over the edge of a box or on a line. `check.py` paints every lesson, wide and tall, and reports it.
+- A lesson that is not recorded yet has `"est": 1` in `audio/boards.js`: its times are estimated from the length of the words, it plays with captions, and no recording is fetched. The real recording replaces the entry.
+- Every caption has an Arabic one in `audio/captions-ar.js` (rules in `docs/narration-style.md`).
 - Word times live in `audio/boards.js` and belong to the recording. The transcript has to say exactly what the recording says, so changing a line means recording the lesson again.
 - Steps are cut at the scenes of the recording: at most 50 words, and a scene may start with "So".
 - "Try it" options have `play: [[line, mark], [line, mark]]`, the moment of the lesson that shows this choice. Leave out the second mark to play to the end.

@@ -3,38 +3,39 @@
 **Learn data engineering and AI by watching systems run.** DataOrbit is an interactive course of animated, narrated lessons: every concept is a small system you can see working, step by step, with the numbers changing as it runs. Each lesson ends with a deep dive, a quiz and an interview tab, and a spaced-repetition queue keeps it all fresh.
 
 [![checks](https://github.com/Mohammedaldaw/DataOrbit/actions/workflows/checks.yml/badge.svg)](https://github.com/Mohammedaldaw/DataOrbit/actions/workflows/checks.yml)
-![lessons](https://img.shields.io/badge/lessons-48-3463c9)
-![steps](https://img.shields.io/badge/animated_steps-437-6c4cb6)
+![lessons](https://img.shields.io/badge/lessons-56-3463c9)
+![steps](https://img.shields.io/badge/animated_steps-522-6c4cb6)
 ![no build](https://img.shields.io/badge/build_step-none-23744a)
 
 <p align="center">
-  <img src="docs/screenshots/readme/system-design.jpg" alt="System design lesson: one log, two paths" width="48%">
-  <img src="docs/screenshots/readme/lsm-tree.jpg" alt="NoSQL lesson: the LSM-tree write path" width="48%">
+  <img src="docs/screenshots/readme/system-design.jpg" alt="Interview practice: a design with a fast road for the live map and a slow road for finance" width="48%">
+  <img src="docs/screenshots/readme/lsm-tree.jpg" alt="NoSQL lesson: a log, a sorted memory, and files on disk" width="48%">
 </p>
 
 ## What is inside
 
-| Module | Lessons |
+| Part | Lessons |
 |---|---|
-| 01 Foundations | Data engineering lifecycle · OLTP vs OLAP · Row vs columnar storage · Normalization · Indexes · Transactions and ACID · SQL joins · Window functions · Lake vs warehouse vs lakehouse · Distributed processing · SQL interview patterns · Join algorithms and EXPLAIN · Isolation levels and MVCC |
-| 02 Data modeling | Star vs snowflake · Slowly changing dimensions · Fact table types · Data Vault · Semantic layer |
-| 03 Pipelines | ETL vs ELT · API ingestion · Change data capture · Medallion layers · Idempotency and backfills · Orchestration · dbt |
-| 04 Streaming | Batch vs streaming · Kafka · Windows and watermarks · Delivery guarantees |
-| 05 Storage at scale | Partitioning · Lakehouse table formats · Cloud warehouses · Replication and CAP · Cost optimization · NoSQL data models and LSM-trees |
-| 06 AI foundations | ML basics and metrics · Embeddings and vector search · Transformers · LLM training · Inference and prompting · Feature stores and MLOps · LLM evaluation |
-| 07 Quality and AI | Data quality · Governance and privacy · MCP and agents · AI-assisted engineering · RAG pipelines |
-| 08 Interview practice | Data system design |
+| Foundations | What a data engineer does · App database vs analytics database (OLTP vs OLAP) · Saving by row vs by column · Warehouse, lake or lakehouse? · Save each fact once (normalization) · How a database finds a row fast (indexes) · All or nothing: transactions (ACID) · Two people, one row (isolation levels and MVCC) · Joining tables without double counting · Rank and compare rows (window functions) · SQL patterns interviews ask for · Why is my query slow? (join types and EXPLAIN) · Many computers, one job (how Spark works) |
+| The story so far | Part 1: from files to one database · Part 2: the first data warehouses · Part 3: big data on cheap computers · Part 4: from the cloud to the lakehouse |
+| Data modeling | Tables built for questions (star schema) · What one row should mean (types of fact tables) · Keeping history when things change (SCD) · Many systems, one customer (Data Vault) · One meaning for every number (semantic layer) |
+| Pipelines | Clean before or after loading? (ETL vs ELT) · Getting data from an API · Copying only what changed (CDC) · Raw, clean, ready (bronze, silver, gold) · Safe to run twice (idempotency and backfills) · Running jobs in the right order (Airflow and DAGs) · SQL with tests and versions (dbt) |
+| Streaming | Once a day or right now? (batch vs streaming) · How Kafka works (topics, partitions, consumers) · Counting events that arrive late (windows and watermarks) · No lost or repeated messages (delivery guarantees) |
+| Storage at scale | Reading fewer files (partitioning) · Files that act like tables (Iceberg and Delta) · Inside a cloud warehouse (Snowflake and BigQuery) · When tables do not fit (NoSQL) · When a server dies (replication and CAP) · Paying less for the same data |
+| AI and LLMs | How a computer learns from examples (machine learning) · What is an LLM? · How an LLM reads your words (tokens and attention) · How an LLM is trained · How an LLM writes its answer · Run an LLM on your own computer · Search by meaning (embeddings) · Let an LLM answer from your documents (RAG) · Give an LLM tools (MCP and agents) · Is the LLM any good? (evaluation) · Keeping a model working after launch (MLOps) · Using AI in your daily work |
+| Data you can trust | Catching bad data (quality checks and contracts) · Who may see what (governance and privacy) |
+| Interview practice | How to answer so they understand you · Solve a SQL question out loud · Design a whole data system |
 
 Every lesson has:
 
-- **One black board** where the same things move from place to place while a recorded voice explains them, with captions. It is drawn wide for a computer and tall for a phone.
+- **One black board** where the same things move from place to place while a recorded voice explains them, with captions in English or Arabic. It is drawn wide for a computer and tall for a phone.
 - **A "try it" control** that plays the moment that shows your choice.
 - **A deep dive** with tables, SQL and code, **a quiz**, and an **Interview tab**: a 30-second answer, X-vs-Y tables and trick questions.
 - A place on the **concept map**, which links ideas across lessons by how they relate.
 
 The **Review** page schedules quiz and trick questions with FSRS spaced repetition, and **Interview refresh** drills one module's trick questions in a single sitting.
 
-The **Practice** page has labs where you do the work: write SQL and watch your rows move, repair a failing pipeline, build a model, lay out files, explain how ideas connect, and sit a mock interview. **Today**, at the top of the home page, picks what is worth doing next from your own answers.
+The **Practice** page has labs where you do the work: write SQL and watch your rows move, repair a failing pipeline, build a model, lay out files, explain how ideas connect, and answer interview questions out loud, one at a time or as a whole interview. **Today**, at the top of the home page, picks what is worth doing next from your own answers.
 
 ### Why not just ask a chatbot?
 
@@ -87,13 +88,14 @@ js/board.js           board lessons: one black board that moves with the voice
 js/map.js, map-layout.js,          concept map: drawing, layout
   graph-data.js                    and its data
 js/fsrs.js            spaced repetition scheduler
-js/lessons/           lesson data, narration, extras ("try it" controls) and interview content
+js/lessons/           lesson data, outline of the Learn page, narration, extras ("try it" controls) and interview content
 js/sql-*.js           SQL lab: challenges, engine, page
 js/pipe-*.js          pipeline lab: simulator, incidents, page
 js/model-*.js         modeling lab: exercises, checker, page
 js/store-*.js         storage lab: simulator, exercises, page
 js/mix-*.js           mixed practice: question builder, page
 js/mock-*.js          mock interview: questions, page
+js/motion.js          one switch for moving pictures, on every page
 tools/                validator, narration lint, accessibility and layout audit
 tools/ci/             the checks CI runs on every pull request
 tools/voice/          narration pipeline; download or publish the recordings
