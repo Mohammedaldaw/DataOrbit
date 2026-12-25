@@ -328,7 +328,7 @@ window.DEBoard = class {
     b.notes.forEach(n => { if (!L.steps[n[0]]) say(`a note on step ${n[0] + 1}, which does not exist`); });
     ((L.knob || {}).options || []).forEach((o, i) => { if (!o.play || o.play.some(([n, k]) => (v.q[n] || [])[k] === undefined)) say(`"Try it" option ${i + 1} has no moment to play`); });
     const cv = document.createElement('canvas'), had = errors.length;
-    await loadFonts().catch(() => say('the fonts of the board did not load'));   // another font has another width
+    await loadFonts().catch(() => say('the fonts of the board did not load'));   // another font has another width; Linux also rounds each letter to a whole pixel, so leave a little room
     for (const wide of [true, false]) {
       cv.width = wide ? 1280 : 720; cv.height = wide ? 720 : 1280;
       try {

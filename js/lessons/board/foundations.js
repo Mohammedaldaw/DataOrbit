@@ -132,7 +132,7 @@ const{add,show,hide,move,hot,cool,dim,undim,flip,copy,link,fit,head}=s,W=WIDE,n6
   // three ways to lay the same boxes out
   const TW=P(150,122),grid=(r,k)=>({x:k*(TW+8),y:r*68}),LW=P(112,122),cellx=i=>i*(LW+3);
   const rows=(r,k)=>W?{x:cellx((r%2)*5+k)+(r%2)*26,y:Math.floor(r/2)*110}:{x:cellx(k),y:r*78},cols=(r,k)=>W?{x:cellx(r),y:k*96}:{x:r*102,y:k*110};
-  D.forEach((v,r)=>v.forEach((t,k)=>add(id(r,k),{...grid(r,k),w:TW,h:60,s:t,col:C[k],hc:YELLOW,f:P(25,23),pad:P(13,9),z:1})));H.forEach((t,k)=>add('h'+k,{kind:'label',s:t,x:k*(TW+8)+2,y:-22,f:22,col:C[k]}));const hs=n5.map(k=>'h'+k);
+  D.forEach((v,r)=>v.forEach((t,k)=>add(id(r,k),{...grid(r,k),w:TW,h:60,s:t,col:C[k],hc:YELLOW,f:P(25,22),pad:P(13,9),z:1})));H.forEach((t,k)=>add('h'+k,{kind:'label',s:t,x:k*(TW+8)+2,y:-22,f:22,col:C[k]}));const hs=n5.map(k=>'h'+k);
   fit(0,[...hs,...all],{max:1.05,pad:P(0,0)});show(hs,.4,{gap:.06,up:0});n6.forEach(r=>show(row(r),.6+r*.18,{gap:.05}));
   hot(row(0),q(0,1)+.1,ORANGE,.06);cool(row(0),q(0,2)-.2);hot(col(2),q(0,2)+.3,YELLOW,.05);cool(col(2),q(0,3)-.3);n6.forEach(r=>move(row(r),q(0,3)+.1+r*.25,.4,{hot:1,hc:RED},.03));cool(all,q(0,4));
   // saved as rows: first Omar's, then the next one right after it
@@ -159,7 +159,7 @@ const{add,show,hide,move,hot,cool,dim,undim,flip,copy,link,fit,head}=s,W=WIDE,n6
   // what Omar pays for it
   fit(q(5,0)-.5,['span'],{d:1.6,max:1.1});hide(['bl0','bb0','bm0','bl1','bb1','bm1'],q(5,0)-.3);cool(all,q(5,0)-.6);move([...all,...ts],q(5,0)-.2,.6,{a:1});
   const five=w(5,'spread')-.2;dim(rest,q(5,1),.2);n5.forEach(k=>hot(id(0,k),five+k*.22,ORANGE));undim(rest,q(5,2)-.3);cool(row(0),q(5,2)-.3);
-  ['107','Huda','Jeddah','$14','plates'].forEach((v,k)=>{const p=cols(6,k);add('n'+k,{x:P(880,k*102),y:P(k*96,560),w:P(LW,98),h:60,s:v,col:C[k],hc:RED,f:P(25,23),pad:P(13,9),z:3});show('n'+k,q(5,2)-.1+k*.05);move('n'+k,w(5,'five')+k*.3,.8,p);hot('n'+k,w(5,'five')+k*.3,RED)});if(W)fit(q(5,2)-.4,['span','n0'],{max:1.1});else{add('sp2',{x:0,y:0,w:710,h:620,b:0});fit(q(5,2)-.4,['sp2'],{max:1.1})}
+  ['107','Huda','Jeddah','$14','plates'].forEach((v,k)=>{const p=cols(6,k);add('n'+k,{x:P(880,k*102),y:P(k*96,560),w:P(LW,98),h:60,s:v,col:C[k],hc:RED,f:P(25,22),pad:P(13,9),z:3});show('n'+k,q(5,2)-.1+k*.05);move('n'+k,w(5,'five')+k*.3,.8,p);hot('n'+k,w(5,'five')+k*.3,RED)});if(W)fit(q(5,2)-.4,['span','n0'],{max:1.1});else{add('sp2',{x:0,y:0,w:710,h:620,b:0});fit(q(5,2)-.4,['sp2'],{max:1.1})}
   // both, side by side. The small boxes keep their colours
   const KY=P(900,1000),A={x:P(0,60),y:KY},B={x:P(760,60),y:KY+P(0,560)};const g=q(6,0)-.4;hide([...all,...ts,...n5.map(k=>'n'+k)],g);
   add('rs',{kind:'frame',...A,w:P(400,500),h:300,s:'row store',f:32,col:BLUE,hc:BLUE});add('cs',{kind:'frame',...B,w:P(400,500),h:300,s:'column store',f:32,col:TEAL,hc:TEAL});add('om',{kind:'icon',icon:'person',x:A.x+P(-150,250),y:A.y+P(150,-120),w:110,s:'Omar',f:30,col:ORANGE,hc:ORANGE});add('fi',{kind:'icon',icon:'chart',x:B.x+P(550,250),y:B.y+P(150,400),w:110,s:'finance',f:30,col:YELLOW,hc:YELLOW});

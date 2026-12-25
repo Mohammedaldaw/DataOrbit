@@ -222,7 +222,7 @@ const{add,show,hide,move,hot,cool,dim,undim,flip,copy,link,fit,head,table}=s,W=W
   // orders on one side, restaurants on the other
   const Y=P(900,1000),O=[['101','6'],['102','3'],['103','6'],['104','8']],R=[['3','Grill'],['5','Pizza'],['6','Sushi'],['8','Wraps']],RX=P(760,400),t={h:66,f:32};
   const o=table('o',{x:0,y:Y,title:'orders',cols:[['order',P(120,104),BLUE],['id',P(80,70),ORANGE]],rows:O,...t}),r=table('r',{x:RX,y:Y,title:'restaurants',cols:[['id',P(80,70),ORANGE],['name',P(150,150),TEAL]],rows:R,...t});
-  add('lk',{x:P(260,120),y:Y+P(330,350),w:P(420,400),h:80,s:'0 lookups',f:36,al:'center',col:YELLOW,hc:RED});fit(q(1,0)-.3,[...o.all,...r.all,'lk'],{d:1.8,max:1.15});hide(['sq','w0','w1','w2'],q(1,0)+.6);o.show(q(1,0)+.4);r.show(q(1,0)+.8);dim(o.row(3),q(1,0)+1.6,.25);
+  add('lk',{x:P(260,120),y:Y+P(330,350),w:P(420,400),h:80,s:'0 lookups',f:35,al:'center',col:YELLOW,hc:RED});fit(q(1,0)-.3,[...o.all,...r.all,'lk'],{d:1.8,max:1.15});hide(['sq','w0','w1','w2'],q(1,0)+.6);o.show(q(1,0)+.4);r.show(q(1,0)+.8);dim(o.row(3),q(1,0)+1.6,.25);
   const L=[[0,2],[1,0],[2,2]];const at=[w(1,'look')-.3,w(1,'next')-.2,w(1,'next',1)-.1];show('lk',at[0]-.2,{up:0});L.forEach(([a,b],i)=>{hot(o.row(a),at[i],GREEN);link(o.cell(a,1),r.cell(b,0),{on:at[i]+.1,d:.6,gap:5,arrow:1,col:GREEN,off:q(2,0)-.4});hot(r.row(b),at[i]+.5,GREEN);cool([...o.row(a),...r.row(b)],at[i]+(i<2?.95:1.6));flip('lk',at[i]+.6,`${i+1} lookup${i?'s':''}`)});
   flip('lk',w(1,'ten',1)-.2,'10 million lookups');hot('lk',w(1,'ten',1),RED);hide('lk',q(2,0)-.4);undim(o.row(3),q(2,0)-.4);
   // boxes in memory: each restaurant goes to its own numbered box
