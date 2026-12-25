@@ -465,41 +465,47 @@ svg.iso.dimmed .node:not(.focus), svg.iso.dimmed .edge:not(.focus), svg.iso.dimm
 @media (max-width: 860px) { .controls .vol { flex: 1 0 100%; margin: 0; } .vol input { flex: 1; } }
 
 /* ---------- board lessons (js/board.js): a black board, wide on a computer and tall on a phone ---------- */
-.stage.is-board { --bar: 44px; background: var(--board); width: min(100%, calc((100vh - 290px) * 16 / 9)); min-width: min(100%, 640px); height: auto; margin-inline: auto; overflow: hidden; }
+.stage.is-board { --bar: 74px; background: var(--board); width: min(100%, calc((100vh - 300px) * 16 / 9)); min-width: min(100%, 640px); height: auto; margin-inline: auto; overflow: hidden; }
 .stage.is-board .stage-scroll { position: relative; inset: auto; aspect-ratio: 16 / 9; margin-inline: auto; }
 .stage.is-board .metrics { display: none; }
 .stage canvas.board { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; touch-action: pan-y; }
-.stage.is-board .mode-pill { background: var(--panel); }   /* solid: the board behind is black in both themes */
+.stage.is-board .mode-pill { background: var(--panel); } .mode-pill[hidden] { display: none; }   /* solid: the board behind is black in both themes */
 /* the board writes its own subtitles; the step title is there for screen readers */
 .stage.is-board .subs { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); left: 0; }
 .board-play { position: absolute; inset: 0 0 var(--bar); margin: auto; z-index: 5; width: 88px; height: 88px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); cursor: pointer; }
 .stage .board-play svg { width: 40px; height: 40px; padding: 0; }
 .stage.is-board:has(.board-play:not([hidden])) canvas.board { opacity: .45; }
 .board-play[hidden] { display: none; }
-/* the bar is a part of the picture, under the captions: black in both themes, and never on top of the words */
-.seek { position: relative; z-index: 6; height: var(--bar); display: flex; align-items: center; gap: 12px; padding: 0 8px 4px 18px; font: 500 13px var(--mono); color: #c9c9ce; white-space: nowrap; transition: opacity .25s; }
-.seek input { flex: 1; min-width: 0; height: 28px; margin: 0; accent-color: var(--accent); cursor: pointer; }
-.full-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; color: inherit; cursor: pointer; }
-.full-btn:hover { color: #fff; } .full-btn[hidden] { display: none; }
-.stage .full-btn svg { width: 20px; height: 20px; padding: 0; }
-.cap-pick { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 13px; } .controls .vol[hidden] + .cap-pick { margin-inline-start: auto; }
+/* the controls are a part of the picture, under the captions: the same in the window and in full screen, dark in both themes, never on top of the words */
+.vbar { position: relative; z-index: 6; height: var(--bar); display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; padding: 0 10px 6px; color-scheme: dark; color: #d6d6db; font: 500 13px var(--sans); white-space: nowrap; transition: opacity .25s; }
+.vb-track { position: relative; flex: 1 0 100%; height: 24px; padding: 0 4px; }
+.vb-track input { --at: 0%; appearance: none; display: block; width: 100%; height: 24px; margin: 0; background: linear-gradient(var(--accent), var(--accent)) 0 50% / var(--at) 5px no-repeat, linear-gradient(#3d3d44, #3d3d44) 0 50% / 100% 5px no-repeat; cursor: pointer; }
+.vb-track input::-webkit-slider-thumb { appearance: none; width: 15px; height: 15px; border: 0; border-radius: 50%; background: var(--accent); } .vb-track input::-moz-range-thumb { width: 15px; height: 15px; border: 0; border-radius: 50%; background: var(--accent); }
+.vb-marks { position: absolute; inset: 0 11px; pointer-events: none; } .vb-marks i { position: absolute; top: 9px; width: 3px; height: 6px; margin-left: -1px; background: var(--board); }
+.vb { flex: none; position: relative; min-width: 42px; height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 0 9px; border: 0; border-radius: 10px; background: none; color: inherit; font: inherit; cursor: pointer; transition: background .15s, color .15s; }
+.vb:hover:not(:disabled) { background: #ffffff1f; color: #fff; } .vb:disabled { opacity: .35; cursor: default; } .vb[hidden] { display: none; } .stage .vb svg { flex: none; width: 21px; height: 21px; padding: 0; } .stage .vb-play svg { width: 26px; height: 26px; }
+.vb:focus-visible, .vb-pick:has(:focus-visible) { outline: 2.5px solid #8ab8ff; outline-offset: -2px; } .vb.ready { color: var(--accent); }
+/* the picker shows a short text, the real list lies over it and opens with one press */
+.vb-pick select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
+.vb-vol { display: flex; align-items: center; } .vb-vol input { width: 84px; height: 24px; margin: 0 8px 0 2px; accent-color: #d6d6db; cursor: pointer; }
+.vb-time { margin: 0 6px; font-variant-numeric: tabular-nums; } .vb-time span { color: #9b9ba3; }
+.vb-step { flex: 1; min-width: 0; margin: 0 10px; overflow: hidden; text-overflow: ellipsis; color: #9b9ba3; }
+.chapters { padding: 4px 0 0; } .chapters .tl-step { flex: 1 0 84px; padding: 6px 4px; }
 .board-notes { margin-top: 10px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
 .board-notes h2 { font-size: 16px; margin-bottom: 6px; }
 .board-notes p { margin: 0 0 6px; max-width: 75ch; color: var(--ink-2); }
 .stage.is-board:fullscreen { width: 100%; min-width: 0; height: 100%; border: 0; border-radius: 0; display: flex; flex-direction: column; justify-content: center; }
 .stage.is-board:fullscreen .stage-scroll { flex: none; width: min(100%, calc((100vh - var(--bar)) * 16 / 9)); }
 .stage.is-board:fullscreen .stage-tr { display: none; }
-.stage.is-board.resting { cursor: none; } .stage.is-board.resting canvas.board { cursor: none; } .stage.is-board.resting .seek:not(:has(:focus-visible)) { opacity: 0; }
+.stage.is-board.resting { cursor: none; } .stage.is-board.resting canvas.board { cursor: none; } .stage.is-board.resting .vbar:not(:has(:focus-visible)) { opacity: 0; }
 @media (max-width: 700px) and (orientation: portrait) {
-  .stage.is-board { width: min(100%, calc((100svh - 174px) * 9 / 16)); min-width: 0; }
+  .stage.is-board { width: min(100%, calc((100svh - 200px) * 9 / 16)); min-width: 0; }
   .stage.is-board .stage-scroll { aspect-ratio: 9 / 16; }
   .stage.is-board:fullscreen .stage-scroll { width: min(100%, calc((100svh - var(--bar)) * 9 / 16)); }
   .board-play { width: 76px; height: 76px; }
-  .stage.is-board .stage-tr { display: none; }
 }
-@media (max-width: 860px) { .cap-pick { flex: 1 0 60%; } }
-@media (max-width: 1000px) { .stage.is-board .mode-pill { display: none; } }
-@media (max-height: 520px) and (orientation: landscape) { .stage.is-board { width: min(100%, calc((100svh - 64px) * 16 / 9)); min-width: 0; } }
+@media (max-width: 700px) { .vbar { gap: 0; padding: 0 6px 6px; justify-content: space-between; } .vb { min-width: 40px; padding: 0 6px; } .vb-step, .vb-vol, .vb-time span, .vb-pick:has(#capSel) svg { display: none; } .vb-time { margin: 0 2px; } }
+@media (max-height: 520px) and (orientation: landscape) { .stage.is-board { width: min(100%, calc((100svh - 94px) * 16 / 9)); min-width: 0; } }
 
 /* ---------- the Learn pages: a list of every part at the side, the chosen one in panels next to it ---------- */
 .learn { max-width: 1600px; margin: 0 auto; }

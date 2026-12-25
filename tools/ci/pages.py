@@ -200,38 +200,49 @@ def unread(page, expect):
     go(page, "", ".grps")
     page.evaluate("() => { DE_BOARD_WORDS.cdc.est = 1; location.hash = '#/lesson/cdc'; }")   # as if it was not recorded yet
     page.wait_for_selector(".player")
-    expect(not page.locator("#capsBtn").is_visible() and "voice" not in page.inner_text("#playBtn"), "no button promises a voice that is not there")
+    expect("voice" not in page.get_attribute("#playBtn", "aria-label") and not page.locator("#volBar").count(), "no button promises a voice that is not there")
     expect("no voice yet" in page.inner_text("#modePill"), "the lesson says it has captions only")
     page.click("#playBtn")
     page.wait_for_function("!document.querySelector('#seekTime').textContent.startsWith('0:00')")
-    expect("Pause" in page.inner_text("#playBtn"), "and it plays")
+    expect(page.get_attribute("#playBtn", "aria-label") == "Pause", "and it plays")
 
 
 def watching(page, expect):
-    """The bar is inside the picture, full screen shows nothing else, and captions can be in Arabic."""
+    """The controls are inside the picture, the same ones in the window and in full screen, and captions can be in Arabic."""
     go(page, "lesson/oltp-olap", ".player")
     expect(page.locator("#stageBox #seekBar").count() == 1, "the bar is a part of the picture")
     page.focus("#seekBar")
     page.keyboard.press("ArrowRight")
     page.keyboard.press("ArrowRight")
+    expect(page.locator(".vbar").count() == 1 and page.locator("#stageBox .vbar").count() == 1, "there is one set of controls, on the picture")
     expect(page.inner_text("#seekTime").startswith("0:10"), "an arrow key moves five seconds")
     page.select_option("#capSel", "ar")
     page.wait_for_function("window.DE_CAPTIONS_AR")
     page.reload()
     page.wait_for_selector(".player")
     expect(page.input_value("#capSel") == "ar", "the language of the captions is remembered")
+    buttons = """[...document.querySelectorAll('#stageBox button, #stageBox input, #stageBox select, #stageBox a')]
+        .filter(x => x.checkVisibility() && x.id !== 'boardPlay').map(x => x.id).sort().join()"""
     if page.locator("#viewToggle").is_visible():
+        window = page.evaluate(buttons)
         page.click("#viewToggle")
         page.wait_for_function("document.fullscreenElement")
-        shown = page.evaluate("""[...document.fullscreenElement.querySelectorAll('button, input, select, a')]
-            .filter(x => x.checkVisibility()).map(x => x.id).sort().join()""")
         expect(page.evaluate("document.fullscreenElement.id") == "stageBox", "full screen is the picture alone")
-        expect(shown == "boardPlay,seekBar,viewToggle", f"with only Play and the bar, not {shown}")
-        page.click("#boardPlay")
+        full = page.evaluate(buttons)
+        expect(full == window, f"full screen has the controls of the window ({window}), not {full}")
+        for need in ("playBtn", "prevBtn", "nextBtn", "capSel", "rateSel", "seekBar"):
+            expect(need in full.split(","), f"full screen has {need}")
+        page.select_option("#rateSel", "1.5")
+        expect(page.inner_text("#rateText").startswith("1.5"), "the speed can change in full screen")
+        page.select_option("#rateSel", "1")
+        page.click("#playBtn")
         page.wait_for_selector("#stageBox.resting")
         page.mouse.move(200, 200)
-        expect(page.locator("#stageBox.resting").count() == 0, "moving the mouse brings the bar back")
-        page.click("#viewToggle")
+        expect(page.locator("#stageBox.resting").count() == 0, "moving the mouse brings the controls back")
+        page.click("#playBtn")
+        expect("Play" in page.get_attribute("#playBtn", "aria-label"), "the lesson can be paused in full screen")
+        page.click("#nextBtn")
+        page.keyboard.press("f")
         page.wait_for_function("!document.fullscreenElement")
     page.select_option("#capSel", "off")
 

@@ -606,6 +606,17 @@
     $('#quizAgain').onclick = () => { $('#tabBody').innerHTML = renderQuiz(L); wireQuiz(L); window.scrollTo(0, 0); $('.q-opt').focus({ preventScroll: true }); };
   }
 
+  // The controls of a lesson are a part of the picture, so the window and full screen have the same ones: the way through the lesson,
+  // then back, play and next, the volume and the time, and on the right the captions, the speed and full screen.
+  const SPEEDS = [0.75, 0.85, 1, 1.15, 1.3, 1.5, 1.75, 2];
+  const videoBar = (L, silent) => `<div class="vbar" role="group" aria-label="Video controls">
+      <div class="vb-track"><input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="${t('seek')}"><span class="vb-marks" id="seekMarks" aria-hidden="true"></span></div>
+      <button class="vb" id="prevBtn">${PREV_SVG}</button><button class="vb vb-play" id="playBtn"></button><button class="vb" id="nextBtn">${NEXT_SVG}</button>
+      ${canSetVolume && !silent ? `<span class="vb-vol"><button class="vb" id="muteBtn"></button><input type="range" id="volBar" min="0" max="100" step="5" value="${settings.volume}" aria-label="${t('volume')}"></span>` : ''}
+      <span class="vb-time" id="seekTime"></span><span class="vb-step" id="stepName"></span>
+      <label class="vb vb-pick" title="${t('capPick')} (C)">${CC_SVG}<span id="capText" aria-hidden="true"></span><select id="capSel" aria-label="${t('capPick')}">${[['off', 'Off'], ['en', 'English'], ['ar', 'Arabic']].map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>
+      <label class="vb vb-pick" title="Speed"><span id="rateText" aria-hidden="true">${settings.rate}×</span><select id="rateSel" aria-label="Speed">${SPEEDS.map(r => `<option value="${r}"${settings.rate == r ? ' selected' : ''}>${r}×</option>`).join('')}</select></label>
+      <button class="vb" id="viewToggle" hidden></button></div>`;
   // a lesson whose words are not recorded yet: one Play button, with captions
   const unread = L => L.view === 'board' && !!(window.DE_BOARD_WORDS[L.id] || {}).est;
   function mountPlayer(L, body, startStep) {
@@ -619,10 +630,10 @@
           <div class="overlay" id="overlay"></div>
           <div class="subs" id="subs" aria-live="polite"></div>
           <div class="stage-tr"><div class="mode-pill" id="modePill"></div>${board ? '' : '<button class="view-toggle" id="viewToggle" hidden></button>'}</div>
-          ${board ? `<div class="seek"><input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="${t('seek')}"><span id="seekTime"></span><button class="full-btn" id="viewToggle" hidden></button></div>` : ''}
+          ${board ? videoBar(L, silent) : ''}
         </div>
         <div class="knob" id="knob" hidden></div>
-        <div class="controls">
+        ${board ? `<div class="tl-steps chapters" id="tl">${L.steps.map((s, i) => `<button class="tl-step" data-i="${i}" aria-label="${t('step')} ${i + 1}: ${esc(T(s.title))}"><span class="tl-dot" aria-hidden="true">${i + 1}</span><span class="tl-name" aria-hidden="true">${esc(T(s.short || s.title))}</span></button>`).join('')}</div>` : `<div class="controls">
           <button class="btn primary" id="playBtn"></button>
           <button class="btn caps-btn" id="capsBtn"${silent ? ' hidden' : ''}></button>
           <div class="stepper" role="group" aria-label="${t('stepNav')}">
@@ -631,10 +642,9 @@
           </div>
           <div class="tl-steps" id="tl">${L.steps.map((s, i) => `<button class="tl-step" data-i="${i}" aria-label="${t('step')} ${i + 1}: ${esc(T(s.title))}"><span class="tl-dot" aria-hidden="true">${i + 1}</span><span class="tl-name" aria-hidden="true">${esc(T(s.short || s.title))}</span></button>`).join('')}</div>
           <label class="vol"${canSetVolume && !silent ? '' : ' hidden'} title="${t('volume')}">${VOL_SVG}<input type="range" id="volBar" min="0" max="100" step="5" value="${settings.volume}" aria-label="${t('volume')}"><span id="volText" aria-hidden="true">${settings.volume}%</span></label>
-          ${board ? `<label class="cap-pick"><span>${t('capPick')}</span><select id="capSel">${[['off', 'Off'], ['en', 'English'], ['ar', 'Arabic']].map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>`
-    : `<button class="icon-btn cc${settings.captions ? ' on' : ''}" id="ccBtn" aria-pressed="${settings.captions}" aria-label="Subtitles" title="Subtitles">CC</button>`}
+          ${`<button class="icon-btn cc${settings.captions ? ' on' : ''}" id="ccBtn" aria-pressed="${settings.captions}" aria-label="Subtitles" title="Subtitles">CC</button>`}
           <select id="rateSel" aria-label="Speed">${[0.85, 1, 1.15, 1.3].map(r => `<option value="${r}"${settings.rate == r ? ' selected' : ''}>${r}×</option>`).join('')}</select>
-        </div>
+        </div>`}
         <p class="pan-hint">↔</p>
         ${board ? '<section class="board-notes" id="boardNotes" aria-label="For engineers"></section>' : ''}
         <details class="transcript"><summary>${t('transcript')}</summary><ol>${L.steps.map(s => `<li><b>${esc(T(s.title))}.</b> ${esc(T(s.say))}</li>`).join('')}</ol></details>
@@ -656,8 +666,8 @@
     const vt = $('#viewToggle');
     if (board) {   // full screen is the picture, its captions and the bar, and nothing else. The bar leaves when the mouse rests
       const stage = $('#stageBox'); let rest = null;
-      const awake = () => { clearTimeout(rest); stage.classList.remove('resting'); if (document.fullscreenElement) rest = setTimeout(() => { if (P && P.scene.moving) stage.classList.add('resting'); }, 2500); };
-      const full = () => { const on = !!document.fullscreenElement, name = t(on ? 'fullOff' : 'fullOn'); vt.innerHTML = on ? SMALL_SVG : FULL_SVG; vt.setAttribute('aria-label', name); vt.title = name; awake(); };
+      const awake = () => { clearTimeout(rest); stage.classList.remove('resting'); if (document.fullscreenElement) rest = setTimeout(() => { if (P && P.scene.moving && document.activeElement.tagName !== 'SELECT') stage.classList.add('resting'); }, 2500); };
+      const full = () => { const on = !!document.fullscreenElement, name = t(on ? 'fullOff' : 'fullOn'); vt.innerHTML = on ? SMALL_SVG : FULL_SVG; vt.setAttribute('aria-label', name); vt.title = `${name} (F)`; awake(); };
       vt.hidden = !document.fullscreenEnabled; full();
       vt.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen().catch(() => {}));
       stage.onfullscreenchange = full; stage.onpointermove = stage.onpointerdown = stage.onkeydown = stage.onfocusin = awake;
@@ -691,7 +701,7 @@
       toast(t(mode === 'voice' ? 'tVoice' : 'tCaps') + (mode === 'voice' ? ' · ' + t('tNarEn') : ''), 'ok');
     };
     $('#playBtn').onclick = () => startOrToggle(silent ? 'captions' : 'voice');
-    $('#capsBtn').onclick = () => startOrToggle('captions');
+    if (!board) $('#capsBtn').onclick = () => startOrToggle('captions');
     const stepToast = i => toast(`${t('tStep')} ${i + 1}/${L.steps.length} · ${T(L.steps[i].title)}`);
     $('#prevBtn').onclick = () => { if (P.i > 0) { runStep(P.i - 1); stepToast(P.i); } };
     $('#nextBtn').onclick = () => {
@@ -699,30 +709,39 @@
       else finishLesson();   // last step: Finish
     };
     document.querySelectorAll('.tl-step').forEach(b => b.onclick = () => { runStep(+b.dataset.i); stepToast(P.i); });
-    const syncCC = () => { if (board) { $('#capSel').value = settings.captions ? settings.capLang : 'off'; $('#subs').hidden = !settings.captions; updateControls(); return; } $('#ccBtn').classList.toggle('on', settings.captions); $('#ccBtn').setAttribute('aria-pressed', settings.captions); $('#subs').hidden = !settings.captions; };
-    if (board) $('#capSel').onchange = e => { const v = e.target.value; settings.captions = v !== 'off'; if (settings.captions) settings.capLang = v; save(); syncCC(); toast(t({ off: 'tCcOff', en: 'tCcEn', ar: 'tCcAr' }[v])); };
+    const syncCC = () => { if (board) { const v = $('#capSel').value = settings.captions ? settings.capLang : 'off'; $('#capText').textContent = { off: 'Off', en: 'English', ar: 'Arabic' }[v]; $('#subs').hidden = !settings.captions; updateControls(); return; } $('#ccBtn').classList.toggle('on', settings.captions); $('#ccBtn').setAttribute('aria-pressed', settings.captions); $('#subs').hidden = !settings.captions; };
+    if (board) $('#capSel').onchange = e => { const v = e.target.value; settings.captions = v !== 'off'; if (settings.captions) settings.capLang = v; save(); syncCC(); e.target.blur(); toast(t({ off: 'tCcOff', en: 'tCcEn', ar: 'tCcAr' }[v])); };
     else $('#ccBtn').onclick = () => { settings.captions = !settings.captions; save(); syncCC(); toast(t(settings.captions ? 'tCcOn' : 'tCcOff')); };
     syncCC();
-    $('#volBar').oninput = e => {
-      settings.volume = +e.target.value; save();
-      $('#volText').textContent = `${settings.volume}%`;
+    const vol = $('#volBar'), showVol = () => { const m = $('#muteBtn'), name = settings.volume ? 'Mute' : 'Sound on'; if (!m) return; m.innerHTML = settings.volume ? VOL_SVG : MUTE_SVG; m.setAttribute('aria-label', name); m.title = `${name} (M)`; };
+    if (vol && board) { showVol(); $('#muteBtn').onclick = () => { if (settings.volume) settings.loud = settings.volume; vol.value = settings.volume ? 0 : settings.loud || 70; vol.oninput({ target: vol }); }; }
+    if (vol) vol.oninput = e => {
+      settings.volume = +e.target.value; save(); showVol();
+      if ($('#volText')) $('#volText').textContent = `${settings.volume}%`;
       if (board) scene.volume(loudness()); else if (P.audio) P.audio.volume = loudness();
     };
     $('#rateSel').onchange = e => {
       settings.rate = +e.target.value; save();
+      if (board) { $('#rateText').textContent = `${settings.rate}×`; e.target.blur(); }
       if (board) scene.speed(settings.rate); else if (P.audio) P.audio.playbackRate = settings.rate; else if (P.mode !== 'idle' && !P.paused) runStep(P.i);
       toast(`${t('tSpeed')} ${settings.rate}×`);
     };
     document.onkeydown = e => {
-      if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !(e.target.id === 'seekBar' && e.code === 'Space')) return;
+      if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !(e.target.type === 'range' && e.code === 'Space')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.code === 'Space') { e.preventDefault(); $('#playBtn').click(); }
       else if (e.key === 'ArrowRight') $('#nextBtn').click();
       else if (e.key === 'ArrowLeft') $('#prevBtn').click();
+      else if (board && /^[fmc]$/i.test(e.key)) {   // the same letters as other video players
+        const k = e.key.toLowerCase();
+        if (k === 'f') vt.click(); else if (k === 'm') $('#muteBtn')?.click();
+        else { const c = $('#capSel'); c.value = settings.captions ? 'off' : settings.capLang; c.onchange({ target: c }); }
+      }
     };
     if (board) {
       scene.speed(settings.rate); scene.volume(loudness());
-      const press = () => $(P.mode === 'captions' && !P.paused && !silent ? '#capsBtn' : '#playBtn').click();
-      $('#boardPlay').onclick = scene.cv.onclick = press;
+      $('#boardPlay').onclick = scene.cv.onclick = () => $('#playBtn').click();
+      $('#seekMarks').innerHTML = scene.starts.slice(1).map(x => `<i style="left:${x / scene.d * 100}%"></i>`).join('');   // where each step starts
       $('#seekBar').oninput = e => { $('#stageBox .done-card')?.remove(); P.ended = false; scene.seek(e.target.value / 1000 * scene.d); };
       $('#seekBar').onkeydown = e => { const d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key]; if (d) { e.preventDefault(); $('#stageBox .done-card')?.remove(); P.ended = false; scene.seek(scene.t + d); } };   // five seconds
     }
@@ -740,17 +759,19 @@
     },
     rest() { if (P && P.mode === 'idle' && P.scene.back == null) $('#nextBtn').classList.add('ready'); },
     end() { const run = P.run; P.endTimer = setTimeout(() => { if (P && run === P.run && !P.paused && P.scene.t >= P.scene.d) finishLesson(); }, 900); },
-    noArabic() { settings.capLang = 'en'; save(); if ($('#capSel') && settings.captions) $('#capSel').value = 'en'; updateControls(); toast(t('tCcFail')); },
+    noArabic() { settings.capLang = 'en'; save(); if ($('#capSel') && settings.captions) { $('#capSel').value = 'en'; $('#capText').textContent = 'English'; } updateControls(); toast(t('tCcFail')); },
     state() { P.paused = P.mode !== 'idle'; updateControls(); }
   };
   const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
   function boardClock(at, len) {
     const bar = $('#seekBar'); if (!bar) return;
-    bar.value = at / len * 1000; bar.setAttribute('aria-valuetext', clockText(at)); $('#seekTime').textContent = `${clockText(at)} / ${clockText(len)}`;
+    bar.value = at / len * 1000; bar.setAttribute('aria-valuetext', clockText(at)); $('#seekTime').innerHTML = `${clockText(at)}<span> / ${clockText(len)}</span>`;
+    bar.style.setProperty('--at', `${at / len * 100}%`);
     $('#boardPlay').hidden = !!P.scene.started;
   }
   function markBoardStep(i) {
     P.i = i; markStep(i); renderKnob(i); updateControls();
+    $('#stepName').textContent = T(P.L.steps[i].title);
     $('#nextBtn').classList.remove('ready');
     $('#subs').innerHTML = `<div class="sub-title"><span>${i + 1}/${P.L.steps.length}</span> ${esc(T(P.L.steps[i].title))}</div>`;
     const note = P.L.board.notes.filter(n => n[0] <= i).pop();
@@ -770,6 +791,10 @@
   const VOL_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
   const FULL_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
   const SMALL_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  const MUTE_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+  const CC_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 10.2a2.2 2.2 0 1 0 0 3.6M17 10.2a2.2 2.2 0 1 0 0 3.6"/></svg>';
+  const PREV_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18.5 6.2v11.6a.9.9 0 0 1-1.4.75L8.6 12.8a1 1 0 0 1 0-1.6l8.5-5.75a.9.9 0 0 1 1.4.75z"/><rect x="5" y="5" width="2.4" height="14" rx="1"/></svg>';
+  const NEXT_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M5.5 6.2v11.6a.9.9 0 0 0 1.4.75l8.5-5.75a1 1 0 0 0 0-1.6L6.9 5.45a.9.9 0 0 0-1.4.75z"/><rect x="16.6" y="5" width="2.4" height="14" rx="1"/></svg>';
   const PLAY_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>';
   const PAUSE_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>';
   const CHECK_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -781,11 +806,11 @@
     const speaking = P.mode === 'voice' && !P.paused, reading = P.mode === 'captions' && !P.paused, silent = unread(P.L), on = silent ? reading : speaking;
     b.innerHTML = on ? `${PAUSE_SVG}<span>${t('pause')}</span>` : `${PLAY_SVG}<span>${t(silent ? 'playSilent' : 'play')}</span>`;
     b.classList.toggle('active', on);
+    if (P.L.view === 'board') return updateBar(on, silent, speaking && P.scene.silent);
     const c = $('#capsBtn');
     c.innerHTML = reading ? `${PAUSE_SVG}<span>${t('pause')}</span>` : `<span class="cc-mark" aria-hidden="true">CC</span><span>${t('playCaps')}</span>`;
     c.classList.toggle('active', reading);
-    const board = P.L.view === 'board', silentVoice = speaking && (board ? P.scene.silent : !audioFor(P.L, P.i, P.lang));
-    if (board) P.scene.captions(P.mode !== 'voice' || settings.captions || P.scene.silent, settings.capLang);
+    const silentVoice = speaking && !audioFor(P.L, P.i, P.lang);
     $('#modePill').innerHTML = speaking ? (silentVoice ? esc(t('noVoice')) : `${BARS}${esc(t('narrating'))}`)
       : reading ? `${BARS}${esc(t('readingCaps'))}` : esc(P.paused ? t('paused') : t(silent ? 'idleSilent' : 'idleHint'));
     $('#modePill').className = 'mode-pill' + (speaking || reading ? ' on' : '');
@@ -793,6 +818,18 @@
     $('#prevBtn').disabled = P.i === 0;
     $('#nextBtn').querySelector('.lbl').textContent = last ? t('finish') : t('nextStep');
     $('#nextBtn').querySelector('.arr').innerHTML = last ? CHECK_SVG : ARROW_SVG;
+  }
+
+  // the same for a board lesson: the buttons are icons, so their names say what they do now
+  function updateBar(on, silent, noSound) {
+    const name = (id, text, key) => { const b = $(id); b.setAttribute('aria-label', text); b.title = `${text} (${key})`; }, last = P.i >= P.L.steps.length - 1;
+    $('#playBtn').innerHTML = on ? PAUSE_SVG : PLAY_SVG;
+    name('#playBtn', on ? t('pause') : t(silent ? 'playSilent' : 'play'), 'Space');
+    name('#prevBtn', 'Back one step', 'Left arrow'); $('#prevBtn').disabled = P.i === 0;
+    name('#nextBtn', last ? t('finish') : 'Next step', 'Right arrow'); $('#nextBtn').innerHTML = last ? CHECK_SVG : NEXT_SVG;
+    P.scene.captions(settings.captions || silent || P.scene.silent, settings.capLang);   // off means off, unless there is no voice to hear
+    const pill = $('#modePill'); pill.hidden = !(silent || noSound);   // only when there is something to know
+    pill.textContent = silent ? t('idleSilent') : t('noVoice');
   }
 
   function pause() { P.paused = true; if (P.scene.hold) P.scene.hold(); Voice.cancel(); if (P.audio) P.audio.pause(); clearTimeout(P.timer); clearCues(); updateControls(); }
