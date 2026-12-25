@@ -4,7 +4,7 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 
 /* ============ Data system design ============ */
 DE_LESSONS.push({
-  id: 'system-design', module: 'interviews', order: 3, icon: 'dag', view: 'board',
+  id: 'system-design', module: 'interviews', order: 3, icon: 'dag',
   title: { en: 'Design a whole data system' },
   level: 'Advanced', minutes: 4, tags: ['system design', 'interview', 'requirements', 'back of the envelope', 'architecture', 'kafka', 'lakehouse', 'streaming', 'trade-offs', 'failure modes'],
   steps: [
@@ -58,7 +58,7 @@ DE_LESSONS.push({
 
 /* ============ How to answer ============ */
 DE_LESSONS.push({
-  id: 'interview-answers', module: 'interviews', order: 1, icon: 'user', view: 'board',
+  id: 'interview-answers', module: 'interviews', order: 1, icon: 'user',
   title: { en: 'How to answer so they understand you' },
   level: 'Beginner', minutes: 3, tags: ['interview', 'answer', 'explain', 'behavioral', 'star method', 'x vs y', 'trade-off', 'nervous', 'preparation'],
   steps: [
@@ -93,7 +93,7 @@ DE_LESSONS.push({
 
 /* ============ A SQL question, out loud ============ */
 DE_LESSONS.push({
-  id: 'sql-out-loud', module: 'interviews', order: 2, icon: 'table', view: 'board',
+  id: 'sql-out-loud', module: 'interviews', order: 2, icon: 'table',
   title: { en: 'Solve a SQL question out loud' },
   level: 'Intermediate', minutes: 3, tags: ['interview', 'sql', 'live coding', 'top n per group', 'rank', 'row_number', 'cte', 'ties', 'whiteboard', 'grain'],
   steps: [

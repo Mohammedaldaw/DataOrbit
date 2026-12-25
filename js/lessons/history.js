@@ -4,7 +4,7 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 
 /* ============ Part 1: files to databases ============ */
 DE_LESSONS.push({
-  id: 'files-to-databases', module: 'history', order: 1, icon: 'file', view: 'board',
+  id: 'files-to-databases', module: 'history', order: 1, icon: 'file',
   title: { en: 'Part 1: from files to one database' },
   level: 'Beginner', minutes: 3, tags: ['history', 'file system', 'files', 'tape', 'punched cards', 'cobol', 'batch', 'ims', 'hierarchical database', 'codd', 'relational model', 'sql'],
   steps: [
@@ -37,7 +37,7 @@ DE_LESSONS.push({
 
 /* ============ Part 2: the first warehouses ============ */
 DE_LESSONS.push({
-  id: 'first-warehouses', module: 'history', order: 2, icon: 'db', view: 'board',
+  id: 'first-warehouses', module: 'history', order: 2, icon: 'db',
   title: { en: 'Part 2: the first data warehouses' },
   level: 'Beginner', minutes: 3, tags: ['history', 'data warehouse', 'inmon', 'kimball', 'teradata', 'informatica', 'etl', 'business intelligence', 'cognos', 'schema on write', 'mpp'],
   steps: [
@@ -70,7 +70,7 @@ DE_LESSONS.push({
 
 /* ============ Part 3: the Hadoop years ============ */
 DE_LESSONS.push({
-  id: 'hadoop-years', module: 'history', order: 3, icon: 'server', view: 'board',
+  id: 'hadoop-years', module: 'history', order: 3, icon: 'server',
   title: { en: 'Part 3: big data on cheap computers' },
   level: 'Beginner', minutes: 3, tags: ['history', 'hadoop', 'hdfs', 'mapreduce', 'gfs', 'google', 'hive', 'spark', 'data lake', 'schema on read', 'data swamp', 'big data'],
   steps: [
@@ -103,7 +103,7 @@ DE_LESSONS.push({
 
 /* ============ Part 4: cloud to lakehouse ============ */
 DE_LESSONS.push({
-  id: 'cloud-to-lakehouse', module: 'history', order: 4, icon: 'bucket', view: 'board',
+  id: 'cloud-to-lakehouse', module: 'history', order: 4, icon: 'bucket',
   title: { en: 'Part 4: from the cloud to the lakehouse' },
   level: 'Beginner', minutes: 3, tags: ['history', 's3', 'cloud', 'redshift', 'bigquery', 'snowflake', 'elt', 'dbt', 'iceberg', 'delta lake', 'hudi', 'lakehouse', 'time travel'],
   steps: [

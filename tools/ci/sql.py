@@ -3,7 +3,7 @@
     python tools/ci/sql.py                # everything
     python tools/ci/sql.py --random 5000  # more random queries
 
-  1. The lab's engine (js/sql-engine.js) gives the same answer as SQLite on fixed queries over the practice tables.
+  1. The lab's engine (js/labs/sql-engine.js) gives the same answer as SQLite on fixed queries over the practice tables.
   2. The same on random queries over small random tables full of NULLs and ties (a fixed seed, so a failure repeats).
   3. PostgreSQL behaviour that SQLite does not share: dates, integer rounding, NULL order, division by zero.
   4. Common mistakes produce the right teaching message, and the right warning.
@@ -268,8 +268,8 @@ def main():
         browser = p.chromium.launch()
         page = browser.new_page()
         page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
-        page.add_script_tag(path=str(ROOT / "js/sql-engine.js"))
-        page.add_script_tag(path=str(ROOT / "js/sql-data.js"))
+        page.add_script_tag(path=str(ROOT / "js/labs/sql-engine.js"))
+        page.add_script_tag(path=str(ROOT / "js/labs/sql-data.js"))
         page.evaluate("""() => { window.tryRun = (sql, db) => { try { const r = DESql.run(sql, db); return { rows: r.rows, cols: r.cols.map(c => c.name), notes: r.notes.map(n => n.id), stages: r.stages.map(s => s.kind) }; }
                                  catch (e) { return { error: e.message + ' ' + (e.tip || ''), name: e.name }; } }; }""")
         db = page.evaluate("DE_SQL.db")
@@ -320,7 +320,7 @@ def main():
         # 5: challenges
         challenges = page.evaluate("DE_SQL.challenges")
         tracks = {t["id"] for t in page.evaluate("DE_SQL.tracks")}
-        lessons = "".join(f.read_text(encoding="utf-8") for f in (ROOT / "js/lessons").glob("*.js"))
+        lessons = "".join(f.read_text(encoding="utf-8") for f in (ROOT / "js/lessons").rglob("*.js"))
         if len({c["id"] for c in challenges}) != len(challenges):
             failures.append("challenge: two challenges share an id")
         quiet = {"rownum-ties"}   # a solution may only warn when the visible data cannot tie

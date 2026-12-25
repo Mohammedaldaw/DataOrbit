@@ -3,7 +3,7 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 
 /* ============ Dimensional modeling: star vs snowflake ============ */
 DE_LESSONS.push({
-  id: 'star-schema', module: 'modeling', order: 1, icon: 'star', view: 'board',
+  id: 'star-schema', module: 'modeling', order: 1, icon: 'star',
   title: { en: 'Tables built for questions (star schema)' },
   level: 'Intermediate', minutes: 2, tags: ['kimball', 'fact', 'dimension', 'grain', 'surrogate key', 'conformed'],
   steps: [
@@ -51,7 +51,7 @@ DE_LESSONS.push({
 
 /* ============ Slowly changing dimensions ============ */
 DE_LESSONS.push({
-  id: 'scd', module: 'modeling', order: 3, icon: 'clock', view: 'board',
+  id: 'scd', module: 'modeling', order: 3, icon: 'clock',
   title: { en: 'Keeping history when things change (SCD)' },
   level: 'Intermediate', minutes: 2, tags: ['scd2', 'history', 'valid_from', 'valid_to', 'type 1', 'type 2', 'snapshot'],
   steps: [
@@ -94,7 +94,7 @@ DE_LESSONS.push({
 
 /* ============ Types of fact tables ============ */
 DE_LESSONS.push({
-  id: 'fact-types', module: 'modeling', order: 2, icon: 'table', view: 'board',
+  id: 'fact-types', module: 'modeling', order: 2, icon: 'table',
   title: { en: 'What one row should mean (types of fact tables)' },
   level: 'Intermediate', minutes: 2, tags: ['transaction fact', 'periodic snapshot', 'accumulating snapshot', 'factless', 'semi-additive'],
   steps: [
@@ -135,7 +135,7 @@ LEFT JOIN daily_wallet_movements t
 
 /* ============ Data Vault ============ */
 DE_LESSONS.push({
-  id: 'data-vault', module: 'modeling', order: 4, icon: 'lock', view: 'board',
+  id: 'data-vault', module: 'modeling', order: 4, icon: 'lock',
   title: { en: 'Many systems, one customer (Data Vault)' },
   level: 'Advanced', minutes: 2, tags: ['data vault', 'hub', 'link', 'satellite', 'hash key', 'enterprise', 'auditability'],
   steps: [
@@ -171,7 +171,7 @@ DE_LESSONS.push({
 
 /* ============ Marts, wide tables and the semantic layer ============ */
 DE_LESSONS.push({
-  id: 'semantic-layer', module: 'modeling', order: 5, icon: 'chart', view: 'board',
+  id: 'semantic-layer', module: 'modeling', order: 5, icon: 'chart',
   title: { en: 'One meaning for every number (semantic layer)' },
   level: 'Intermediate', minutes: 2, tags: ['semantic layer', 'metrics', 'obt', 'one big table', 'dbt metrics', 'cube', 'single source of truth'],
   steps: [

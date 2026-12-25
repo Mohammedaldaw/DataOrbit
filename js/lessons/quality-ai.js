@@ -3,7 +3,7 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 
 /* ============ Data quality and contracts ============ */
 DE_LESSONS.push({
-  id: 'data-quality', module: 'quality', order: 1, icon: 'shield', view: 'board',
+  id: 'data-quality', module: 'quality', order: 1, icon: 'shield',
   title: { en: 'Catching bad data (quality checks and contracts)' },
   level: 'Intermediate', minutes: 2, tags: ['dbt tests', 'great expectations', 'soda', 'data contract', 'freshness', 'volume', 'lineage', 'observability'],
   steps: [
@@ -59,7 +59,7 @@ DE_LESSONS.push({
 
 /* ============ Governance, security and privacy ============ */
 DE_LESSONS.push({
-  id: 'governance-security', module: 'quality', order: 2, icon: 'lock', view: 'board',
+  id: 'governance-security', module: 'quality', order: 2, icon: 'lock',
   title: { en: 'Who may see what (governance and privacy)' },
   level: 'Intermediate', minutes: 2, tags: ['pii', 'pdpl', 'masking', 'rbac', 'row level security', 'catalog', 'audit', 'data residency', 'encryption'],
   steps: [
@@ -100,7 +100,7 @@ ALTER TAG pii_phone SET MASKING POLICY phone_mask;   -- every column tagged pii_
 
 /* ============ MCP and AI agents ============ */
 DE_LESSONS.push({
-  id: 'mcp-ai', module: 'ai-foundations', order: 9, icon: 'bot', view: 'board',
+  id: 'mcp-ai', module: 'ai-foundations', order: 9, icon: 'bot',
   title: { en: 'Give an LLM tools (MCP and agents)' },
   level: 'Intermediate', minutes: 2, tags: ['mcp', 'model context protocol', 'claude', 'agent', 'tools', 'guardrails'],
   steps: [
@@ -143,7 +143,7 @@ DE_LESSONS.push({
 
 /* ============ Using AI well as a data engineer ============ */
 DE_LESSONS.push({
-  id: 'ai-workflow', module: 'ai-foundations', order: 12, icon: 'bot', view: 'board',
+  id: 'ai-workflow', module: 'ai-foundations', order: 12, icon: 'bot',
   title: { en: 'Using AI in your daily work' },
   level: 'Beginner', minutes: 2, tags: ['ai', 'claude code', 'copilot', 'prompting', 'context', 'tests', 'review', 'productivity'],
   steps: [
@@ -187,7 +187,7 @@ accepted_values status) + a reconciliation test against raw.orders for yesterday
 
 /* ============ Data pipelines for AI (RAG) ============ */
 DE_LESSONS.push({
-  id: 'ai-data-pipelines', module: 'ai-foundations', order: 8, icon: 'layers', view: 'board',
+  id: 'ai-data-pipelines', module: 'ai-foundations', order: 8, icon: 'layers',
   title: { en: 'Let an LLM answer from your documents (RAG)' },
   level: 'Intermediate', minutes: 2, tags: ['rag', 'embeddings', 'vector database', 'chunking', 'llm', 'feature store', 'retrieval', 'evaluation'],
   steps: [

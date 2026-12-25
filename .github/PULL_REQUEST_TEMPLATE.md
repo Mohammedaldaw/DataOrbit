@@ -15,6 +15,6 @@
 - [ ] Narration: one line per changed step, at most 40 words, cue marks in order
 - [ ] Trick questions only appended, never reordered or deleted
 - [ ] No audio files, binaries or secrets committed
-- [ ] I agree to the [contributor agreement](../blob/main/CONTRIBUTING.md#contributor-agreement)
+- [ ] I agree to the [contributor agreement](../blob/main/.github/CONTRIBUTING.md#contributor-agreement)
 
 <!-- The maintainer reviews and merges. Please do not merge your own pull request. -->

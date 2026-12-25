@@ -444,7 +444,7 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch()
             page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
-            page.add_init_script("window.DE_CALM = true")   # js/motion.js: runs and scans end at once
+            page.add_init_script("window.DE_CALM = true")   # js/app/motion.js: runs and scans end at once
             page.set_default_timeout(15_000)
             page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
             page.goto(f"{BASE}/#/practice")

@@ -3,7 +3,7 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 
 /* ============ Batch vs streaming ============ */
 DE_LESSONS.push({
-  id: 'batch-stream', module: 'streaming', order: 1, icon: 'stream', view: 'board',
+  id: 'batch-stream', module: 'streaming', order: 1, icon: 'stream',
   title: { en: 'Once a day or right now? (batch vs streaming)' },
   level: 'Intermediate', minutes: 2, tags: ['batch', 'streaming', 'flink', 'spark', 'latency', 'lambda', 'kappa', 'micro-batch'],
   steps: [
@@ -39,7 +39,7 @@ DE_LESSONS.push({
 
 /* ============ Kafka ============ */
 DE_LESSONS.push({
-  id: 'kafka', module: 'streaming', order: 2, icon: 'queue', view: 'board',
+  id: 'kafka', module: 'streaming', order: 2, icon: 'queue',
   title: { en: 'How Kafka works (topics, partitions, consumers)' },
   level: 'Intermediate', minutes: 2, tags: ['kafka', 'partition', 'offset', 'consumer group', 'replication', 'lag', 'retention'],
   steps: [
@@ -85,7 +85,7 @@ DE_LESSONS.push({
 
 /* ============ Windows, event time and watermarks ============ */
 DE_LESSONS.push({
-  id: 'windows-watermarks', module: 'streaming', order: 3, icon: 'clock', view: 'board',
+  id: 'windows-watermarks', module: 'streaming', order: 3, icon: 'clock',
   title: { en: 'Counting events that arrive late (windows and watermarks)' },
   level: 'Advanced', minutes: 2, tags: ['window', 'tumbling', 'sliding', 'session', 'event time', 'watermark', 'late data', 'checkpoint'],
   steps: [
@@ -129,7 +129,7 @@ GROUP BY window_start, window_end;</code></pre>` },
 
 /* ============ Delivery guarantees ============ */
 DE_LESSONS.push({
-  id: 'delivery-semantics', module: 'streaming', order: 4, icon: 'check', view: 'board',
+  id: 'delivery-semantics', module: 'streaming', order: 4, icon: 'check',
   title: { en: 'No lost or repeated messages (delivery guarantees)' },
   level: 'Advanced', minutes: 2, tags: ['exactly once', 'at least once', 'at most once', 'idempotent consumer', 'offset commit', 'kafka transactions'],
   steps: [

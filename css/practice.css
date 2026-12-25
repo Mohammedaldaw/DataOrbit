@@ -1,4 +1,4 @@
-/* Practice page and its labs (js/app.js renderPractice, js/sql-lab.js, js/pipe-lab.js, js/model-lab.js). Loaded after v2.css. */
+/* Practice page and its labs (js/app/app.js renderPractice, js/labs/sql-lab.js, js/labs/pipe-lab.js, js/labs/model-lab.js). Loaded after v2.css. */
 .pr-page { max-width: 780px; margin: 0 auto; }
 .pr-page h1 { font-size: 28px; }
 .pr-lead { color: var(--ink-2); font-size: 16px; margin: 8px 0 18px; max-width: 62ch; }
@@ -135,7 +135,7 @@
 .lab-job { max-width: 780px; margin: 18px auto 0; }
 .lab-more { border-top: 1px solid var(--line); } .lab-more summary { padding: 10px 0; font-weight: 600; cursor: pointer; } .lab-more p { margin-top: 0 !important; } .lab-more .btn { margin-bottom: 14px; }
 
-/* ---------- pipeline lab (js/pipe-lab.js) ---------- */
+/* ---------- pipeline lab (js/labs/pipe-lab.js) ---------- */
 .pp-stage { padding: 18px 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); scroll-margin-top: 74px; }
 .running .lab-job, .running .pp-legend { visibility: hidden; }   /* while it plays there is one thing to look at */
 .pp-say { min-height: 52px; margin: 8px 0 4px; font-size: 18px; font-weight: 600; line-height: 1.4; text-align: center; }
@@ -172,7 +172,7 @@
 .pp-story button { flex: none; min-width: 58px; min-height: 28px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg); color: var(--ink-2); font: 600 12px var(--mono); cursor: pointer; }
 .pp-story button:hover { border-color: var(--accent); color: var(--accent); }
 
-/* ---------- modeling lab (js/model-lab.js) ---------- */
+/* ---------- modeling lab (js/labs/model-lab.js) ---------- */
 .md-lab [hidden] { display: none; }
 .md-lab .md-tables, .md-lab .md-work, .md-lab .sq-verdict { scroll-margin-top: 112px; }
 .md-flat { max-height: 250px; overflow: auto; }
@@ -199,7 +199,7 @@
 .md-fly { position: fixed; z-index: 60; border-radius: 6px; background: color-mix(in srgb, var(--accent) 55%, transparent); pointer-events: none; }
 @media (max-width: 620px) { .md-chip { min-height: 40px; } }
 
-/* ---------- storage lab (js/store-lab.js) ---------- */
+/* ---------- storage lab (js/labs/store-lab.js) ---------- */
 .st-cv { display: block; width: 100%; }
 .pp-legend .n { --k: var(--line-2); } .pp-legend .n::before { border-radius: 2px; } .st-key .h::before { border-radius: 2px; } .pp-legend span span::before { display: none; }
 .st-scale, .st-wait { margin: 4px 0 12px; color: var(--ink-3); font-size: 13px; }
@@ -211,7 +211,7 @@
 .st-how summary { min-height: 28px; color: var(--ink-2); font-size: 14px; cursor: pointer; } .st-how p { margin: 6px 0 0; color: var(--ink-3); font-size: 13.5px; }
 @media (max-width: 620px) { .st-q { grid-template-columns: repeat(3, minmax(0, 1fr)); } .st-q b { grid-column: 1 / -1; } }
 
-/* ---------- mock interview and mixed practice (js/mock-lab.js, js/mix-lab.js) ---------- */
+/* ---------- mock interview and mixed practice (js/labs/mock-lab.js, js/labs/mix-lab.js) ---------- */
 .pr-page .btn.big { white-space: normal; }
 .mk-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 44px; } .mk-n { margin: 0; color: var(--ink-3); font-size: 14px; } .mk-n b { color: var(--c-warn); }
 .mk-clock { margin: 0 0 0 auto; font: 700 22px var(--mono); font-variant-numeric: tabular-nums; } .mk-clock.over { color: var(--c-warn); }
@@ -251,7 +251,7 @@
 .lesson-do { max-width: 780px; margin: 34px auto 0; }
 .lesson-do li a { min-height: 46px; }
 
-/* ---------- Connections (js/link-lab.js) ---------- */
+/* ---------- Connections (js/labs/link-lab.js) ---------- */
 .ln-pair { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 20px 0 10px; font-size: 15px; }
 .ln-pair b { padding: 6px 12px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--panel); }
 .ln-rel { color: var(--ink-3); }
@@ -260,7 +260,7 @@
 .ln-why { margin: 6px 0 16px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); font-size: 16px; } .ln-why p { margin: 0; } .ln-why .pg-note { margin-top: 10px; }
 .ln-more { display: flex; flex-wrap: wrap; gap: 6px 20px; margin: 16px 0 0; } .ln-more a { padding: 5px 0; text-decoration: underline; text-underline-offset: 3px; }
 
-/* ---------- Progress (js/progress.js) ---------- */
+/* ---------- Progress (js/app/progress.js) ---------- */
 .pg-card { margin: 0 0 14px; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); }
 .pg-card h2 { font-size: 19px; margin-bottom: 8px; } .pg-card > p { margin: 0 0 10px; max-width: 68ch; }
 .pg .mk-parts li { grid-template-columns: 136px minmax(0, 1fr) 48px; }

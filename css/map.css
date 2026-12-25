@@ -1,4 +1,4 @@
-/* Concept map (js/map.js). Cluster colours (--m-*) and link-type colours (--l-*) are read by the canvas too. */
+/* Concept map (js/map/map.js). Cluster colours (--m-*) and link-type colours (--l-*) are read by the canvas too. */
 .cmap-root {
   --m-foundations: #3463c9; --m-modeling: #6c4cb6; --m-pipelines: #b06a12; --m-streaming: #b2346c;
   --m-storage: #23744a; --m-quality: #0e7c86; --m-ai: #c2562f; --m-interviews: #52606f; --m-history: #7a6a1f; --m-problem: #b83232;

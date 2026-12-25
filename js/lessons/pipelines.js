@@ -3,7 +3,7 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 
 /* ============ ETL vs ELT ============ */
 DE_LESSONS.push({
-  id: 'etl-elt', module: 'pipelines', order: 1, icon: 'gear', view: 'board',
+  id: 'etl-elt', module: 'pipelines', order: 1, icon: 'gear',
   title: { en: 'Clean before or after loading? (ETL vs ELT)' },
   level: 'Beginner', minutes: 2, tags: ['dbt', 'fivetran', 'airbyte', 'transform', 'warehouse'],
   steps: [
@@ -46,7 +46,7 @@ DE_LESSONS.push({
 
 /* ============ Ingesting from APIs ============ */
 DE_LESSONS.push({
-  id: 'api-ingestion', module: 'pipelines', order: 2, icon: 'api', view: 'board',
+  id: 'api-ingestion', module: 'pipelines', order: 2, icon: 'api',
   title: { en: 'Getting data from an API' },
   level: 'Intermediate', minutes: 2, tags: ['rest api', 'pagination', 'rate limit', 'watermark', 'incremental', 'retry', 'secrets'],
   steps: [
@@ -102,7 +102,7 @@ state.set("payments_watermark", max_seen)       # only after everything landed</
 
 /* ============ Change data capture ============ */
 DE_LESSONS.push({
-  id: 'cdc', module: 'pipelines', order: 3, icon: 'log', view: 'board',
+  id: 'cdc', module: 'pipelines', order: 3, icon: 'log',
   title: { en: 'Copying only what changed (CDC)' },
   level: 'Intermediate', minutes: 2, tags: ['debezium', 'wal', 'binlog', 'kafka', 'replication slot', 'outbox', 'merge'],
   steps: [
@@ -150,7 +150,7 @@ WHEN NOT MATCHED AND s.op &lt;&gt; 'd' THEN INSERT (id, status, amount) VALUES (
 
 /* ============ Medallion ============ */
 DE_LESSONS.push({
-  id: 'medallion', module: 'pipelines', order: 4, icon: 'layers', view: 'board',
+  id: 'medallion', module: 'pipelines', order: 4, icon: 'layers',
   title: { en: 'Raw, clean, ready (bronze, silver, gold)' },
   level: 'Intermediate', minutes: 2, tags: ['bronze', 'silver', 'gold', 'lakehouse', 'pdpl', 'gdpr', 'replay', 'quarantine'],
   steps: [
@@ -188,7 +188,7 @@ DE_LESSONS.push({
 
 /* ============ Idempotency and backfills ============ */
 DE_LESSONS.push({
-  id: 'idempotency', module: 'pipelines', order: 5, icon: 'check', view: 'board',
+  id: 'idempotency', module: 'pipelines', order: 5, icon: 'check',
   title: { en: 'Safe to run twice (idempotency and backfills)' },
   level: 'Intermediate', minutes: 2, tags: ['retry', 'overwrite', 'merge', 'partition', 'backfill', 'logical date', 'exactly once'],
   steps: [
@@ -224,7 +224,7 @@ DE_LESSONS.push({
 
 /* ============ Orchestration ============ */
 DE_LESSONS.push({
-  id: 'orchestration', module: 'pipelines', order: 6, icon: 'dag', view: 'board',
+  id: 'orchestration', module: 'pipelines', order: 6, icon: 'dag',
   title: { en: 'Running jobs in the right order (Airflow and DAGs)' },
   level: 'Intermediate', minutes: 2, tags: ['airflow', 'airflow 3', 'dagster', 'prefect', 'scheduler', 'retry', 'deadline alerts', 'sensor', 'assets'],
   steps: [
@@ -277,7 +277,7 @@ daily_orders()</code></pre>` },
 
 /* ============ dbt ============ */
 DE_LESSONS.push({
-  id: 'dbt', module: 'pipelines', order: 7, icon: 'dag', view: 'board',
+  id: 'dbt', module: 'pipelines', order: 7, icon: 'dag',
   title: { en: 'SQL with tests and versions (dbt)' },
   level: 'Intermediate', minutes: 2, tags: ['dbt', 'ref', 'tests', 'incremental', 'staging', 'marts', 'lineage', 'ci'],
   steps: [

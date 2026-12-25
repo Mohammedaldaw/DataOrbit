@@ -5,7 +5,7 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 
 /* ============ ML basics and metrics ============ */
 DE_LESSONS.push({
-  id: 'ml-basics', module: 'ai-foundations', order: 1, icon: 'chart', view: 'board',
+  id: 'ml-basics', module: 'ai-foundations', order: 1, icon: 'chart',
   title: { en: 'How a computer learns from examples (machine learning)' },
   level: 'Beginner', minutes: 2, tags: ['machine learning', 'supervised', 'regression', 'classification', 'overfitting', 'train test split', 'leakage', 'precision', 'recall', 'f1', 'imbalance'],
   steps: [
@@ -54,7 +54,7 @@ DE_LESSONS.push({
 
 /* ============ Embeddings and vector search ============ */
 DE_LESSONS.push({
-  id: 'vector-search', module: 'ai-foundations', order: 7, icon: 'search', view: 'board',
+  id: 'vector-search', module: 'ai-foundations', order: 7, icon: 'search',
   title: { en: 'Search by meaning (embeddings)' },
   level: 'Intermediate', minutes: 2, tags: ['embeddings', 'cosine similarity', 'vector search', 'ann', 'ivf', 'hnsw', 'product quantization', 'recall@k', 'pgvector', 'filters'],
   steps: [
@@ -95,7 +95,7 @@ DE_LESSONS.push({
 
 /* ============ Transformers, attention, tokenization ============ */
 DE_LESSONS.push({
-  id: 'transformers', module: 'ai-foundations', order: 3, icon: 'layers', view: 'board',
+  id: 'transformers', module: 'ai-foundations', order: 3, icon: 'layers',
   title: { en: 'How an LLM reads your words (tokens and attention)' },
   level: 'Intermediate', minutes: 2, tags: ['transformer', 'attention', 'self-attention', 'tokenization', 'bpe', 'positional encoding', 'rope', 'causal mask', 'bert', 'gpt', 'context length'],
   steps: [
@@ -137,7 +137,7 @@ DE_LESSONS.push({
 
 /* ============ LLM training ============ */
 DE_LESSONS.push({
-  id: 'llm-training', module: 'ai-foundations', order: 4, icon: 'gear', view: 'board',
+  id: 'llm-training', module: 'ai-foundations', order: 4, icon: 'gear',
   title: { en: 'How an LLM is trained' },
   level: 'Intermediate', minutes: 4, tags: ['pretraining', 'next token prediction', 'chinchilla', 'sft', 'rlhf', 'dpo', 'fine-tuning', 'lora', 'qlora', 'distillation', 'training data'],
   steps: [
@@ -181,7 +181,7 @@ DE_LESSONS.push({
 
 /* ============ Inference and prompting ============ */
 DE_LESSONS.push({
-  id: 'llm-inference', module: 'ai-foundations', order: 5, icon: 'bot', view: 'board',
+  id: 'llm-inference', module: 'ai-foundations', order: 5, icon: 'bot',
   title: { en: 'How an LLM writes its answer' },
   level: 'Intermediate', minutes: 2, tags: ['inference', 'prefill', 'decode', 'kv cache', 'context window', 'lost in the middle', 'temperature', 'top-p', 'prompting', 'structured output', 'batch api', 'prompt caching'],
   steps: [
@@ -225,7 +225,7 @@ DE_LESSONS.push({
 
 /* ============ Feature stores and MLOps ============ */
 DE_LESSONS.push({
-  id: 'mlops', module: 'ai-foundations', order: 11, icon: 'dag', view: 'board',
+  id: 'mlops', module: 'ai-foundations', order: 11, icon: 'dag',
   title: { en: 'Keeping a model working after launch (MLOps)' },
   level: 'Intermediate', minutes: 2, tags: ['feature store', 'point-in-time join', 'online store', 'offline store', 'training-serving skew', 'model registry', 'canary', 'shadow', 'drift', 'retraining', 'mlops'],
   steps: [
@@ -266,7 +266,7 @@ DE_LESSONS.push({
 
 /* ============ LLM evaluation ============ */
 DE_LESSONS.push({
-  id: 'llm-evals', module: 'ai-foundations', order: 10, icon: 'check', view: 'board',
+  id: 'llm-evals', module: 'ai-foundations', order: 10, icon: 'check',
   title: { en: 'Is the LLM any good? (evaluation)' },
   level: 'Intermediate', minutes: 2, tags: ['evals', 'error analysis', 'golden dataset', 'llm as judge', 'tpr', 'tnr', 'offline evaluation', 'online evaluation', 'benchmarks', 'contamination'],
   steps: [
@@ -310,7 +310,7 @@ DE_LESSONS.push({
 
 /* ============ What is an LLM ============ */
 DE_LESSONS.push({
-  id: 'what-is-llm', module: 'ai-foundations', order: 2, icon: 'bot', view: 'board',
+  id: 'what-is-llm', module: 'ai-foundations', order: 2, icon: 'bot',
   title: { en: 'What is an LLM?' },
   level: 'Beginner', minutes: 3, tags: ['llm', 'large language model', 'chatgpt', 'claude', 'gemini', 'next word', 'token', 'hallucination', 'context window', 'chatbot'],
   steps: [
@@ -349,7 +349,7 @@ DE_LESSONS.push({
 
 /* ============ Run an LLM on your own computer ============ */
 DE_LESSONS.push({
-  id: 'local-llm', module: 'ai-foundations', order: 6, icon: 'server', view: 'board',
+  id: 'local-llm', module: 'ai-foundations', order: 6, icon: 'server',
   title: { en: 'Run an LLM on your own computer' },
   level: 'Intermediate', minutes: 3, tags: ['local llm', 'ollama', 'lm studio', 'llama.cpp', 'gguf', 'quantization', 'vram', 'gpu', 'open weights', 'privacy', 'on premise', 'localhost'],
   steps: [

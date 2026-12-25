@@ -1,5 +1,5 @@
 /* Arabic captions for the board lessons. Only the captions are in Arabic: the voice and the site stay in English.
-   Loaded by js/board.js when somebody picks Arabic captions. One line for each English caption (cap) in audio/boards.js, shown at the same time.
+   Loaded by js/app/board.js when somebody picks Arabic captions. One line for each English caption (cap) in audio/boards.js, shown at the same time.
    "|" cuts a long line into two captions, one after the other. en: a fingerprint of the English captions; tools/ci/captions.py fails when they change.
    The rules for the language and the length of a line are in docs/narration-style.md. */
 window.DE_CAPTIONS_AR = {

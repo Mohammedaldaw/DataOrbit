@@ -3,7 +3,7 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 
 /* ============ Transactions and ACID ============ */
 DE_LESSONS.push({
-  id: 'transactions-acid', module: 'foundations', order: 7, icon: 'lock', view: 'board',
+  id: 'transactions-acid', module: 'foundations', order: 7, icon: 'lock',
   title: { en: 'All or nothing: transactions (ACID)' },
   level: 'Beginner', minutes: 2, tags: ['acid', 'atomicity', 'isolation', 'commit', 'rollback', 'race condition', 'locking'],
   steps: [
@@ -63,7 +63,7 @@ WHERE id = 'A' AND balance >= 200;   -- 0 rows updated = insufficient funds</cod
 
 /* ============ SQL joins ============ */
 DE_LESSONS.push({
-  id: 'sql-joins', module: 'foundations', order: 9, icon: 'filter', view: 'board',
+  id: 'sql-joins', module: 'foundations', order: 9, icon: 'filter',
   title: { en: 'Joining tables without double counting' },
   level: 'Beginner', minutes: 2, tags: ['join', 'inner join', 'left join', 'fan-out', 'duplicates', 'sql'],
   steps: [
@@ -107,7 +107,7 @@ LEFT JOIN pay   ON pay.order_id  = o.order_id;</code></pre>` },
 
 /* ============ Window functions ============ */
 DE_LESSONS.push({
-  id: 'window-functions', module: 'foundations', order: 10, icon: 'log', view: 'board',
+  id: 'window-functions', module: 'foundations', order: 10, icon: 'log',
   title: { en: 'Rank and compare rows (window functions)' },
   level: 'Intermediate', minutes: 2, tags: ['row_number', 'rank', 'lag', 'running total', 'partition by', 'dedupe', 'sql'],
   steps: [
@@ -173,7 +173,7 @@ SELECT * FROM (
 
 /* ============ Warehouse vs lake vs lakehouse ============ */
 DE_LESSONS.push({
-  id: 'lake-warehouse', module: 'foundations', order: 4, icon: 'bucket', view: 'board',
+  id: 'lake-warehouse', module: 'foundations', order: 4, icon: 'bucket',
   title: { en: 'Warehouse, lake or lakehouse?' },
   level: 'Beginner', minutes: 2, tags: ['data lake', 'warehouse', 'lakehouse', 'iceberg', 'delta', 's3', 'snowflake', 'databricks'],
   steps: [
@@ -218,7 +218,7 @@ DE_LESSONS.push({
 
 /* ============ Distributed processing ============ */
 DE_LESSONS.push({
-  id: 'distributed-processing', module: 'foundations', order: 13, icon: 'cube', view: 'board',
+  id: 'distributed-processing', module: 'foundations', order: 13, icon: 'cube',
   title: { en: 'Many computers, one job (how Spark works)' },
   level: 'Intermediate', minutes: 2, tags: ['spark', 'shuffle', 'partition', 'executor', 'skew', 'mapreduce', 'parallel'],
   steps: [

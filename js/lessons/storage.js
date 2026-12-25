@@ -3,7 +3,7 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 
 /* ============ Partitioning and file layout ============ */
 DE_LESSONS.push({
-  id: 'partitioning', module: 'storage', order: 1, icon: 'folder', view: 'board',
+  id: 'partitioning', module: 'storage', order: 1, icon: 'folder',
   title: { en: 'Reading fewer files (partitioning)' },
   level: 'Intermediate', minutes: 2, tags: ['partition pruning', 'small files', 'compaction', 'z-order', 'clustering', 'skew'],
   steps: [
@@ -42,7 +42,7 @@ DE_LESSONS.push({
 
 /* ============ Lakehouse table formats ============ */
 DE_LESSONS.push({
-  id: 'lakehouse', module: 'storage', order: 2, icon: 'cube', view: 'board',
+  id: 'lakehouse', module: 'storage', order: 2, icon: 'cube',
   title: { en: 'Files that act like tables (Iceberg and Delta)' },
   level: 'Advanced', minutes: 2, tags: ['iceberg', 'delta', 'hudi', 'snapshot', 'acid', 'time travel', 'catalog', 'merge on read'],
   steps: [
@@ -90,7 +90,7 @@ DE_LESSONS.push({
 
 /* ============ Inside a cloud warehouse ============ */
 DE_LESSONS.push({
-  id: 'mpp-warehouse', module: 'storage', order: 3, icon: 'layers', view: 'board',
+  id: 'mpp-warehouse', module: 'storage', order: 3, icon: 'layers',
   title: { en: 'Inside a cloud warehouse (Snowflake and BigQuery)' },
   level: 'Intermediate', minutes: 2, tags: ['snowflake', 'bigquery', 'separation of storage and compute', 'micro-partitions', 'scaling', 'result cache', 'concurrency'],
   steps: [
@@ -130,7 +130,7 @@ DE_LESSONS.push({
 
 /* ============ Replication and CAP ============ */
 DE_LESSONS.push({
-  id: 'replication-cap', module: 'storage', order: 5, icon: 'server', view: 'board',
+  id: 'replication-cap', module: 'storage', order: 5, icon: 'server',
   title: { en: 'When a server dies (replication and CAP)' },
   level: 'Advanced', minutes: 2, tags: ['replication', 'read replica', 'replication lag', 'failover', 'rpo', 'rto', 'cap', 'consistency'],
   steps: [
@@ -178,7 +178,7 @@ DE_LESSONS.push({
 
 /* ============ Cost optimization ============ */
 DE_LESSONS.push({
-  id: 'cost-optimization', module: 'storage', order: 6, icon: 'chart', view: 'board',
+  id: 'cost-optimization', module: 'storage', order: 6, icon: 'chart',
   title: { en: 'Paying less for the same data' },
   level: 'Intermediate', minutes: 2, tags: ['finops', 'cost', 'auto suspend', 'storage tiers', 'lifecycle', 'tagging', 'budget'],
   steps: [

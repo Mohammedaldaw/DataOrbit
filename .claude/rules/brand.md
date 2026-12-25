@@ -3,8 +3,8 @@ paths:
   - "css/**"
   - "launcher/**"
   - "index.html"
-  - "js/app.js"
-  - "js/map.js"
+  - "js/app/app.js"
+  - "js/map/map.js"
 ---
 
 # Brand and colours
@@ -30,4 +30,4 @@ Everything DataOrbit makes, inside the site or outside it (app icon, launcher, s
 | Focus ring | `--focus` | `#1F5FBF` | `#8AB8FF` |
 | Read / write / ok / warn / error | `--c-read` `--c-write` `--c-ok` `--c-warn` `--c-err` | `#2869B0` `#B04A25` `#23744A` `#8F6200` `#B83232` | `#69AEF5` `#E8794E` `#5CC68A` `#E6B04A` `#EF6B6B` |
 
-**The mark.** The app icon is **Planet D**: a solid D whose round hole holds a planet, in accent ink `#1A120D` on an accent `#E8794E` rounded square (corner radius 22 % of the side). It is drawn in `launcher/build.ps1`; rebuild with that script, never edit `launcher/app.ico` by hand. Keep the mark flat: no gradients, shadows or outlines. The site uses the same geometry: the tab icon in `index.html` is the full app icon (dark values), and the header logo in `js/app.js` draws the mark alone on the `.brand-mark` tile, so it follows the theme (white on `#B04A25` in light mode). Change all three together.
+**The mark.** The app icon is **Planet D**: a solid D whose round hole holds a planet, in accent ink `#1A120D` on an accent `#E8794E` rounded square (corner radius 22 % of the side). It is drawn in `launcher/build.ps1`; rebuild with that script, never edit `launcher/app.ico` by hand. Keep the mark flat: no gradients, shadows or outlines. The site uses the same geometry: the tab icon in `index.html` is the full app icon (dark values), and the header logo in `js/app/app.js` draws the mark alone on the `.brand-mark` tile, so it follows the theme (white on `#B04A25` in light mode). Change all three together.

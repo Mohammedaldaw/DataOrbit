@@ -50,11 +50,11 @@ def main():
         page = browser.new_page()
         page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
         for f in ("sql-engine.js", "model-data.js", "model-check.js"):
-            page.add_script_tag(path=str(ROOT / "js" / f))
+            page.add_script_tag(path=str(ROOT / "js/labs" / f))
         result = page.evaluate(CHECK)
         browser.close()
     failures += result["bad"]
-    lessons = "".join(f.read_text(encoding="utf-8") for f in (ROOT / "js/lessons").glob("*.js"))
+    lessons = "".join(f.read_text(encoding="utf-8") for f in (ROOT / "js/lessons").rglob("*.js"))
     failures += [f"unknown lesson {x}" for x in result["lessons"] if f"'{x}'" not in lessons]
 
     print(f"modeling lab: {result['n']} exercises, {result['tried']} placements tried")

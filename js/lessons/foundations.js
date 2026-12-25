@@ -4,7 +4,7 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 
 /* ============ The data engineering lifecycle ============ */
 DE_LESSONS.push({
-  id: 'de-lifecycle', module: 'foundations', order: 1, icon: 'layers', view: 'board',
+  id: 'de-lifecycle', module: 'foundations', order: 1, icon: 'layers',
   title: { en: 'What a data engineer does' },
   level: 'Beginner', minutes: 2, tags: ['lifecycle', 'ingestion', 'serving', 'undercurrents', 'overview'],
   steps: [
@@ -51,7 +51,7 @@ DE_LESSONS.push({
 
 /* ============ OLTP vs OLAP ============ */
 DE_LESSONS.push({
-  id: 'oltp-olap', module: 'foundations', order: 2, icon: 'db', view: 'board',
+  id: 'oltp-olap', module: 'foundations', order: 2, icon: 'db',
   title: { en: 'App database vs analytics database (OLTP vs OLAP)' },
   level: 'Beginner', minutes: 2, tags: ['transactions', 'warehouse', 'analytics', 'postgres', 'snowflake', 'bigquery', 'clickhouse'],
   steps: [
@@ -105,7 +105,7 @@ DE_LESSONS.push({
 
 /* ============ Row vs columnar storage ============ */
 DE_LESSONS.push({
-  id: 'row-vs-column', module: 'foundations', order: 3, icon: 'table', view: 'board',
+  id: 'row-vs-column', module: 'foundations', order: 3, icon: 'table',
   title: { en: 'Saving by row vs by column' },
   level: 'Beginner', minutes: 3, tags: ['parquet', 'compression', 'encoding', 'columnar'],
   steps: [
@@ -169,7 +169,7 @@ DE_LESSONS.push({
 
 /* ============ Normalization ============ */
 DE_LESSONS.push({
-  id: 'normalization', module: 'foundations', order: 5, icon: 'key', view: 'board',
+  id: 'normalization', module: 'foundations', order: 5, icon: 'key',
   title: { en: 'Save each fact once (normalization)' },
   level: 'Beginner', minutes: 2, tags: ['1nf', '2nf', '3nf', 'bcnf', 'functional dependency', 'anomaly', 'keys', 'denormalization'],
   steps: [
@@ -209,7 +209,7 @@ DE_LESSONS.push({
 
 /* ============ Indexes ============ */
 DE_LESSONS.push({
-  id: 'indexes', module: 'foundations', order: 6, icon: 'search', view: 'board',
+  id: 'indexes', module: 'foundations', order: 6, icon: 'search',
   title: { en: 'How a database finds a row fast (indexes)' },
   level: 'Intermediate', minutes: 2, tags: ['b-tree', 'index', 'explain', 'composite index', 'clustered index', 'covering index', 'partial index', 'seq scan', 'performance'],
   steps: [

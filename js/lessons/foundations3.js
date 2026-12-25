@@ -4,7 +4,7 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 
 /* ============ SQL interview patterns ============ */
 DE_LESSONS.push({
-  id: 'sql-patterns', module: 'foundations', order: 11, icon: 'search', view: 'board',
+  id: 'sql-patterns', module: 'foundations', order: 11, icon: 'search',
   title: { en: 'SQL patterns interviews ask for' },
   level: 'Intermediate', minutes: 2, tags: ['sql', 'interview', 'top n', 'dedupe', 'gaps and islands', 'sessionization', 'retention', 'cohort', 'null'],
   steps: [
@@ -56,7 +56,7 @@ ORDER BY days DESC;</code></pre><p>Postgres subtracts an integer from a date dir
 
 /* ============ Join algorithms and EXPLAIN ============ */
 DE_LESSONS.push({
-  id: 'join-algorithms', module: 'foundations', order: 12, icon: 'gear', view: 'board',
+  id: 'join-algorithms', module: 'foundations', order: 12, icon: 'gear',
   title: { en: 'Why is my query slow? (join types and EXPLAIN)' },
   level: 'Intermediate', minutes: 2, tags: ['nested loop', 'hash join', 'merge join', 'explain', 'explain analyze', 'query plan', 'cardinality', 'work_mem', 'postgres', 'spark'],
   steps: [
@@ -111,7 +111,7 @@ GROUP BY r.name;</code></pre>
 
 /* ============ Isolation levels and MVCC ============ */
 DE_LESSONS.push({
-  id: 'isolation-mvcc', module: 'foundations', order: 8, icon: 'lock', view: 'board',
+  id: 'isolation-mvcc', module: 'foundations', order: 8, icon: 'lock',
   title: { en: 'Two people, one row (isolation levels and MVCC)' },
   level: 'Intermediate', minutes: 2, tags: ['isolation', 'mvcc', 'dirty read', 'non-repeatable read', 'phantom', 'lost update', 'write skew', 'snapshot isolation', 'serializable', 'ssi', 'vacuum', 'postgres'],
   steps: [
@@ -167,7 +167,7 @@ DE_LESSONS.push({
 
 /* ============ Storage 6. NoSQL data models (module storage; lives here with the other Phase 4 lessons) ============ */
 DE_LESSONS.push({
-  id: 'nosql-models', module: 'storage', order: 4, icon: 'cube', view: 'board',
+  id: 'nosql-models', module: 'storage', order: 4, icon: 'cube',
   title: { en: 'When tables do not fit (NoSQL)' },
   level: 'Intermediate', minutes: 2, tags: ['nosql', 'key-value', 'document', 'wide-column', 'cassandra', 'dynamodb', 'mongodb', 'graph', 'partition key', 'clustering key', 'lsm-tree', 'sstable', 'compaction', 'bloom filter', 'b-tree'],
   steps: [

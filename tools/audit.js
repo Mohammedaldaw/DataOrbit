@@ -128,82 +128,10 @@
     Object.entries(ids).forEach(([k, v]) => { if (v > 1) add('medium', 'dup-id', `id="${k}" used ${v}×`); });
     document.querySelectorAll('.q-opt').forEach(b => { if (!b.closest('[role=group], fieldset')) { add('low', 'quiz', 'quiz options are not grouped (role=group / fieldset)'); } });
 
-    // 6. Diagram layout
-    const svg = document.querySelector('#stage');
-    if (svg && !svg.classList.contains('iso')) {
-      svg.querySelectorAll('.node:not(.is-hidden)').forEach(g => {
-        const card = g.querySelector('.n-card'); const w = +card.getAttribute('width');
-        g.querySelectorAll('.n-label, .n-sub').forEach(t => {
-          const len = t.getComputedTextLength(); const x = +t.getAttribute('x');
-          if (x + len > w - 6) add('medium', 'diagram-text', `node text overflows card: "${t.textContent}" (${Math.round(x + len)} > ${w - 6})`);
-        });
-      });
-      const boxes = [...svg.querySelectorAll('.node:not(.is-hidden)')].map(g => {
-        const t = g.getAttribute('transform').match(/translate\(([-\d.]+),([-\d.]+)\)/);
-        const c = g.querySelector('.n-card');
-        return { x: +t[1], y: +t[2], w: +c.getAttribute('width'), h: +c.getAttribute('height'), name: g.querySelector('.n-label').textContent };
-      });
-      boxes.forEach(b => { if (b.x < 0 || b.y < 0 || b.x + b.w > 1000 || b.y + b.h > 560) add('medium', 'diagram-node', `node "${b.name}" leaves the canvas`); });
-      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
-        const a = boxes[i], b = boxes[j];
-        if (a.x < b.x + b.w + 4 && b.x < a.x + a.w + 4 && a.y < b.y + b.h + 4 && b.y < a.y + a.h + 4) add('medium', 'diagram-node', `nodes overlap: "${a.name}" and "${b.name}"`);
-      }
-      svg.querySelectorAll('.tbl-fo:not(.is-hidden)').forEach(fo => {
-        const div = fo.firstChild; const fw = +fo.getAttribute('width'); const fx = +fo.getAttribute('x');
-        if (div.scrollWidth > fw + 1) add('medium', 'diagram-table', `table "${div.querySelector('.tbl-title').textContent.slice(0, 30)}" content ${div.scrollWidth}px > box ${fw}px`);
-        const fy = +fo.getAttribute('y'); if (fy + div.offsetHeight > 560 || fx + fw > 1000) add('medium', 'diagram-table', `table "${div.querySelector('.tbl-title').textContent.slice(0, 30)}" leaves the canvas`);
-      });
-      svg.querySelectorAll('.note-fo').forEach(fo => {
-        const y = +fo.getAttribute('y'); const n = fo.querySelector('.note');
-        const below = fo.firstChild.classList.contains('below');
-        const top = below ? y : y + 90 - n.offsetHeight;
-        if (top < 0 || top + n.offsetHeight > 560) add('medium', 'diagram-note', `note off canvas: "${n.textContent.slice(0, 40)}"`);
-        if (n.offsetHeight > 90) add('medium', 'diagram-note', `note taller than its box: "${n.textContent.slice(0, 40)}"`);
-      });
-    }
-
-    // 6b. Isometric stage: cards that overflow or cover the diagram, notes off-stage
-    const stage = document.querySelector('.stage.is-iso');
-    if (stage) {
-      const sr = stage.getBoundingClientRect();
-      const area = stage.querySelector('.stage-scroll').getBoundingClientRect();
-      stage.querySelectorAll('.iso-card:not(.is-hidden)').forEach(c => {
-        const r = c.getBoundingClientRect(), t = c.querySelector('.tbl');
-        const title = (c.querySelector('.tbl-title') || {}).textContent || '';
-        if (t && t.scrollWidth > t.clientWidth + 2) add('medium', 'iso-card', `card content wider than card: "${title.slice(0, 30)}"`);
-        if (r.bottom > sr.bottom - 110 || r.top < sr.top) add('medium', 'iso-card', `card runs into subtitles or off-stage: "${title.slice(0, 30)}"`);
-        if (innerWidth > 860 && r.left < area.right - 4 && r.right > area.left + 4) add('medium', 'iso-card', `card covers the diagram: "${title.slice(0, 30)}"`);
-      });
-      stage.querySelectorAll('.iso-note').forEach(n => {
-        const r = n.getBoundingClientRect();
-        if (r.left < sr.left || r.right > sr.right || r.top < sr.top || r.bottom > sr.bottom) add('medium', 'iso-note', `note leaves the stage: "${n.textContent.slice(0, 40)}"`);
-      });
-      const labels = [...stage.querySelectorAll('.i-lab:not(.is-hidden) .n-label')].map(t => ({ r: t.getBoundingClientRect(), s: t.textContent }));
-      for (let i = 0; i < labels.length; i++) for (let j = i + 1; j < labels.length; j++) {
-        const a = labels[i].r, b = labels[j].r;
-        if (a.left < b.right - 2 && b.left < a.right - 2 && a.top < b.bottom - 2 && b.top < a.bottom - 2) add('medium', 'iso-label', `labels overlap: "${labels[i].s}" / "${labels[j].s}"`);
-      }
-    }
-
-    // 6c. 3D stage (js/scene3d.js): node labels that overlap or leave the canvas
-    const cv = document.querySelector('canvas.scene3d');
-    if (cv) {
-      const cr = cv.getBoundingClientRect();
-      const vis = el => !el.classList.contains('is-hidden') && el.style.display !== 'none' && +(el.style.opacity || 1) > 0.5;
-      const labs = [...document.querySelectorAll('.l3 .n3-label')].filter(vis).map(t => ({ r: t.getBoundingClientRect(), s: (t.querySelector('b') || t).textContent }));
-      labs.forEach(l => { if (l.r.left < cr.left - 2 || l.r.right > cr.right + 2 || l.r.top < cr.top - 2 || l.r.bottom > cr.bottom + 2) add('medium', '3d-label', `label leaves the 3D canvas: "${l.s}"`); });
-      for (let i = 0; i < labs.length; i++) for (let j = i + 1; j < labs.length; j++) {
-        const a = labs[i].r, b = labs[j].r;
-        const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left), oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-        if (ox > 6 && oy > 6) add('medium', '3d-label', `3D labels overlap: "${labs[i].s}" / "${labs[j].s}"`);
-      }
-    }
-
-    // 7. Global
+    // 6. Global
     if (!document.documentElement.lang) add('medium', 'lang', '<html> has no lang');
     const css = [...document.styleSheets].map(s => { try { return [...s.cssRules].map(r => r.cssText).join('\n'); } catch (e) { return ''; } }).join('\n');
     if (!/focus-visible/.test(css)) add('high', 'focus', 'no :focus-visible styles defined');
-    if (!window.DEReducedMotionAware) add('medium', 'motion', 'JS packet animations ignore prefers-reduced-motion');
     return issues;
   }
 

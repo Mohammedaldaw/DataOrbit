@@ -1,6 +1,6 @@
 # Kubernetes manifests for DataOrbit.
 # Use the published image (ghcr.io/mohammedaldaw/dataorbit, one tag per release), or build and load your own:
-#   docker build -t dataorbit:1.0 .
+#   docker build -f deploy/Dockerfile -t dataorbit:1.0 .
 #   kind load docker-image dataorbit:1.0      (or push to your registry and change `image:`)
 # Then:
 #   kubectl apply -f deploy/k8s.yaml

@@ -59,12 +59,12 @@ def main():
         page = browser.new_page()
         page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
         for f in ("pipe-sim.js", "pipe-data.js"):
-            page.add_script_tag(path=str(ROOT / "js" / f))
+            page.add_script_tag(path=str(ROOT / "js/labs" / f))
         failures += page.evaluate(RULES, RUNS)
         incidents = page.evaluate(INCIDENTS)
         browser.close()
 
-    lessons = "".join(f.read_text(encoding="utf-8") for f in (ROOT / "js/lessons").glob("*.js"))
+    lessons = "".join(f.read_text(encoding="utf-8") for f in (ROOT / "js/lessons").rglob("*.js"))
     for c in incidents:
         if all(ok for _, ok in c["start"]):
             failures.append(f"{c['id']}: nothing is wrong at the start")
