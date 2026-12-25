@@ -39,6 +39,7 @@ const ICONS = {
   money: i('!M-46-28H46V28H-46Z', 'M14 0A14 14 0 1 1-14 0A14 14 0 1 1 14 0Z', 'M-34-14V-13', 'M34 14V13'),
 };
 
+const loadFonts = () => Promise.all([500, 600, 700].map(w => document.fonts.load(w + ' 20px "JetBrains Mono"')).concat(document.fonts.load('500 20px Inter')));
 const BG = '#0a0a0b', INK = '#f2f2f0', GREY = '#a0a0a6', MONO = '"JetBrains Mono",ui-monospace,monospace', SANS = 'Inter,system-ui,sans-serif', ARABIC = '"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif';
 class NoEvents { onChanged = {subscribe() {}}; register() { return 0;} set() {}}
 const isCalm = () => window.DEMotion.calm();   // fewer movements, when the learner asks for it
@@ -252,8 +253,7 @@ window.DEBoard = class {
     this.cv.setAttribute('aria-label', `${L.title.en}, an animated lesson. The transcript below has every spoken word.`);
     this.box.append(this.cv);
     this.ro = new ResizeObserver(() => this.size()); this.ro.observe(this.box); this.size();
-    const fonts = [500, 600, 700].map(b => document.fonts.load(b + ' 20px "JetBrains Mono"')).concat(document.fonts.load('500 20px Inter'));
-    Promise.all(fonts).then(() => { this.dirty = true; }).catch(() => {});
+    loadFonts().then(() => { this.dirty = true; }).catch(() => {});
     // the whole recording is loaded first, so jumping to any moment works on every server
     this.au = new Audio(); this.off = new AbortController();
     // est: the times are estimated, because these words are not recorded yet. An older recording would say something else
@@ -328,6 +328,7 @@ window.DEBoard = class {
     b.notes.forEach(n => { if (!L.steps[n[0]]) say(`a note on step ${n[0] + 1}, which does not exist`); });
     ((L.knob || {}).options || []).forEach((o, i) => { if (!o.play || o.play.some(([n, k]) => (v.q[n] || [])[k] === undefined)) say(`"Try it" option ${i + 1} has no moment to play`); });
     const cv = document.createElement('canvas'), had = errors.length;
+    await loadFonts().catch(() => say('the fonts of the board did not load'));   // another font has another width
     for (const wide of [true, false]) {
       cv.width = wide ? 1280 : 720; cv.height = wide ? 720 : 1280;
       try {

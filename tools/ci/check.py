@@ -35,6 +35,7 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 
 def start_server():
     socketserver.TCPServer.allow_reuse_address = True
+    socketserver.TCPServer.request_queue_size = 128   # the page asks for some 80 files at once; the default of 5 drops a few
     server = socketserver.ThreadingTCPServer(("127.0.0.1", PORT), functools.partial(QuietHandler, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     return server
