@@ -18,6 +18,24 @@ from playwright.sync_api import sync_playwright
 from check import BASE, start_server
 
 
+def landing(page, expect):
+    """One exercise in front; the labs stay folded until the learner opens them, and then stay open."""
+    first = page.get_attribute(".pr-next a.primary", "href")
+    expect(page.locator(".pr-next a").count() == 1 and not page.is_visible(".pr-lab"), "one exercise is in front")
+    page.click("[data-other]")
+    other = page.get_attribute(".pr-next a.primary", "href")
+    expect(other.split("/")[2] != first.split("/")[2], "Something else offers another kind of exercise")
+    page.click(".pr-next a.primary")
+    page.wait_for_selector(".backbar")
+    expect(page.url.endswith(other), "Start opens the exercise")
+    page.goto(f"{BASE}/#/practice")
+    page.click(".pr-all summary")
+    page.wait_for_timeout(100)
+    page.reload()
+    page.wait_for_selector(".pr-lab")
+    expect(page.locator(".pr-lab:visible").count() == page.evaluate("DE_LABS.length"), "every lab is on the list")
+
+
 def sql_lab(page, expect):
     def open_(item):
         page.goto(f"{BASE}/#/practice/sql/{item}")
@@ -57,7 +75,7 @@ def sql_lab(page, expect):
         empty = page.evaluate("""() => [...document.querySelectorAll('.sq-chip')].filter(b => { b.click(); return !document.querySelector('.sq-view .sq-t') || !document.querySelector('.sq-say').textContent.trim(); }).length""")
         expect(n >= 3 and empty == 0, f"{c['id']}: every step shows a table and a sentence")
     page.goto(f"{BASE}/#/practice")
-    expect(f"{len(challenges)} of {len(challenges)} solved" in page.inner_text(".pr-labs"), "the Practice page counts solved challenges")
+    expect(f"{len(challenges)} of {len(challenges)} solved" in page.inner_text('.pr-lab[href$="sql"]'), "the Practice page counts solved challenges")
 
     # predict first
     open_("free")
@@ -78,13 +96,13 @@ def pipeline_lab(page, expect):
         for k, v in settings.items():
             i = next(i for i, o in enumerate(knobs[k]["options"]) if o[0] == v and type(o[0]) is type(v))
             page.click(f'[data-k="{k}"][data-i="{i}"]')
-        page.click('[data-a="run"]')   # reduced motion: the run ends at once
+        page.click('[data-a="run"]')   # DE_CALM: the run ends at once
 
     for c in pipes:
         page.goto(f"{BASE}/#/practice/pipeline/{c['id']}")
-        page.wait_for_selector(".pp-first button")
+        page.wait_for_selector('.pp-lab [data-a="pause"]')
         expect(not page.is_visible(".pp-ask") and not page.is_visible(".pp-fix"), f"{c['id']}: nothing is given away before the run")
-        page.click('[data-a="watch"]')
+        page.click('[data-a="end"]')
         expect(page.is_visible(".pp-ask") and not page.is_visible(".pp-fix"), f"{c['id']}: the diagnosis comes before the controls")
         expect(page.locator(".pp-goals .no").count() >= 1, f"{c['id']}: a goal is missed at the start")
         expect(page.locator(".pp-story li").count() >= 1, f"{c['id']}: what happened is told in words")
@@ -106,7 +124,7 @@ def pipeline_lab(page, expect):
     expect(page.locator(".sq-hints li").count() == 3 and page.locator(".pp-fix .sq-sol").count() == 1, "three hints, then the fix")
     page.reload()
     page.goto(f"{BASE}/#/practice")
-    expect(f"{len(pipes)} of {len(pipes)} fixed" in page.inner_text(".pr-labs"), "fixed incidents stay fixed after a reload")
+    expect(f"{len(pipes)} of {len(pipes)} fixed" in page.inner_text('.pr-lab[href$="pipeline"]'), "fixed incidents stay fixed after a reload")
 
 
 def model_lab(page, expect):
@@ -178,7 +196,7 @@ def storage_lab(page, expect):
         for k, v in settings.items():
             i = next(i for i, o in enumerate(knobs[k]["options"]) if o[0] == v and type(o[0]) is type(v))
             page.click(f'[data-k="{k}"][data-i="{i}"]')
-        page.click('[data-a="run"]')   # reduced motion: the scan ends at once
+        page.click('[data-a="run"]')   # DE_CALM: the scan ends at once
 
     for c in stores:
         page.goto(f"{BASE}/#/practice/storage/{c['id']}")
@@ -256,6 +274,41 @@ def mixed(page, expect):
     expect(missed <= set(saved), f"missed questions are saved to come back: {missed - set(saved)}")
 
 
+def single(page, expect):
+    """One question at a time: answer, compare with a good answer, then the follow-up; it is remembered and comes back."""
+    page.goto(f"{BASE}/#/practice/mock")
+    page.wait_for_selector(".mk-now")
+    expect(page.locator(".pr-page .btn.primary").count() == 1 and not page.locator(".mk-qs").first.is_visible(), "the page asks for one thing: answer this question")
+    page.click(".mk-now .btn")
+    page.wait_for_selector(".mk-one .mk-in")
+    first = page.inner_text("h1")
+    expect(not page.locator(".mk-tick").count() and not page.locator(".mk-clock").count(), "you answer before you see the points, without a clock")
+    page.fill(".mk-in", "notes <a>")
+    page.click('[data-a="said"]')
+    expect("notes <a>" in page.inner_text(".mk-mine") and not page.locator(".mk-good").is_visible(), "your notes stay, and the good answer waits until you ask")
+    n = page.locator(".mk-tick").count()
+    page.locator(".mk-tick input").first.check()
+    page.click('[data-a="good"]')
+    expect(page.locator(".mk-good").is_visible(), "a good answer shows")
+    page.click('[data-a="good"]')
+    page.wait_for_selector(".mk-next")
+    expect(not page.locator(".mk-end").is_visible(), "the follow-up is asked before it is answered")
+    page.click('[data-a="reply"]')
+    expect(f"1 of {n}" in page.inner_text(".mk-end h2") and page.locator(".mk-end li").count() == n - 1 and page.locator(".mk-links a").count(), "what was left out is listed, with its lessons")
+    page.click(".mk-end .btn.primary")
+    page.wait_for_function("t => document.querySelector('h1') && document.querySelector('h1').textContent !== t", arg=first)
+    page.goto(f"{BASE}/#/practice/mock/q-pipelines-3")   # a query: checked at once, on two sets of data
+    page.wait_for_selector(".mk-in.code")
+    page.click('[data-a="check"]')
+    expect("Not yet" in page.inner_text(".mk-verdict"), "an unfinished query is not accepted")
+    page.fill(".mk-in", page.evaluate("DE_MOCKS.find(x => x.id === 'pipelines').questions[2].sol"))
+    page.click('[data-a="check"]')
+    expect("Correct." in page.inner_text(".mk-verdict") and page.locator(".mk-one .btn.primary").count() == 1, "a right query is accepted, and the next step is one button")
+    page.goto(f"{BASE}/#/practice/mock")
+    page.wait_for_selector(".mk-now")
+    expect("2 of" in page.inner_text(".mk-now .mk-n") and page.locator(".mk-qs .done").count() == 2, "answered questions are remembered")
+
+
 def mock(page, expect):
     bad = page.evaluate("""() => { const bad = [], D = DE_SQL, lessons = new Set(DE_LESSONS.map(l => l.id));
       DE_MOCKS.forEach(x => { const say = m => bad.push(x.id + ': ' + m); if (x.questions.map(q => q.kind).join() !== 'explain,compare,sql,design') say('needs the four kinds in order');
@@ -268,6 +321,13 @@ def mock(page, expect):
         }); });
       return bad; }""")
     expect(not bad, f"mock interviews: {bad[:6]}")
+    bad = page.evaluate("""() => { const lessons = new Set(DE_LESSONS.map(l => l.id)), ids = DE_ASKS.map(q => q.id), bad = [];
+      if (new Set(ids).size !== ids.length) bad.push('two questions share an id');
+      DE_ASKS.forEach(q => { if (!DE_MOCK_KINDS[q.kind] || q.points.length < 4 || !q.model || !q.next.q || !q.next.a) bad.push(q.id + ' is not complete');
+        if (q.points.some(p => !lessons.has(p[1]))) bad.push(q.id + ': unknown lesson'); if (q.model.split(' ').length > 125) bad.push(q.id + ': the answer is too long to say'); });
+      return bad; }""")
+    expect(not bad, f"single questions: {bad[:6]}")
+    single(page, expect)
     mocks = page.evaluate("DE_MOCKS.map(x => ({ id: x.id, sol: x.questions[2].sol, trap: x.questions[2].trap.sql, points: x.questions.map(q => (q.points || []).length) }))")
 
     def take(m, sql):
@@ -329,7 +389,7 @@ def review(page, expect):
     expect(int(badge.inner_text()) == before + 5, "the Review count includes the labs")
     page.click('.review .pr-track a[href*="/pipeline/"]')
     page.wait_for_selector(".pp-lab")
-    page.click('[data-a="watch"]')
+    page.click('[data-a="end"]')
     page.click('[data-d="0"]')
     page.click('[data-k="sink"][data-i="1"]')
     page.click('[data-a="run"]')
@@ -339,11 +399,13 @@ def review(page, expect):
 
 
 def animation(browser, expect, failures):
-    """With motion on, a run plays by itself, can be paused, and leaving the page stops it."""
-    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="no-preference")
+    """A run plays at a pace the eye can follow, also where Windows has its own animations off. It can be paused, and leaving the page stops it."""
+    page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
     page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
     page.goto(f"{BASE}/#/practice/pipeline/too-much-revenue")
-    page.click('[data-a="watch"]')
+    page.click('[data-a="pause"]')
+    page.wait_for_timeout(1000)
+    expect(0 < int(page.input_value(".pp-time")) < 20, "a run does not jump to its end")
     page.wait_for_function("+document.querySelector('.pp-time').value > 8")
     page.click('[data-a="pause"]')
     at = page.input_value(".pp-time")
@@ -351,11 +413,11 @@ def animation(browser, expect, failures):
     expect(page.input_value(".pp-time") == at and not page.is_visible(".pp-ask"), "pause holds the run")
     page.click('[data-a="speed"]')
     page.click('[data-a="pause"]')
-    page.wait_for_function("!document.querySelector('.pp-ask').hidden", timeout=30_000)
+    page.wait_for_function("!document.querySelector('.pp-ask').hidden", timeout=60_000)
     expect(page.locator(".pp-goals .no").count() == 1, "the run ends with a verdict on the goals")
-    page.evaluate("document.querySelector('[data-a=pause]').click()")
+    page.evaluate("document.querySelector('[data-a=run], [data-a=pause]').click()")
     page.evaluate("location.hash = '#/practice'")
-    page.wait_for_selector(".pr-lab")
+    page.wait_for_selector(".pr-next a")
     page.wait_for_timeout(200)
     page.goto(f"{BASE}/#/practice/storage/one-day")
     page.click('[data-a="watch"]')
@@ -363,7 +425,7 @@ def animation(browser, expect, failures):
     page.wait_for_selector(".st-q")
     page.click('.st-q')   # leave in the middle of a scan
     page.evaluate("location.hash = '#/practice'")
-    page.wait_for_selector(".pr-lab")
+    page.wait_for_selector(".pr-next a")
     page.wait_for_timeout(200)
     page.close()
 
@@ -382,10 +444,11 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch()
             page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+            page.add_init_script("window.DE_CALM = true")   # js/app/motion.js: runs and scans end at once
             page.set_default_timeout(15_000)
             page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
             page.goto(f"{BASE}/#/practice")
-            page.wait_for_selector(".pr-lab")
+            landing(page, expect)
             sql_lab(page, expect)
             pipeline_lab(page, expect)
             model_lab(page, expect)

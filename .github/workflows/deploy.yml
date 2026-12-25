@@ -36,7 +36,7 @@ jobs:
         run: |
           mkdir -p _site/audio
           cp -r index.html css js _site/
-          cp audio/*.json audio/*.js _site/audio/
+          cp audio/*.js _site/audio/
           touch _site/.nojekyll
 
       - name: Add narration audio from the latest release, if one has it

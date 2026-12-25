@@ -7,8 +7,9 @@
   3. No file over 2 MB in git (large assets belong in a release).
   4. No emoji in the interface (index.html, js/, css/).
   5. Every tracked .json file parses.
-  6. Lesson files are loaded: every js/lessons/*.js is in index.html; all but interview-* are in
-     tools/lint-narration.html; lesson data and narration files are in tools/voice/export-narration.html.
+  6. Every script is loaded: each file in js/ is in index.html, and every lesson file but the interview ones is in
+     tools/lint-narration.html.
+  7. The main folder stays tidy: only the files listed in ROOT_FILES.
 Exits non-zero if anything fails.
 """
 import json
@@ -21,6 +22,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 MAX_BYTES = 2 * 1024 * 1024
 EMOJI = re.compile("[\U0001F000-\U0001FAFF☀-⛿✀-➿️]")
 # Arrows and check marks used as typography in lessons are fine; only these pictographs count as emoji.
+ROOT_FILES = {".editorconfig", ".gitattributes", ".gitignore", "CLAUDE.md", "LICENSE", "LICENSE-CONTENT.txt", "NOTICE", "README.md", "index.html"}
 ALLOWED = set("✓✗✔✕✖→←↑↓★☆•…−×≈≠≤≥➜➔⟶")
 
 
@@ -62,17 +64,14 @@ def main():
 
     index = (ROOT / "index.html").read_text(encoding="utf-8")
     lint = (ROOT / "tools/lint-narration.html").read_text(encoding="utf-8")
-    export = (ROOT / "tools/voice/export-narration.html").read_text(encoding="utf-8")
     for f in files:
-        if f.startswith("js/lessons/") and f.endswith(".js"):
-            name = f.split("/")[-1]
-            if f"lessons/{name}" not in index:
+        if f.startswith("js/") and f.endswith(".js"):
+            if f'src="{f}"' not in index:
                 failures.append(f"{f}: not loaded in index.html")
-            if f"lessons/{name}" not in lint and not name.startswith("interview-"):   # the lint page checks narration only
+            if f.startswith("js/lessons/") and "/interview/" not in f and f'src="../{f}"' not in lint:   # the lint page checks narration only
                 failures.append(f"{f}: not loaded in tools/lint-narration.html")
-            # the voice export needs every lesson and its narration, not the extras or interview cards
-            if f"lessons/{name}" not in export and not name.startswith(("interview-", "extras-")):
-                failures.append(f"{f}: not loaded in tools/voice/export-narration.html, so its lessons would get no recorded voice")
+        if "/" not in f and f not in ROOT_FILES:
+            failures.append(f"{f}: nothing new goes in the main folder; see .claude/skills/repo-architect/structure.md for its place")
 
     print(f"rules: {len(files)} tracked files checked")
     if failures:

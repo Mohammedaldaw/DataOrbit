@@ -12,8 +12,7 @@
     "ask": [
       "Bash(git push *)",
       "Bash(gh pr merge *)",
-      "Bash(*gen-voice.ps1*)",
-      "Bash(*align-words.ps1*)",
+      "Bash(*voice/record.py*)",
       "Bash(*publish-audio.ps1*)"
     ]
   }

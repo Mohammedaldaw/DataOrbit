@@ -2,13 +2,12 @@
 paths:
   - ".github/**"
   - "tools/ci/**"
-  - "Dockerfile"
   - "deploy/**"
 ---
 
 # CI, deploys and releases
 
-How each check works and how contributors run it: the "Checks" section of `CONTRIBUTING.md`.
+How each check works and how contributors run it: the "Checks" section of `.github/CONTRIBUTING.md`.
 
 - **Never weaken a check to get a pull request through**: no skipping steps, loosening thresholds, or adding entries to `tools/ci/audit-known.json`. Fix the cause, or open an issue and ask the maintainer. Remove an `audit-known.json` entry in the same pull request that fixes it.
 - The required checks on `main` are the job names `Repository rules`, `Lessons, concept map and narration`, `Accessibility and layout`, `Docker image` and `Plain pull request title`. Renaming a job breaks branch protection: tell the maintainer, who updates the ruleset.

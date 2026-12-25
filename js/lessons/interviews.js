@@ -2,104 +2,25 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 /* Module 08 · Interview practice (added in the 2026-12 upgrade). English only.
    Same running example: the food delivery app in Riyadh. */
 
-/* ============ 1. Data system design ============ */
+/* ============ Data system design ============ */
 DE_LESSONS.push({
-  id: 'system-design', module: 'interviews', order: 1, icon: 'dag', view: 'iso',
-  title: { en: 'Data system design, step by step' },
-  level: 'Advanced', minutes: 12, tags: ['system design', 'interview', 'requirements', 'back of the envelope', 'architecture', 'kafka', 'lakehouse', 'streaming', 'trade-offs', 'failure modes'],
-  metrics: [
-    { id: 'beat', label: { en: 'Interview beat' }, v: '—' },
-    { id: 'scale', label: { en: 'Scale' }, v: '—' },
-    { id: 'choice', label: { en: 'Key decision' }, v: '—' }
-  ],
-  nodes: [
-    { id: 'iv', gx: 1.2, gy: -1.2, label: 'Interviewer', sub: 'design our order data platform', icon: 'user', tone: 'user' },
-    { id: 'src', gx: 0, gy: 1, label: 'Sources', sub: 'orders DB, app events, GPS', icon: 'db', tone: 'src' },
-    { id: 'cdc', gx: 1.8, gy: 1, label: 'Ingest', sub: 'CDC + event collector', icon: 'api', tone: 'proc', hidden: true },
-    { id: 'kafka', gx: 3.6, gy: 1, label: 'Kafka', sub: 'RF 3, 7-day retention', icon: 'queue', tone: 'stream', size: 1.1, hidden: true },
-    { id: 'flink', gx: 5.4, gy: -0.8, label: 'Stream', sub: 'Flink: live metrics', icon: 'stream', tone: 'proc', hidden: true },
-    { id: 'serve', gx: 7.2, gy: -0.8, label: 'Live store', sub: 'Pinot or Redis', icon: 'server', tone: 'serve', hidden: true },
-    { id: 'lake', gx: 5.4, gy: 2.8, label: 'Lakehouse', sub: 'Iceberg: bronze → gold', icon: 'bucket', tone: 'store', hidden: true },
-    { id: 'wh', gx: 7.2, gy: 2.8, label: 'Warehouse + BI', sub: 'dbt models, dashboards', icon: 'chart', tone: 'serve', hidden: true }
-  ],
-  edges: [
-    { id: 'q', from: 'iv', to: 'src', tone: 'muted', dashed: true },
-    { id: 'e1', from: 'src', to: 'cdc', tone: 'read', hidden: true },
-    { id: 'e2', from: 'cdc', to: 'kafka', tone: 'write', hidden: true },
-    { id: 'e3', from: 'kafka', to: 'flink', tone: 'stream', hidden: true },
-    { id: 'e4', from: 'flink', to: 'serve', tone: 'write', hidden: true },
-    { id: 'e5', from: 'kafka', to: 'lake', tone: 'write', hidden: true },
-    { id: 'e6', from: 'lake', to: 'wh', tone: 'write', hidden: true }
-  ],
-  tables: [
-    { id: 'tFmt', dock: 'tr', w: 460, title: 'the 45-minute shape', cols: ['minutes', 'beat', 'you produce'], hidden: true,
-      rows: [['0 to 5', 'requirements', 'a written list, agreed'], ['5 to 10', 'estimates', 'events/s, GB a day, TB a year'], ['10 to 25', 'high-level design', 'boxes and arrows, end to end'], ['25 to 40', 'deep dives', '2 or 3 parts, in depth'], ['40 to 45', 'failure modes', 'what breaks, how you know, how you recover']] },
-    { id: 'tReq', dock: 'tr', w: 460, title: 'requirements we agreed', cols: ['kind', 'requirement'], hidden: true,
-      rows: [['functional', 'daily revenue by city and restaurant'], ['functional', 'live map: orders in flight per zone'], ['freshness', 'dashboards ≤ 5 min; live map in seconds'], ['correctness', 'revenue matches the orders DB exactly'], ['scale', '2M orders a day, 3 years of history'], ['out of scope', 'multi-region failover (say so)']] },
-    { id: 'tEst', dock: 'tr', w: 460, title: 'back of the envelope', cols: ['quantity', 'math', 'result'], hidden: true,
-      rows: [['orders/s', '2M ÷ 86,400', '≈ 23 avg, ≈ 120 peak'], ['events/s', '× 20 events per order', '≈ 460 avg, ≈ 2,300 peak'], ['raw per day', '40M events × 1 KB', '≈ 40 GB'], ['per year', '40 GB × 365', '≈ 15 TB raw'], ['as Parquet', 'assume about 5× smaller', '≈ 3 TB a year']] },
-    { id: 'tArch', dock: 'tr', w: 460, title: 'one log, two paths', cols: ['path', 'serves', 'latency'], hidden: true,
-      rows: [['Kafka → Flink → live store', 'live map, alerts', 'seconds'], ['Kafka → Iceberg → dbt → warehouse', 'revenue, history, ML features', 'minutes'], ['bronze in Iceberg', 'replays and backfills', 'on demand']] },
-    { id: 'tModel', dock: 'tr', w: 460, title: 'the warehouse model', cols: ['table', 'grain', 'partition'], hidden: true,
-      rows: [['fact_orders', 'one row per order', 'order_date'], ['fact_order_events', 'one row per status change', 'event_date'], ['dim_restaurant', 'one row per version (SCD2)', '—'], ['agg_revenue_daily', 'city × restaurant × day', 'date']] },
-    { id: 'tFresh', dock: 'tr', w: 460, title: 'deep dive: is 5 minutes a streaming problem?', cols: ['option', 'latency', 'cost and effort'], hidden: true,
-      rows: [['nightly batch', 'hours', 'lowest; misses the target'], ['micro-batch every minute', '1 to 2 min', 'moderate; a scheduled job'], ['streaming (Flink)', 'seconds', 'highest: state, watermarks, on-call']] },
-    { id: 'tCorrect', dock: 'tr', w: 460, title: 'deep dive: revenue to the riyal', cols: ['risk', 'defense'], hidden: true,
-      rows: [['duplicate events from retries', 'MERGE on order_id: idempotent writes'], ['late events', 'event-time partitions; rebuild the last 3 days'], ['cancelled after midnight', 'restate that order date'], ['silent drift', 'daily reconciliation with the orders DB']] },
-    { id: 'tFail', dock: 'tr', w: 470, title: 'failure modes', cols: ['what breaks', 'how we know', 'recovery'], hidden: true,
-      rows: [['a Kafka broker', 'under-replicated alert', 'RF 3, min ISR 2: nothing lost'], ['consumer lag grows', 'lag over threshold', 'add consumers, up to partitions'], ['breaking schema change', 'registry rejects it', 'compatibility rules, a contract'], ['a bad transform deploy', 'tests or checks fail', 'fix, backfill from bronze']] },
-    { id: 'tTrade', dock: 'tr', w: 470, title: 'trade-offs said out loud', cols: ['we chose', 'over', 'because'], hidden: true,
-      rows: [['Kafka', 'reading the DB directly', 'replay, many consumers, decoupling'], ['micro-batch', 'streaming everywhere', '5 minutes allows it; far cheaper'], ['lakehouse + warehouse', 'warehouse only', 'cheap history, many engines'], ['Pinot or Redis', 'the warehouse for live', 'fast reads under heavy load']] }
-  ],
+  id: 'system-design', module: 'interviews', order: 3, icon: 'dag',
+  title: { en: 'Design a whole data system' },
+  level: 'Advanced', minutes: 4, tags: ['system design', 'interview', 'requirements', 'back of the envelope', 'architecture', 'kafka', 'lakehouse', 'streaming', 'trade-offs', 'failure modes'],
   steps: [
-    { title: { en: 'One vague prompt, forty-five minutes, a fixed shape' }, short: { en: 'The shape' },
-      say: { en: `A system design round gives you one vague prompt, like design the data platform for our orders, and forty five minutes. A fixed shape keeps you on track: requirements, numbers, design, deep dives, then failure modes.` },
-      do: [{ focus: ['iv', 'src'] }, { show: ['tFmt'] }, { flow: 'q', label: 'design it' },
-        { rows: 'tFmt', set: [{ c: ['0 to 5', 'requirements', 'a written list, agreed'], t: 'hot' }, ['5 to 10', 'estimates', 'events/s, GB a day, TB a year'], ['10 to 25', 'high-level design', 'boxes and arrows, end to end'], ['25 to 40', 'deep dives', '2 or 3 parts, in depth'], ['40 to 45', 'failure modes', 'what breaks, how you know, how you recover']], mark: [0] },
-        { metric: 'beat', v: { en: 'the shape' } }, { metric: 'scale', v: '?' }, { metric: 'choice', v: '?' }] },
-    { title: { en: 'Requirements: ask, then write them down' }, short: { en: 'Requirements' },
-      say: { en: `First, ask questions and write the answers down. Who uses the data, how fresh must it be, how correct, and how much is there? Here, dashboards within five minutes, and revenue that matches the orders database exactly.` },
-      do: [{ hide: ['tFmt'] }, { show: ['tReq'] }, { flow: 'q', label: 'who? how fresh?' },
-        { rows: 'tReq', set: [['functional', 'daily revenue by city and restaurant'], ['functional', 'live map: orders in flight per zone'], { c: ['freshness', 'dashboards ≤ 5 min; live map in seconds'], t: 'hot' }, { c: ['correctness', 'revenue matches the orders DB exactly'], t: 'hot' }, ['scale', '2M orders a day, 3 years of history'], { c: ['out of scope', 'multi-region failover (say so)'], t: 'old' }], mark: [2, 3] },
-        { metric: 'beat', v: { en: 'requirements' } }, { metric: 'scale', v: { en: '2M orders a day' } }, { metric: 'choice', v: { en: '≤ 5 min, exact revenue' } }] },
-    { title: { en: 'Back of the envelope: turn the requirements into numbers' }, short: { en: 'Numbers' },
-      say: { en: `Then, numbers. Two million orders a day is about twenty three a second, perhaps a hundred and twenty at peak. Twenty events per order at a kilobyte each is forty gigabytes a day, about fifteen terabytes a year raw.` },
-      do: [{ hide: ['tReq'] }, { show: ['tEst'] }, { label: 'src', text: 'Sources', sub: '≈ 2,300 events/s at peak' },
-        { rows: 'tEst', set: [{ c: ['orders/s', '2M ÷ 86,400', '≈ 23 avg, ≈ 120 peak'], t: 'new' }, { c: ['events/s', '× 20 events per order', '≈ 460 avg, ≈ 2,300 peak'], t: 'new' }, ['raw per day', '40M events × 1 KB', '≈ 40 GB'], { c: ['per year', '40 GB × 365', '≈ 15 TB raw'], t: 'hot' }, ['as Parquet', 'assume about 5× smaller', '≈ 3 TB a year']], mark: [0, 1, 3] },
-        { metric: 'beat', v: { en: 'estimates' } }, { metric: 'scale', v: { en: '2,300 events/s peak' } }, { metric: 'choice', v: { en: 'modest: no exotic tech' } }] },
-    { title: { en: 'High-level design: one log, two paths' }, short: { en: 'Design' },
-      say: { en: `Now the boxes. Change data capture and an event collector feed Kafka, one log for everything. A stream path serves the live map in seconds. A batch path lands in a lakehouse, then dbt builds the warehouse.` },
-      do: [{ hide: ['tEst'] }, { show: ['cdc', 'kafka', 'flink', 'serve', 'lake', 'wh', 'e1', 'e2', 'e3', 'e4', 'e5', 'e6'] }, { flow: 'e2', label: 'one log' }, { flow: 'e4', label: 'seconds', delay: 600 }, { flow: 'e6', label: 'minutes', delay: 900 },
-        { show: ['tArch'] }, { metric: 'beat', v: { en: 'high-level design' } }, { metric: 'scale', v: { en: '2,300 events/s peak' } }, { metric: 'choice', v: { en: 'Kafka + two paths' } }, { hide: ['iv', 'q'] }] },
-    { title: { en: 'The data model: grain first' }, short: { en: 'Model' },
-      say: { en: `Then the model. The order fact has one row per order, partitioned by order date. Status changes get their own event fact. Restaurants are a slowly changing dimension, so old reports keep their old names.` },
-      do: [{ hide: ['tArch'] }, { show: ['tModel'] }, { focus: ['lake', 'wh'] }, { label: 'wh', text: 'Warehouse + BI', sub: 'fact_orders, dims, aggregates' },
-        { rows: 'tModel', set: [{ c: ['fact_orders', 'one row per order', 'order_date'], t: 'hot' }, ['fact_order_events', 'one row per status change', 'event_date'], { c: ['dim_restaurant', 'one row per version (SCD2)', '—'], t: 'new' }, ['agg_revenue_daily', 'city × restaurant × day', 'date']], mark: [0, 2] },
-        { metric: 'beat', v: { en: 'data model' } }, { metric: 'scale', v: { en: '≈ 3 TB a year' } }, { metric: 'choice', v: { en: 'star schema, SCD2' } }] },
-    { title: { en: 'Deep dive: is five minutes a streaming problem?' }, short: { en: 'Freshness' },
-      say: { en: `Deep dive one: is five minutes a streaming problem? Not really. A micro batch every minute meets it at a fraction of the cost. We keep true streaming for the live map, where seconds matter.` },
-      do: [{ hide: ['tModel'] }, { show: ['tFresh'] }, { label: 'wh', text: 'Warehouse + BI', sub: 'dbt models, dashboards' }, { label: 'lake', text: 'Lakehouse', sub: 'micro-batch every minute' }, { focus: ['kafka', 'flink', 'lake'] }, { flow: 'e5', label: 'every minute' },
-        { rows: 'tFresh', set: [{ c: ['nightly batch', 'hours', 'lowest; misses the target'], t: 'del' }, { c: ['micro-batch every minute', '1 to 2 min', 'moderate; a scheduled job'], t: 'new' }, ['streaming (Flink)', 'seconds', 'highest: state, watermarks, on-call']], mark: [1] },
-        { metric: 'beat', v: { en: 'deep dive 1' } }, { metric: 'scale', v: { en: '≤ 5 min target' } }, { metric: 'choice', v: { en: 'micro-batch' } }] },
-    { title: { en: 'Deep dive: revenue to the riyal' }, short: { en: 'Correctness' },
-      say: { en: `Deep dive two: revenue to the riyal. Retries create duplicates, so writes merge on order id. Late events land in their real date, and the last three days are rebuilt. A daily check compares totals with the source.` },
-      do: [{ hide: ['tFresh'] }, { show: ['tCorrect'] }, { label: 'lake', text: 'Lakehouse', sub: 'MERGE on order_id' }, { flow: 'e5', label: 'MERGE' }, { flow: 'e6', label: 'reconcile', delay: 700 },
-        { rows: 'tCorrect', set: [{ c: ['duplicate events from retries', 'MERGE on order_id: idempotent writes'], t: 'new' }, { c: ['late events', 'event-time partitions; rebuild the last 3 days'], t: 'new' }, ['cancelled after midnight', 'restate that order date'], { c: ['silent drift', 'daily reconciliation with the orders DB'], t: 'hot' }], mark: [0, 1, 3] },
-        { state: 'wh', s: 'ok' }, { metric: 'beat', v: { en: 'deep dive 2' } }, { metric: 'scale', v: '—' }, { metric: 'choice', v: { en: 'idempotent + reconciled' } }] },
-    { title: { en: 'Failure modes: what breaks, how you know, how you recover' }, short: { en: 'Failures' },
-      say: { en: `Last, say what breaks. A broker dies, and three replicas keep the data. Consumer lag grows, and an alert fires before dashboards go stale. A bad deploy corrupts a table, and we replay it from bronze.` },
-      do: [{ hide: ['tCorrect'] }, { show: ['tFail'] }, { state: 'wh', s: '' }, { label: 'lake', text: 'Lakehouse', sub: 'Iceberg: bronze → gold' }, { state: 'kafka', s: 'warn' }, { flow: 'e5', label: 'replay from bronze' },
-        { rows: 'tFail', set: [{ c: ['a Kafka broker', 'under-replicated alert', 'RF 3, min ISR 2: nothing lost'], t: 'hot' }, ['consumer lag grows', 'lag over threshold', 'add consumers, up to partitions'], ['breaking schema change', 'registry rejects it', 'compatibility rules, a contract'], { c: ['a bad transform deploy', 'tests or checks fail', 'fix, backfill from bronze'], t: 'new' }], mark: [0, 3] },
-        { metric: 'beat', v: { en: 'failure modes' } }, { metric: 'scale', v: '—' }, { metric: 'choice', v: { en: 'replayable by design' } }] },
-    { title: { en: 'Say every trade-off out loud' }, short: { en: 'Trade-offs' },
-      say: { en: `Through all of it, name the trade offs. Kafka over direct reads, for replay and many consumers. Micro batch over streaming everywhere, because five minutes allows it. The reasons count for more than the boxes.` },
-      do: [{ hide: ['tFail'] }, { show: ['tTrade'] }, { state: 'kafka', s: '' }, { focus: ['kafka', 'lake', 'serve'] },
-        { rows: 'tTrade', set: [{ c: ['Kafka', 'reading the DB directly', 'replay, many consumers, decoupling'], t: 'hot' }, { c: ['micro-batch', 'streaming everywhere', '5 minutes allows it; far cheaper'], t: 'hot' }, ['lakehouse + warehouse', 'warehouse only', 'cheap history, many engines'], ['Pinot or Redis', 'the warehouse for live', 'fast reads under heavy load']], mark: [0, 1] },
-        { metric: 'beat', v: { en: 'trade-offs' } }, { metric: 'scale', v: '—' }, { metric: 'choice', v: { en: 'every box has a because' } }] },
-    { title: { en: 'Questions and numbers first, failures last' }, short: { en: 'Habit' },
-      say: { en: `We spend the first five minutes on questions and numbers, say every trade off out loud, and save the last five for what breaks first.` },
-      do: [{ hide: ['tTrade'] }, { show: ['iv', 'q'] }, { focus: ['iv', 'src', 'kafka', 'wh', 'serve'] }, { flow: 'q' }, { flow: 'e2', delay: 400 }, { flow: 'e6', delay: 800 },
-        { metric: 'beat', v: { en: 'all five beats' }, tone: 'ok' }, { metric: 'scale', v: { en: 'numbers first' } }, { metric: 'choice', v: { en: 'reasons out loud' }, tone: 'ok' }] }
+    { title: { en: 'A vague question' }, short: { en: 'The question' } },
+    { title: { en: 'Split your time' }, short: { en: 'Your time' } },
+    { title: { en: 'Who uses it?' }, short: { en: 'Ask who' } },
+    { title: { en: 'How fresh, how exact?' }, short: { en: 'Ask how' } },
+    { title: { en: 'Count the orders' }, short: { en: 'Count' } },
+    { title: { en: 'Count the couriers' }, short: { en: 'The big part' } },
+    { title: { en: 'Draw the sources' }, short: { en: 'Draw' } },
+    { title: { en: 'Two roads' }, short: { en: 'Two roads' } },
+    { title: { en: 'The night job' }, short: { en: 'The slow road' } },
+    { title: { en: 'Go deep in one place' }, short: { en: 'Go deep' } },
+    { title: { en: 'Break it yourself' }, short: { en: 'Break it' } },
+    { title: { en: 'Say because' }, short: { en: 'Because' } },
+    { title: { en: 'The same five steps' }, short: { en: 'Remember' } }
   ],
   deep: [
     { h: 'Common data design prompts and their twist', body: `<table><tr><th>Prompt</th><th>The part they really want to discuss</th></tr>
@@ -117,6 +38,7 @@ DE_LESSONS.push({
     { h: 'What a strong answer shows', body: `<table><tr><th>Signal</th><th>What it looks like</th></tr>
       <tr><td>Scoping</td><td>Asks about users, freshness, correctness, scale and what is out of scope before drawing</td></tr>
       <tr><td>Numbers</td><td>Estimates throughput and storage, and lets the numbers drive the choices</td></tr>
+      <tr><td>Data model</td><td>Says the grain first: one row per order, partitioned by order date, status changes in their own event fact, restaurants as a slowly changing dimension</td></tr>
       <tr><td>End-to-end design</td><td>Sources to consumers, including orchestration, quality checks and access control</td></tr>
       <tr><td>Depth</td><td>Goes deep on two or three parts: partitioning, idempotency, late data, schema evolution</td></tr>
       <tr><td>Operations</td><td>Monitoring, alerting, backfills, cost, and who owns what</td></tr>
@@ -132,4 +54,91 @@ DE_LESSONS.push({
   ],
   rules: ['<b>Five beats:</b> requirements, numbers, design, deep dives, failure modes.', '<b>Ask "how fresh, for whom"</b> before saying streaming.', '<b>Let the numbers pick the tools.</b>', '<b>Every box gets a "because"</b> and an alternative that lost.', '<b>Keep raw data replayable</b> and writes idempotent, so every failure has a recovery.'],
   interview: 'I follow five beats. First I clarify requirements: who uses the data, how fresh and how correct it must be, the scale, and what is out of scope. Then I estimate throughput and storage, because the numbers decide the tools. Then a high-level design end to end, usually CDC and events into a log like Kafka, a streaming path only where seconds matter, and a batch or micro-batch path into a lakehouse and warehouse with a dimensional model. I go deep on two or three areas such as freshness, idempotency and late data, and I finish with failure modes: what breaks, how we detect it, and how we recover, which is why raw data stays replayable. Throughout, I name each trade-off and the alternative I rejected.'
+});
+
+/* ============ How to answer ============ */
+DE_LESSONS.push({
+  id: 'interview-answers', module: 'interviews', order: 1, icon: 'user',
+  title: { en: 'How to answer so they understand you' },
+  level: 'Beginner', minutes: 3, tags: ['interview', 'answer', 'explain', 'behavioral', 'star method', 'x vs y', 'trade-off', 'nervous', 'preparation'],
+  steps: [
+    { title: { en: 'Everything at once' }, short: { en: 'The mess' } },
+    { title: { en: 'An order that works' }, short: { en: 'Five parts' } },
+    { title: { en: 'One sentence' }, short: { en: 'What' } },
+    { title: { en: 'The pain' }, short: { en: 'Why' } },
+    { title: { en: 'Something real' }, short: { en: 'Example' } },
+    { title: { en: 'The price' }, short: { en: 'Price' } },
+    { title: { en: 'Then stop' }, short: { en: 'Stop' } },
+    { title: { en: 'This or that' }, short: { en: 'X or Y' } },
+    { title: { en: 'If you do not know' }, short: { en: 'Not sure' } },
+    { title: { en: 'A story about you' }, short: { en: 'About you' } },
+    { title: { en: 'Take a moment' }, short: { en: 'Think' } },
+    { title: { en: 'Practise the order' }, short: { en: 'Practise' } }
+  ],
+  deep: [
+    { h: 'The same answer, before and after', body: `<p><b>Before:</b> "Partitioning, yes, we used it with Hive, and there was a small files problem, and Iceberg does it differently, it is for performance."</p><p><b>After:</b> "Partitioning means you split a table into folders, for example one for every day. Without it, a question about yesterday reads the whole year. We partitioned orders by day, because nearly every report asks for days. I would not partition by customer, because that makes a million tiny folders."</p><p>The second one is about sixty words. It takes less than half a minute.</p>` },
+    { h: 'A frame for each kind of question', body: `<table><tr><th>They ask</th><th>Your order</th></tr><tr><td>What is X?</td><td>One sentence, the pain, an example, when it is wrong, stop</td></tr><tr><td>X or Y?</td><td>What it depends on, when X, when Y, what you would start with</td></tr><tr><td>How would you fix this?</td><td>What you check first, what it would tell you, the fix, how you stop it from coming back</td></tr><tr><td>Tell me about a time when</td><td>What was going on, your job, what you did, how it ended</td></tr><tr><td>Design this</td><td>Ask, count, draw, go deep, break it. See <a href="#/lesson/system-design">Design a whole data system</a></td></tr></table>` },
+    { h: 'Three stories to have ready', body: `<ul><li>Something broke, and you found out why.</li><li>You disagreed with someone, and it ended well.</li><li>You made something faster, cheaper or simpler, with one number.</li></ul><p>Write four short lines for each. One story often answers several questions.</p>` },
+    { h: 'Questions to ask them', body: `<ul><li>What does a normal week look like for this team?</li><li>What breaks most often today?</li><li>What would you want this person to have done after three months?</li></ul>` }
+  ],
+  quiz: [
+    { q: 'They ask what a partition is. What comes first?', a: ['A project from two years ago', 'One sentence that says what it is', 'The history of Hive', 'The disadvantages'], c: 1, why: 'If they remember only one thing, it should be the definition.' },
+    { q: '"Kafka or a nightly batch?" The best way to start?', a: ['"Kafka, always."', '"It depends on how fast the answer is needed."', '"Batch is old."', '"I prefer Kafka."'], c: 1, why: 'The deciding question is what they want to hear, and then a clear choice for each case.' },
+    { q: 'You have never used the tool they ask about. What do you say?', a: ['Something that sounds right', 'That you have not used it, what it reminds you of, and how you would find out', 'Nothing', 'That it is a bad tool'], c: 1, why: 'Honest and useful. Made-up answers fall apart at the next question.' },
+    { q: 'Why add when it is the wrong choice?', a: ['To make the answer longer', 'It shows that you know the price, not only the definition', 'To sound negative', 'Because they always ask'], c: 1, why: 'Anyone can learn a definition. The price comes from understanding.' }
+  ],
+  rules: ['<b>What, why, example, price, stop.</b>', '<b>One sentence first</b>, always.', '<b>Say what it depends on</b>, and then choose.', '<b>Say I, not we.</b>', '<b>Forty seconds</b>, then let them ask.'],
+  interview: 'For a concept question I answer in a fixed order: what it is in one sentence, which problem it solves, a short example, when I would not use it, and then I stop so they can ask for more. For a this-or-that question I first name what the choice depends on, then I choose for each case. If I do not know something I say so, connect it to something I do know, and say how I would find out. For questions about my experience I give the situation, my task, what I did and the result.'
+});
+
+/* ============ A SQL question, out loud ============ */
+DE_LESSONS.push({
+  id: 'sql-out-loud', module: 'interviews', order: 2, icon: 'table',
+  title: { en: 'Solve a SQL question out loud' },
+  level: 'Intermediate', minutes: 3, tags: ['interview', 'sql', 'live coding', 'top n per group', 'rank', 'row_number', 'cte', 'ties', 'whiteboard', 'grain'],
+  steps: [
+    { title: { en: 'Do not type yet' }, short: { en: 'The question' } },
+    { title: { en: 'Three questions back' }, short: { en: 'Ask' } },
+    { title: { en: 'What is one row?' }, short: { en: 'One row' } },
+    { title: { en: 'Say the plan' }, short: { en: 'Plan' } },
+    { title: { en: 'Piece one: add up' }, short: { en: 'Add up' } },
+    { title: { en: 'Piece two: rank' }, short: { en: 'Rank' } },
+    { title: { en: 'Which rank?' }, short: { en: 'Equal' } },
+    { title: { en: 'Piece three: keep two' }, short: { en: 'Keep' } },
+    { title: { en: 'Check one city by hand' }, short: { en: 'Check' } },
+    { title: { en: 'What could go wrong' }, short: { en: 'Edges' } },
+    { title: { en: 'When you get stuck' }, short: { en: 'Stuck' } },
+    { title: { en: 'Do it with the lab' }, short: { en: 'Practise' } }
+  ],
+  deep: [
+    { h: 'The whole query', body: `<pre><code>WITH sales AS (              -- one row per restaurant
+  SELECT r.city, r.name, SUM(o.amount) AS total
+  FROM orders o
+  JOIN restaurants r ON r.id = o.restaurant_id
+  WHERE o.status = 'delivered'
+  GROUP BY r.city, r.id, r.name
+), ranked AS (               -- the same rows, with their place in the city
+  SELECT city, name, total,
+         RANK() OVER (PARTITION BY city ORDER BY total DESC) AS place
+  FROM sales
+)
+SELECT city, name, total, place
+FROM ranked
+WHERE place <= 2
+ORDER BY city, place, name;</code></pre><p>It groups by <code>r.id</code> as well as the name, because two restaurants in one city can share a name.</p>` },
+    { h: 'What to say when the numbers are equal', body: `<table><tr><th>Function</th><th>200, 150, 150, 100</th><th>Use it when</th></tr><tr><td><code>ROW_NUMBER()</code></td><td>1, 2, 3, 4</td><td>You need exactly n rows. Add a second column to the order, or the choice is random</td></tr><tr><td><code>RANK()</code></td><td>1, 2, 2, 4</td><td>Equal rows should all count</td></tr><tr><td><code>DENSE_RANK()</code></td><td>1, 2, 2, 3</td><td>You want the n highest different values</td></tr></table>` },
+    { h: 'Questions worth asking first', body: `<ul><li>Is there one row for each order, or one for each dish?</li><li>Can an amount be empty, or negative for a refund?</li><li>Which date counts, ordered or delivered, and in which time zone?</li><li>What should happen when two are equal?</li><li>Should a city without orders appear?</li></ul>` },
+    { h: 'If a window function is not allowed', body: `<p>Count how many restaurants in the same city sold more, and keep those with fewer than two above them:</p><pre><code>SELECT s.city, s.name, s.total
+FROM sales s
+WHERE (SELECT COUNT(*) FROM sales x
+       WHERE x.city = s.city AND x.total &gt; s.total) &lt; 2;</code></pre><p>It gives the same rows as <code>RANK()</code>, and it is slower on a large table.</p>` }
+  ],
+  quiz: [
+    { q: 'What do you do before you write the first word of SQL?', a: ['Open the documentation', 'Ask what is unclear, and say what one row is', 'Write SELECT *', 'Create an index'], c: 1, why: 'A right query for the wrong question is still wrong.' },
+    { q: 'Two restaurants are equal in second place, and both should show. Which function?', a: ['ROW_NUMBER', 'RANK', 'COUNT', 'LAG'], c: 1, why: 'RANK gives both the same place. ROW_NUMBER would drop one of them.' },
+    { q: 'Why can the rank not be tested in the WHERE of the same query?', a: ['Ranks are text', 'WHERE runs before window functions are computed', 'WHERE only takes dates', 'It can'], c: 1, why: 'So the ranking goes into its own step, and the next step filters it.' },
+    { q: 'What do you do when you forget the exact syntax?', a: ['Stay silent', 'Say what you need and what it should do', 'Start over', 'Change the question'], c: 1, why: 'They are testing how you think. Most interviewers will give you the word.' }
+  ],
+  rules: ['<b>Ask, then say what one row is.</b>', '<b>Say the plan</b> before the query.', '<b>One step, one name:</b> build it with <code>WITH</code>.', '<b>Check one group by hand.</b>', '<b>Name the edge cases</b>: equal values, empty values, missing matches.'],
+  interview: 'I start by asking what is unclear: best by what, which orders count, and what happens when two are equal. Then I say what one row is in each table, so a join cannot double the money. I say my plan in one sentence and build the query in named steps: add up the sales per restaurant, rank inside each city, keep the first two. I run each step and check one city by hand. At the end I name the edge cases: orders without a restaurant, empty amounts, and cities with a single restaurant.'
 });

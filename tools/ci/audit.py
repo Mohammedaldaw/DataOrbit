@@ -48,6 +48,7 @@ def sweep(browser, width):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--fail-on", choices=LEVELS + ["none"], default="low")
+    parser.add_argument("--width", choices=[*WIDTHS, "all"], default="all", help="one width only, to run both side by side")
     args = parser.parse_args()
 
     rows = []
@@ -56,6 +57,8 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch()
             for label, width in WIDTHS.items():
+                if args.width not in (label, "all"):
+                    continue
                 issues = sweep(browser, width)
                 print(f"{label} ({width} px): {len(issues)} distinct issues")
                 for i in issues:

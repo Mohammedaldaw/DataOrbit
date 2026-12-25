@@ -65,29 +65,58 @@ def ways_back(page, expect):
 
 
 def scrolling(page, expect):
-    go(page, "", ".tile")
-    page.evaluate("window.scrollTo(0, 900)")
-    page.evaluate("document.querySelector('.tile-link[href=\"#/lesson/kafka\"]').click()")
+    go(page, "", ".grps")
+    parts = page.evaluate("DE_PARTS.map(p => p[0])")
+    expect(page.locator('.side a[href^="#/learn/"]').count() == len(parts), "every part is in the list at the side")
+    expect(page.evaluate("document.querySelector('.side-list').getBoundingClientRect().bottom <= innerHeight"), "and can be seen without scrolling")
+    page.click('.side a[href="#/learn/streaming"]')
+    page.wait_for_selector('.ls-link[href="#/lesson/kafka"]')
+    expect(page.locator(".side a.on").count() == 1 and page.evaluate("document.activeElement.matches('.side a.on')"), "the chosen part is marked and keeps the focus")
+    expect("Kafka" in page.inner_text('.ls:has([href="#/lesson/kafka"]) .ls-tools'), "tools can be read from the outside")
+    size = page.viewport_size
+    page.set_viewport_size({"width": size["width"], "height": 480})   # a part fits a normal screen, so make this one short
+    page.evaluate("window.scrollTo(0, 60)")
+    top = page.evaluate("scrollY")
+    expect(top > 0, "the page can be scrolled for this test")
+    page.evaluate("document.querySelector('.ls-link[href=\"#/lesson/kafka\"]').click()")
     page.wait_for_selector(".player")
     expect(page.evaluate("scrollY") == 0, "a lesson opens at its top")
     page.click(".back-btn")
-    page.wait_for_selector(".tile")
-    expect(abs(page.evaluate("scrollY") - 900) < 3, "All lessons returns to where you were")
-    page.evaluate("document.querySelector('.tile-link[href=\"#/lesson/kafka\"]').click()")
+    page.wait_for_selector(".grps")
+    expect(page.evaluate("location.hash") == "#/learn/streaming" and abs(page.evaluate("scrollY") - top) < 3, "Back returns to the part and to where you were")
+    page.evaluate("document.querySelector('.ls-link[href=\"#/lesson/kafka\"]').click()")
     page.wait_for_selector(".player")
     page.go_back()
-    page.wait_for_selector(".tile")
-    expect(abs(page.evaluate("scrollY") - 900) < 3, "so does the browser's own Back button")
+    page.wait_for_selector(".grps")
+    expect(abs(page.evaluate("scrollY") - top) < 3, "so does the browser's own Back button")
     page.click('.topnav a[href="#/practice"]')
     page.wait_for_selector(".pr-lab")
     page.click('.topnav a[href="#/"]')
-    page.wait_for_selector(".tile")
+    page.wait_for_selector(".grps")
     expect(page.evaluate("scrollY") == 0, "the menu opens a page at its top")
+    page.set_viewport_size(size)
     page.goto("about:blank")
     go(page, "lesson/kafka", ".player")
     page.click(".back-btn")
-    page.wait_for_selector(".tile")
-    expect(page.evaluate("Math.abs(document.getElementById('mod-streaming').getBoundingClientRect().top) < innerHeight"), "from a direct link, Back shows the lesson's module")
+    page.wait_for_selector('.ls-link[href="#/lesson/kafka"]')
+    expect(page.locator('.side a.on[href="#/learn/streaming"]').count() == 1, "from a direct link, Back shows the lesson's part")
+    go(page, "tools", ".tl-tool")
+    expect(page.locator(".tl-tool > svg[aria-hidden]").count() == page.locator(".tl-tool").count(), "every tool has its logo")
+    page.fill("#toolQ", "debez")
+    expect(page.locator(".tl-tool:visible").count() == 1 and page.locator(".tl-job:visible").count() == 1, "typing narrows the tools down")
+    page.click(".tl-tool:visible")
+    expect(page.inner_text("#toolAt h2") == "Debezium" and page.locator('.tl-tool[aria-pressed="true"]').count() == 1, "a tool shows its lessons next to it")
+    page.click('#toolAt [data-fav="cdc"]')
+    expect(page.locator('#toolAt [data-fav="cdc"][aria-pressed="true"]').count() == 1, "and they can be starred there")
+    page.click('#toolAt [data-fav="cdc"]')
+    page.click("#toolAt .ls-link")
+    page.wait_for_selector(".player")
+    expect(page.evaluate("location.hash") == "#/lesson/cdc", "a lesson can be found by its tool")
+    page.go_back()
+    page.wait_for_selector("#toolAt h2")
+    expect(page.inner_text("#toolAt h2") == "Debezium", "and Back returns to that tool")
+    page.fill("#toolQ", "zzz")
+    expect(page.is_visible("#toolNone"), "a name nobody uses says so")
 
 
 def unfinished(page, expect):
@@ -126,10 +155,10 @@ def search(page, expect):
     go(page, "practice/pipeline", ".pr-track")
     page.keyboard.press("/")
     page.keyboard.type("star schema")
-    expect("Dimensional modeling" in page.inner_text(".find") or "Star" in page.inner_text(".find"), "search works away from the home page")
+    expect("Tables built for questions" in page.inner_text(".find"), "search works away from the home page")
     page.keyboard.press("Escape")
     expect(not page.is_visible(".find") and page.input_value("#q") == "", "Escape closes it")
-    for text, group, href in (("kafka", "Lessons", "#/lesson/kafka"), ("fan-out", "Ideas", "#/lesson/sql-joins/s"), ("dinner rush", "Practice", "#/practice/pipeline/"), ("duplicates", "Ideas", "#/map/p-")):
+    for text, group, href in (("kafka", "Lessons", "#/lesson/kafka"), ("airflow", "Lessons", "#/lesson/orchestration"), ("debezium", "Lessons", "#/lesson/cdc"), ("fan-out", "Ideas", "#/lesson/sql-joins/s"), ("dinner rush", "Practice", "#/practice/pipeline/"), ("duplicates", "Ideas", "#/map/p-")):
         page.fill("#q", text)
         hits = page.evaluate("[...document.querySelectorAll('.find a')].map(a => a.getAttribute('href'))")
         expect(any(h.startswith(href) for h in hits) and group in page.inner_text(".find"), f"search finds {text}")
@@ -161,8 +190,61 @@ def no_dead_ends(page, expect):
     page.reload()
     go(page, "review", ".rev-actions")
     expect(page.locator("#revBox .rev-actions a").count() >= 2, "an empty Review offers something to do")
-    go(page, "favorites", ".home-tabs")
-    expect(page.locator('.home-tabs a[href="#/"]').count() == 1, "Favorites leads back to all lessons")
+    go(page, "favorites", ".side")
+    expect(page.locator('.learn-body a.btn[href="#/"]').count() == 1 and page.locator('.side a.on[href="#/favorites"]').count() == 1, "empty Favorites offers a way to the lessons")
+
+
+def unread(page, expect):
+    """A lesson whose words are not recorded yet says so, and plays with captions from one button."""
+    page.goto("about:blank")
+    go(page, "", ".grps")
+    page.evaluate("() => { DE_BOARD_WORDS.cdc.est = 1; location.hash = '#/lesson/cdc'; }")   # as if it was not recorded yet
+    page.wait_for_selector(".player")
+    expect("voice" not in page.get_attribute("#playBtn", "aria-label") and not page.locator("#volBar").count(), "no button promises a voice that is not there")
+    expect("no voice yet" in page.inner_text("#modePill"), "the lesson says it has captions only")
+    page.click("#playBtn")
+    page.wait_for_function("!document.querySelector('#seekTime').textContent.startsWith('0:00')")
+    expect(page.get_attribute("#playBtn", "aria-label") == "Pause", "and it plays")
+
+
+def watching(page, expect):
+    """The controls are inside the picture, the same ones in the window and in full screen, and captions can be in Arabic."""
+    go(page, "lesson/oltp-olap", ".player")
+    expect(page.locator("#stageBox #seekBar").count() == 1, "the bar is a part of the picture")
+    page.focus("#seekBar")
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("ArrowRight")
+    expect(page.locator(".vbar").count() == 1 and page.locator("#stageBox .vbar").count() == 1, "there is one set of controls, on the picture")
+    expect(page.inner_text("#seekTime").startswith("0:10"), "an arrow key moves five seconds")
+    page.select_option("#capSel", "ar")
+    page.wait_for_function("window.DE_CAPTIONS_AR")
+    page.reload()
+    page.wait_for_selector(".player")
+    expect(page.input_value("#capSel") == "ar", "the language of the captions is remembered")
+    buttons = """[...document.querySelectorAll('#stageBox button, #stageBox input, #stageBox select, #stageBox a')]
+        .filter(x => x.checkVisibility() && x.id !== 'boardPlay').map(x => x.id).sort().join()"""
+    if page.locator("#viewToggle").is_visible():
+        window = page.evaluate(buttons)
+        page.click("#viewToggle")
+        page.wait_for_function("document.fullscreenElement")
+        expect(page.evaluate("document.fullscreenElement.id") == "stageBox", "full screen is the picture alone")
+        full = page.evaluate(buttons)
+        expect(full == window, f"full screen has the controls of the window ({window}), not {full}")
+        for need in ("playBtn", "prevBtn", "nextBtn", "capSel", "rateSel", "seekBar"):
+            expect(need in full.split(","), f"full screen has {need}")
+        page.select_option("#rateSel", "1.5")
+        expect(page.inner_text("#rateText").startswith("1.5"), "the speed can change in full screen")
+        page.select_option("#rateSel", "1")
+        page.click("#playBtn")
+        page.wait_for_selector("#stageBox.resting")
+        page.mouse.move(200, 200)
+        expect(page.locator("#stageBox.resting").count() == 0, "moving the mouse brings the controls back")
+        page.click("#playBtn")
+        expect("Play" in page.get_attribute("#playBtn", "aria-label"), "the lesson can be paused in full screen")
+        page.click("#nextBtn")
+        page.keyboard.press("f")
+        page.wait_for_function("!document.fullscreenElement")
+    page.select_option("#capSel", "off")
 
 
 def map_reasons(page, expect):
@@ -196,8 +278,9 @@ def map_reasons(page, expect):
 
 def phone(browser, expect, failures):
     page = browser.new_page(viewport={"width": 360, "height": 780}, reduced_motion="reduce")
+    page.add_init_script("window.DE_CALM = true")
     page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
-    for route, wait in (("", ".tile"), ("lesson/star-schema", ".player"), ("practice", ".pr-lab"), ("practice/sql/fan-out", ".backbar"), ("practice/mix", ".back-btn"), ("review", ".review"), ("cheatsheet", ".cheat-card")):
+    for route, wait in (("", ".grps"), ("learn/history", ".grps"), ("favorites", ".side"), ("lesson/star-schema", ".player"), ("practice", ".pr-next"), ("tools", ".tl-tool"), ("practice/sql/fan-out", ".backbar"), ("practice/mix", ".back-btn"), ("review", ".review"), ("cheatsheet", ".cheat-card")):
         go(page, route, wait)
         expect(page.evaluate("document.documentElement.scrollWidth") <= 360, f"phone: #/{route} fits the screen")
         names = page.evaluate("[...document.querySelectorAll('.topnav .nav-t')].filter(e => e.getBoundingClientRect().width > 12 && e.scrollWidth <= e.closest('a').clientWidth).length")
@@ -222,10 +305,14 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch()
             page = browser.new_page(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+            page.add_init_script("window.DE_CALM = true")
             page.set_default_timeout(15_000)
             page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
-            go(page, "practice", ".pr-lab")
-            for part in (ways_back, scrolling, unfinished, search, no_dead_ends, map_reasons):
+            go(page, "practice", ".pr-next")
+            page.evaluate("localStorage.setItem('dea.labsOpen', 'true')")   # the list of labs unfolded
+            page.reload()
+            page.wait_for_selector(".pr-lab")
+            for part in (ways_back, scrolling, unfinished, search, no_dead_ends, map_reasons, unread, watching):
                 part(page, expect)
             phone(browser, expect, failures)
             browser.close()

@@ -1,73 +1,22 @@
 window.DE_LESSONS = window.DE_LESSONS || [];
-/* Module 01 · Foundations (part 1). Isometric lessons, English narration.
+/* Module 01 · Foundations (part 1). Lessons on the board, English narration.
    Running example across the module: a food delivery app in Riyadh (orders, drivers, payments). */
 
-/* ============ 1. The data engineering lifecycle ============ */
+/* ============ The data engineering lifecycle ============ */
 DE_LESSONS.push({
-  id: 'de-lifecycle', module: 'foundations', order: 1, icon: 'layers', view: 'iso',
-  title: { en: 'The data engineering lifecycle' },
-  level: 'Beginner', minutes: 6, tags: ['lifecycle', 'ingestion', 'serving', 'undercurrents', 'overview'],
-  metrics: [
-    { id: 'orders', label: { en: 'Orders today' }, v: '128,400' },
-    { id: 'fresh', label: { en: 'Data freshness' }, v: '—' },
-    { id: 'trust', label: { en: 'Dashboard' }, v: '—' }
-  ],
-  nodes: [
-    { id: 'db', gx: 0, gy: 0, label: 'Orders DB', sub: 'Postgres', icon: 'db', tone: 'src', info: { en: 'The app writes every order here. Owned by the app team, not you.' } },
-    { id: 'gps', gx: 0, gy: 1, label: 'Driver GPS', sub: 'every 4 s', icon: 'stream', tone: 'src', info: { en: 'Each driver phone sends its location every few seconds.' } },
-    { id: 'pay', gx: 0, gy: 2, label: 'Payments API', sub: 'gateway', icon: 'api', tone: 'src', info: { en: 'A third-party payment provider. You read it through its API.' } },
-    { id: 'ing', gx: 2, gy: 1, label: 'Ingestion', sub: 'CDC · Kafka · API', icon: 'queue', tone: 'stream', hidden: true, info: { en: 'Moves data out of the sources: change data capture, event streams and scheduled API pulls.' } },
-    { id: 'store', gx: 3.5, gy: 1, label: 'Storage', sub: 'lake + warehouse', icon: 'bucket', tone: 'store', size: 1.2, hidden: true, info: { en: 'Raw copies land in cheap object storage; modeled tables live in the warehouse.' } },
-    { id: 'tr', gx: 5, gy: 1, label: 'Transformation', sub: 'dbt · Spark', icon: 'gear', tone: 'proc', hidden: true, info: { en: 'Cleans, deduplicates, joins and applies business rules.' } },
-    { id: 'dash', gx: 6.6, gy: 0, label: 'Dashboards', sub: 'orders by city', icon: 'chart', tone: 'serve', hidden: true },
-    { id: 'ml', gx: 6.6, gy: 1, label: 'ETA model', sub: 'ML features', icon: 'bot', tone: 'serve', hidden: true },
-    { id: 'rev', gx: 6.6, gy: 2, label: 'CRM', sub: 'reverse ETL', icon: 'users', tone: 'serve', hidden: true },
-    { id: 'ops', gx: 3.5, gy: 2.8, label: 'Undercurrents', sub: 'six: security · data mgmt · DataOps · orchestration · architecture · software eng', icon: 'shield', tone: 'proc', hidden: true, info: { en: 'Six undercurrents run under every stage, not after it.' } }
-  ],
-  edges: [
-    { id: 'e1', from: 'db', to: 'ing', tone: 'write', hidden: true },
-    { id: 'e2', from: 'gps', to: 'ing', tone: 'write', hidden: true },
-    { id: 'e3', from: 'pay', to: 'ing', tone: 'write', hidden: true },
-    { id: 'e4', from: 'ing', to: 'store', tone: 'write', hidden: true },
-    { id: 'e5', from: 'store', to: 'tr', tone: 'write', hidden: true },
-    { id: 'e6', from: 'tr', to: 'dash', tone: 'read', hidden: true },
-    { id: 'e7', from: 'tr', to: 'ml', tone: 'read', hidden: true },
-    { id: 'e8', from: 'tr', to: 'rev', tone: 'read', hidden: true }
-  ],
-  tables: [
-    { id: 'tRaw', dock: 'tr', title: 'raw order event', sub: 'as it arrives', cols: ['field', 'value'], rows: [['order_id', '88231'], ['status', 'delivered'], ['amount', '"74.50"'], ['city', 'riyadh '], ['ts', '2026-11-22T19:04:11Z']], hidden: true },
-    { id: 'tGold', dock: 'br', title: 'gold.daily_orders', sub: 'what the business sees', cols: ['day', 'city', 'orders', 'revenue SAR'], rows: [], hidden: true }
-  ],
+  id: 'de-lifecycle', module: 'foundations', order: 1, icon: 'layers',
+  title: { en: 'What a data engineer does' },
+  level: 'Beginner', minutes: 2, tags: ['lifecycle', 'ingestion', 'serving', 'undercurrents', 'overview'],
   steps: [
-    { title: { en: 'A food delivery app' }, short: { en: 'The app' },
-      say: { en: `Let's take an example you use every week: a food delivery app in Riyadh. Every order produces data: a row in the database, a GPS ping from the driver every few seconds, and a payment. Your job as a data engineer is to turn this raw data into something the business trusts and uses.` },
-      do: [{ focus: ['db', 'gps', 'pay'] }] },
-    { title: { en: 'Generation: the source systems' }, short: { en: 'Generation' },
-      say: { en: `Stage one is generation: the systems that create data. Remember, you don't own them. The app team owns the orders database and can rename a column tomorrow without telling you. So always get to know a source, and its owners, before you pull from it.` },
-      do: [{ state: 'db', s: 'hot' }, { note: 'db', text: { en: 'You read from it. You never control it.' } }] },
-    { title: { en: 'Ingestion: move it out' }, short: { en: 'Ingestion' },
-      say: { en: `Next is ingestion, moving data out of the sources. We read the orders database's changes with CDC, GPS pings stream into Kafka in real time, and we pull payments from the API every hour. This is where you decide: do I need it in seconds, or is every hour enough?` },
-      do: [{ state: 'db', s: '' }, { show: ['ing', 'e1', 'e2', 'e3'] }, { flow: 'e1', label: 'CDC', count: 2 }, { flow: 'e2', label: 'GPS', count: 3, gap: 300, delay: 200 }, { flow: 'e3', label: 'hourly', delay: 500 }, { metric: 'fresh', v: { en: 'seconds to 1 h' } }] },
-    { title: { en: 'Storage: keep the raw truth' }, short: { en: 'Storage' },
-      say: { en: `Storage. Everything lands first as a raw copy in the data lake: cheap, and it handles any size. Look at the raw event: the amount is text and the city has a trailing space. We keep it exactly like that. The golden rule: never edit raw data, because it's what you go back to when something goes wrong.` },
-      do: [{ show: ['store', 'e4', 'tRaw'] }, { flow: 'e4', label: 'land raw', count: 3, gap: 350 }, { focus: ['store', 'tRaw', 'e4'] }] },
-    { title: { en: 'Transformation: make it trustworthy' }, short: { en: 'Transform' },
-      say: { en: `Transformation is where the magic happens. We clean, remove duplicates, join each order to its payment, and build a fact table. This is also where you write the business definition: an order counts as completed only if it was delivered and actually charged.` },
-      do: [{ show: ['tr', 'e5'] }, { flow: 'e5', label: 'clean + join', count: 2 }, { state: 'tr', s: 'hot' }, { label: 'tr', text: 'Transformation', sub: 'completed = delivered AND paid' }] },
-    { title: { en: 'Serving: where your value shows' }, short: { en: 'Serving' },
-      say: { en: `Serving is the last stage, and it's where your value shows. The dashboard shows orders by city, the ETA model learns from real delivery times, and reverse ETL sends customers who stopped ordering to the CRM, so marketing can send them a coupon.` },
-      do: [{ state: 'tr', s: '' }, { show: ['dash', 'ml', 'rev', 'e6', 'e7', 'e8', 'tGold'] }, { flow: 'e6', tone: 'read', count: 2 }, { flow: 'e7', tone: 'read', delay: 300 }, { flow: 'e8', tone: 'read', delay: 600, label: 'churn list' },
-        { rows: 'tGold', set: [['11-22', 'Riyadh', '61,204', '3.9M'], ['11-22', 'Jeddah', '38,770', '2.4M'], ['11-22', 'Dammam', '14,102', '0.9M']], mark: [0, 1, 2] }, { metric: 'trust', v: { en: 'up to date' }, tone: 'ok' }] },
-    { title: { en: 'A very common bad day' }, short: { en: 'It breaks' },
-      say: { en: `Now a situation that happens all the time. The payments team renames a field from amount to total amount. The transformation fails, and the dashboard silently keeps showing yesterday's numbers. That's why we need quality checks and alerts that catch the problem before your manager does.` },
-      do: [{ show: ['dash', 'ml', 'rev', 'e6', 'e7', 'e8'] }, { state: 'pay', s: 'warn' }, { state: 'tr', s: 'err' }, { state: 'dash', s: 'warn' }, { flow: 'e3', label: 'total_amount?', tone: 'err' }, { metric: 'trust', v: { en: 'stale!' }, tone: 'err' },
-        { note: 'tr', text: { en: 'column "amount" not found' } }] },
-    { title: { en: 'The undercurrents' }, short: { en: 'Undercurrents' },
-      say: { en: `Under every stage run the undercurrents. Security, like masking customers' phone numbers. Orchestration, like Airflow running steps in the right order. DataOps, meaning tests, monitoring and alerts. And data management: a catalog and lineage, so anyone knows where a number came from.` },
-      do: [{ state: 'pay', s: '' }, { state: 'tr', s: 'ok' }, { state: 'dash', s: 'ok' }, { metric: 'trust', v: { en: 'monitored' }, tone: 'ok' }, { show: ['ops'] }, { focus: ['ops', 'tr', 'dash'] }] },
-    { title: { en: 'Rule of thumb' }, short: { en: 'Rule' },
-      say: { en: `Think in the full lifecycle: generation, ingestion, storage, transformation, serving. And always start from the end. What question does the business need answered? Then work backwards and build the road to it.` },
-      do: [{ flow: 'e4', count: 2 }, { flow: 'e5', delay: 600 }, { flow: 'e6', tone: 'read', delay: 1200 }] }
+    { title: { en: 'One tap, three pieces of data' }, short: { en: 'One order' } },
+    { title: { en: 'The same trip, every time' }, short: { en: 'The trip' } },
+    { title: { en: 'Copy it out' }, short: { en: 'Ingestion' } },
+    { title: { en: 'Keep the raw copy' }, short: { en: 'Raw copy' } },
+    { title: { en: 'Clean and match' }, short: { en: 'Transform' } },
+    { title: { en: 'People use it' }, short: { en: 'Serving' } },
+    { title: { en: 'A quiet failure' }, short: { en: 'It breaks' } },
+    { title: { en: 'Work under every step' }, short: { en: 'Undercurrents' } },
+    { title: { en: 'Start from the question' }, short: { en: 'The whole line' } }
   ],
   deep: [
     { h: 'The five stages', body: `<table><tr><th>Stage</th><th>Question it answers</th><th>Typical tools</th></tr>
@@ -100,76 +49,23 @@ DE_LESSONS.push({
   interview: 'I think in the data engineering lifecycle: generation, ingestion, storage, transformation and serving, with six undercurrents underneath: security, data management, DataOps, architecture, orchestration and software engineering. I start from the consumer\'s question, keep raw data immutable, and add checks so source changes are caught before they reach a dashboard.'
 });
 
-/* ============ 2. OLTP vs OLAP ============ */
+/* ============ OLTP vs OLAP ============ */
 DE_LESSONS.push({
-  id: 'oltp-olap', module: 'foundations', order: 2, icon: 'db', view: 'iso',
-  title: { en: 'OLTP vs OLAP' },
-  level: 'Beginner', minutes: 6, tags: ['transactions', 'warehouse', 'analytics', 'postgres', 'snowflake', 'bigquery', 'clickhouse'],
-  metrics: [
-    { id: 'wl', label: { en: 'Workload' }, v: '—' },
-    { id: 'rows', label: { en: 'Rows per query' }, v: '—' },
-    { id: 'lat', label: { en: 'Latency' }, v: '—' },
-    { id: 'risk', label: { en: 'Risk to checkout' }, v: '—' }
-  ],
-  nodes: [
-    { id: 'users', gx: 0, gy: 1, label: 'Customers', sub: '3,000 orders/min', icon: 'users', tone: 'user' },
-    { id: 'api', gx: 1.6, gy: 1, label: 'Order API', sub: 'checkout', icon: 'api', tone: 'src' },
-    { id: 'pg', gx: 3.2, gy: 1, label: 'Postgres', sub: 'OLTP · row store', icon: 'db', tone: 'store', size: 1.1, info: { en: 'Optimized for many small, safe reads and writes of single rows.' } },
-    { id: 'etl', gx: 3.2, gy: 2.6, label: 'Incremental load', sub: 'every 15 min', icon: 'gear', tone: 'proc', hidden: true },
-    { id: 'wh', gx: 4.8, gy: 2.6, label: 'Warehouse', sub: 'OLAP · columns', icon: 'layers', tone: 'serve', size: 1.15, hidden: true, info: { en: 'Optimized for scanning and aggregating huge numbers of rows.' } },
-    { id: 'bi', gx: 6.4, gy: 2.6, label: 'Finance', sub: 'monthly revenue', icon: 'chart', tone: 'user', hidden: true }
-  ],
-  edges: [
-    { id: 'e1', from: 'users', to: 'api', tone: 'write' },
-    { id: 'e2', from: 'api', to: 'pg', tone: 'write' },
-    { id: 'e3', from: 'pg', to: 'etl', tone: 'write', hidden: true },
-    { id: 'e4', from: 'etl', to: 'wh', tone: 'write', hidden: true },
-    { id: 'e5', from: 'wh', to: 'bi', tone: 'read', hidden: true },
-    { id: 'eX', from: 'api', to: 'wh', tone: 'write', route: 'direct', dashed: true, hidden: true }
-  ],
-  tables: [
-    { id: 'tO', dock: 'tr', title: 'orders', sub: '1 row = 1 order', cols: ['id', 'customer', 'status', 'SAR'], rows: [['88231', 'C-17', 'paid', '74.50'], ['88232', 'C-04', 'paid', '52.00']] },
-    { id: 'tA', dock: 'br', title: 'revenue_by_month', sub: '3 years', cols: ['month', 'revenue SAR'], rows: [], empty: '…', hidden: true }
-  ],
+  id: 'oltp-olap', module: 'foundations', order: 2, icon: 'db',
+  title: { en: 'App database vs analytics database (OLTP vs OLAP)' },
+  level: 'Beginner', minutes: 2, tags: ['transactions', 'warehouse', 'analytics', 'postgres', 'snowflake', 'bigquery', 'clickhouse'],
   steps: [
-    { title: { en: 'Two very different jobs' }, short: { en: 'Two jobs' },
-      say: { en: `Every company's databases do two very different jobs. One keeps the business running minute by minute: taking orders. The other helps the business understand itself: reports and analysis. Let's see why they end up on different systems.` },
-      do: [{ focus: ['users', 'api', 'pg', 'e1', 'e2', 'tO'] }] },
-    { title: { en: 'OLTP: many tiny writes' }, short: { en: 'OLTP' },
-      say: { en: `OLTP means Online Transaction Processing. At dinner time, three thousand customers check out every minute. Each request touches one or two rows: insert this order, update that status. It must finish in a few milliseconds and must never be lost.` },
-      do: [{ flow: 'e1', label: 'checkout', count: 3, gap: 300 }, { flow: 'e2', label: 'INSERT', count: 3, gap: 300, delay: 700 },
-        { rows: 'tO', set: [['88231', 'C-17', 'paid', '74.50'], ['88232', 'C-04', 'paid', '52.00'], { c: ['88233', 'C-22', 'new', '118.00'], t: 'new' }], mark: [2] },
-        { metric: 'wl', v: 'OLTP' }, { metric: 'rows', v: '1' }, { metric: 'lat', v: '3 ms', tone: 'ok' }, { metric: 'risk', v: { en: 'low' }, tone: 'ok' }] },
-    { title: { en: 'Row storage and ACID' }, short: { en: 'Row store' },
-      say: { en: `Postgres stores each row together on disk, so reading or writing one whole order is a single quick lookup. ACID transactions guarantee the order and its payment are saved together, or not at all. And the schema is normalized, so each fact lives in exactly one place.` },
-      do: [{ focus: ['pg', 'tO'] }, { note: 'pg', text: { en: 'whole row together → fast single-order reads and writes' } },
-        { rows: 'tO', set: [['88231', 'C-17', 'paid', '74.50'], { c: ['88232', 'C-04', 'delivered', '52.00'], t: 'hot' }, ['88233', 'C-22', 'new', '118.00']], mark: [1] }] },
-    { title: { en: 'Then finance asks a question' }, short: { en: 'The question' },
-      say: { en: `Now finance asks: what was revenue per month over the last three years? That question touches about fifty million orders, but only two columns: the date and the amount.` },
-      do: [{ show: ['tA'] }, { focus: ['tA'] }, { metric: 'rows', v: { en: '50M orders · 2 columns' }, tone: 'warn' }] },
-    { title: { en: 'Why not ask Postgres directly?' }, short: { en: 'Scan pain' },
-      say: { en: `Running that on the production database is dangerous. A row store must read every column of every row just to use two. The scan competes with live checkouts, and at dinner time the app slows down for everyone. This is exactly why we separate the workloads.` },
-      do: [{ flow: 'e2', label: 'FULL SCAN 50M', tone: 'err', reverse: true, dur: 2400 }, { state: 'pg', s: 'err' },
-        { metric: 'rows', v: '50,000,000', tone: 'err' }, { metric: 'lat', v: '95 s', tone: 'err' }, { metric: 'risk', v: { en: 'checkout slows' }, tone: 'err' }] },
-    { title: { en: 'Copy into a warehouse' }, short: { en: 'Load OLAP' },
-      say: { en: `So we copy new rows out every fifteen minutes into a warehouse built for analytics, like Snowflake, BigQuery or ClickHouse. This is OLAP: Online Analytical Processing. The app database goes back to serving customers.` },
-      do: [{ show: ['etl', 'wh', 'e3', 'e4'] }, { flow: 'e3', label: 'new rows', count: 2 }, { flow: 'e4', label: 'load', count: 2, delay: 1100 }, { metric: 'risk', v: { en: 'none' }, tone: 'ok' }, { metric: 'wl', v: 'OLTP + OLAP' }] },
-    { title: { en: 'Columns answer in a second' }, short: { en: 'Fast read' },
-      say: { en: `The warehouse stores data by column, compresses it and scans in parallel on many machines. It reads only date and amount, so three years of revenue comes back in about a second, without touching production.` },
-      do: [{ show: ['bi', 'e5'] }, { flow: 'e5', label: 'SUM(amount)', tone: 'read', count: 2 }, { state: 'wh', s: 'ok' },
-        { rows: 'tA', set: [['2026-08', '41.2M'], ['2026-09', '44.0M'], ['2026-10', '49.1M'], ['2026-11', '52.6M']], mark: [0, 1, 2, 3] },
-        { metric: 'wl', v: 'OLAP' }, { metric: 'rows', v: { en: '50M · 2 cols' }, tone: 'ok' }, { metric: 'lat', v: '1.1 s', tone: 'ok' }] },
-    { title: { en: 'The warehouse can\'t take orders' }, short: { en: 'Flip side' },
-      say: { en: `Then why not send checkout straight to the warehouse too? Each single insert there takes about half a second, and thousands a minute would queue up. Warehouses are built to load big batches, not one order at a time.` },
-      do: [{ show: ['eX'] }, { focus: ['api', 'wh', 'eX'] }, { flow: 'eX', label: 'INSERT 1 order', tone: 'err', count: 3, gap: 250 }, { state: 'wh', s: 'warn' },
-        { metric: 'wl', v: { en: 'OLTP on a warehouse' }, tone: 'err' }, { metric: 'rows', v: '1' }, { metric: 'lat', v: { en: 'about 0.5 s per insert' }, tone: 'err' }, { metric: 'risk', v: { en: 'checkout queues' }, tone: 'err' }] },
-    { title: { en: 'The third shape: time-series' }, short: { en: 'Time-series' },
-      say: { en: `There's a third shape worth knowing: time-series. The driver GPS pings are append-only and stamped with a time, and almost every query asks about a time range, like the last ten minutes. Engines like ClickHouse or TimescaleDB partition and sort by time for that.` },
-      do: [{ hide: ['eX'] }, { state: 'wh', s: 'ok' }, { focus: ['wh'] }, { label: 'wh', text: 'Warehouse', sub: 'GPS pings: partitioned by time' },
-        { metric: 'wl', v: 'time-series' }, { metric: 'rows', v: { en: 'last 10 min' } }, { metric: 'lat', v: '—' }, { metric: 'risk', v: { en: 'none' }, tone: 'ok' }] },
-    { title: { en: 'Rule of thumb' }, short: { en: 'Rule' },
-      say: { en: `Know your workload first. Many small writes: OLTP, a row store. Few huge reads: OLAP, a column store. Append-only by time: time-series. Normalize where you write, denormalize where you read, and never run heavy analytics on production.` },
-      do: [{ state: 'pg', s: 'ok' }, { flow: 'e2', count: 2 }, { flow: 'e5', tone: 'read', delay: 500 }] }
+    { title: { en: 'Checkout gets slow' }, short: { en: 'The problem' } },
+    { title: { en: 'One checkout, small and fast' }, short: { en: 'A checkout' } },
+    { title: { en: 'OLTP: many tiny writes' }, short: { en: 'OLTP' } },
+    { title: { en: 'The report reads a lot' }, short: { en: 'A report' } },
+    { title: { en: 'OLAP: one huge read' }, short: { en: 'OLAP' } },
+    { title: { en: 'One database, one line' }, short: { en: 'The clash' } },
+    { title: { en: 'A place of its own' }, short: { en: 'The fix' } },
+    { title: { en: 'Only two columns' }, short: { en: 'Fast report' } },
+    { title: { en: 'Why not only the warehouse?' }, short: { en: 'Flip side' } },
+    { title: { en: 'What does the work look like?' }, short: { en: 'Which one' } },
+    { title: { en: 'Connect them with a pipeline' }, short: { en: 'Both' } }
   ],
   deep: [
     { h: 'Side by side', body: `<table><tr><th></th><th>OLTP</th><th>OLAP</th></tr>
@@ -207,92 +103,24 @@ DE_LESSONS.push({
   interview: 'OLTP handles many small, fast, correct writes on a normalized row store; OLAP handles few huge reads on a denormalized, compressed column store. I keep them separate so analytics never slows the product, and load the warehouse incrementally or with CDC.'
 });
 
-/* ============ 3. Row vs columnar storage ============ */
+/* ============ Row vs columnar storage ============ */
 DE_LESSONS.push({
-  id: 'row-vs-column', module: 'foundations', order: 3, icon: 'table', view: 'iso',
-  title: { en: 'Row vs columnar storage' },
-  level: 'Beginner', minutes: 7, tags: ['parquet', 'compression', 'encoding', 'columnar'],
-  metrics: [
-    { id: 'bytes', label: { en: 'Bytes read' }, v: '—' },
-    { id: 'size', label: { en: 'Size on disk' }, v: '—' },
-    { id: 'time', label: { en: 'Query time' }, v: '—' }
-  ],
-  nodes: [
-    { id: 'app', gx: 0, gy: 0, label: 'Checkout app', sub: 'one order at a time', icon: 'app', tone: 'src', size: 1.05 },
-    { id: 'q', gx: 3, gy: 0, label: 'Finance query', sub: "SUM(amount) WHERE city='Riyadh'", icon: 'search', tone: 'user', size: 1.05 },
-    { id: 'row', gx: 0, gy: 1.8, label: 'Row store', sub: 'Postgres pages', icon: 'db', tone: 'store', size: 1.1 },
-    { id: 'col', gx: 3, gy: 1.8, label: 'Column store', sub: 'Parquet files', icon: 'layers', tone: 'serve', size: 1.1 }
-  ],
-  edges: [
-    { id: 'eW', from: 'app', to: 'row', tone: 'write' },
-    { id: 'eR', from: 'q', to: 'row', tone: 'read', route: 'direct' },
-    { id: 'eC', from: 'q', to: 'col', tone: 'read' },
-    { id: 'eW2', from: 'app', to: 'col', tone: 'write', route: 'direct', hidden: true },
-    { id: 'eCopy', from: 'row', to: 'col', tone: 'write', dashed: true, label: 'copy changes', hidden: true }
-  ],
-  tables: [
-    { id: 'tR', dock: 'tr', w: 380, title: 'row layout', sub: 'pages hold whole rows', cols: ['page', 'id | customer | city | SAR | notes'],
-      rows: [['p1', '1 | Sara | Riyadh | 74 | "no onions"'], ['p1', '2 | Omar | Jeddah | 52 | "ring bell"'], ['p2', '3 | Lina | Riyadh | 118 | ""'], ['p2', '4 | Fahad | Dammam | 39 | "gate 3"'], ['p3', '5 | Noura | Riyadh | 66 | "call me"']] },
-    { id: 'tC', dock: 'br', w: 380, title: 'column layout', sub: 'one file per column', cols: ['column', 'values'],
-      rows: [['id', '1, 2, 3, 4, 5'], ['customer', 'Sara, Omar, Lina, Fahad, Noura'], ['city', 'Riyadh, Jeddah, Riyadh, Dammam, Riyadh'], ['SAR', '74, 52, 118, 39, 66'], ['notes', '"no onions", "ring bell", …']] },
-    { id: 'tB', dock: 'tr', w: 380, title: 'amount column, by row group', sub: 'the real table: 3 million orders', cols: ['group', 'orders', 'min', 'max', 'amount > 1000?'], hidden: true,
-      rows: [['1', '1 million', '12', '300', '—'], ['2', '1 million', '8', '600', '—'], ['3', '1 million', '25', '4,200', '—']] },
-    { id: 'tP', dock: 'tr', w: 380, title: 'inside orders.parquet', sub: '3 million orders', cols: ['part', 'holds'], hidden: true,
-      rows: [['PAR1', 'magic bytes: start of file'], ['row group 1', '1 million orders'], ['  column chunk: city', 'pages of dictionary-encoded values'], ['  column chunk: SAR', 'pages of numbers'], ['row groups 2, 3', 'same shape'], ['footer', 'schema + min/max per row group, written last'], ['PAR1', 'magic bytes: end of file']] }
-  ],
+  id: 'row-vs-column', module: 'foundations', order: 3, icon: 'table',
+  title: { en: 'Saving by row vs by column' },
+  level: 'Beginner', minutes: 3, tags: ['parquet', 'compression', 'encoding', 'columnar'],
   steps: [
-    { title: { en: 'Two teams, one table' }, short: { en: 'The job' },
-      say: { en: `One orders table serves two teams. Checkout saves one order at a time, and that's instant. Every morning finance asks for Riyadh's total sales, and the same database takes thirty eight seconds to answer.` },
-      do: [{ focus: ['app', 'q'] }, { flow: 'eW', label: 'INSERT 1 order', tone: 'write', count: 2 }, { flow: 'eR', label: 'scan every page', tone: 'err', count: 3, gap: 300 },
-        { state: 'row', s: 'warn' }, { metric: 'time', v: '38 s', tone: 'err' }] },
-    { title: { en: 'Same orders, two layouts' }, short: { en: 'Layouts' },
-      say: { en: `The same five orders can sit on disk two ways. A row store keeps each order whole, all five fields side by side on one page. A column store puts each column in its own file.` },
-      do: [{ focus: ['tR', 'tC'] },
-        { rows: 'tR', set: [{ c: ['p1', '1 | Sara | Riyadh | 74 | "no onions"'], t: 'hot' }, ['p1', '2 | Omar | Jeddah | 52 | "ring bell"'], ['p2', '3 | Lina | Riyadh | 118 | ""'], ['p2', '4 | Fahad | Dammam | 39 | "gate 3"'], ['p3', '5 | Noura | Riyadh | 66 | "call me"']], mark: [0] },
-        { rows: 'tC', set: [['id', '1, 2, 3, 4, 5'], ['customer', 'Sara, Omar, Lina, Fahad, Noura'], { c: ['city', 'Riyadh, Jeddah, Riyadh, Dammam, Riyadh'], t: 'hot' }, ['SAR', '74, 52, 118, 39, 66'], ['notes', '"no onions", "ring bell", …']], mark: [2] }] },
-    { title: { en: 'Finance needs two columns' }, short: { en: 'The query' },
-      say: { en: `Finance only needs two of the five columns, city and amount. Customer names and delivery notes like no onions play no part. Notes is free text, the widest column by far.` },
-      do: [{ focus: ['q'] }, { label: 'q', text: 'Finance query', sub: 'needs 2 of 5 columns: city, SAR' },
-        { rows: 'tR', set: [['p1', '1 | Sara | Riyadh | 74 | "no onions"'], ['p1', '2 | Omar | Jeddah | 52 | "ring bell"'], ['p2', '3 | Lina | Riyadh | 118 | ""'], ['p2', '4 | Fahad | Dammam | 39 | "gate 3"'], ['p3', '5 | Noura | Riyadh | 66 | "call me"']] },
-        { rows: 'tC', set: [{ c: ['id', '1, 2, 3, 4, 5'], t: 'old' }, { c: ['customer', 'Sara, Omar, Lina, Fahad, Noura'], t: 'old' }, { c: ['city', 'Riyadh, Jeddah, Riyadh, Dammam, Riyadh'], t: 'hot' }, { c: ['SAR', '74, 52, 118, 39, 66'], t: 'hot' }, { c: ['notes', '"no onions", "ring bell", …'], t: 'old' }], mark: [2, 3] }] },
-    { title: { en: 'Row store reads everything' }, short: { en: 'Reads all' },
-      say: { en: `The row store can't read half a row. To get city and amount it loads every page, including names and long notes it will throw away. On a real table with forty columns, most of what it reads is wasted.` },
-      do: [{ flow: 'eR', label: 'read all pages', tone: 'err', count: 3, gap: 300 }, { state: 'row', s: 'warn' },
-        { rows: 'tR', set: [{ c: ['p1', '1 | Sara | Riyadh | 74 | "no onions"'], t: 'read' }, { c: ['p1', '2 | Omar | Jeddah | 52 | "ring bell"'], t: 'read' }, { c: ['p2', '3 | Lina | Riyadh | 118 | ""'], t: 'read' }, { c: ['p2', '4 | Fahad | Dammam | 39 | "gate 3"'], t: 'read' }, { c: ['p3', '5 | Noura | Riyadh | 66 | "call me"'], t: 'read' }], mark: [0, 1, 2, 3, 4] },
-        { metric: 'bytes', v: '100%', tone: 'err' }, { metric: 'time', v: '38 s', tone: 'err' }] },
-    { title: { en: 'Column store opens two files' }, short: { en: 'Reads 2' },
-      say: { en: `The column store opens only the city file and the amount file. Names and notes are never touched. On wide tables that alone cuts the bytes read by ninety percent or more.` },
-      do: [{ flow: 'eC', label: 'city + amount', tone: 'read', count: 2 }, { state: 'col', s: 'ok' },
-        { rows: 'tC', set: [{ c: ['id', '1, 2, 3, 4, 5'], t: 'old' }, { c: ['customer', 'Sara, Omar, Lina, Fahad, Noura'], t: 'old' }, { c: ['city', 'Riyadh, Jeddah, Riyadh, Dammam, Riyadh'], t: 'read' }, { c: ['SAR', '74, 52, 118, 39, 66'], t: 'read' }, { c: ['notes', '"no onions", "ring bell", …'], t: 'old' }], mark: [2, 3] },
-        { metric: 'bytes', v: '~6%', tone: 'ok' }, { metric: 'time', v: '0.7 s', tone: 'ok' }] },
-    { title: { en: 'Similar values compress well' }, short: { en: 'Compression' },
-      say: { en: `Values in one column look alike, so they compress very well. The city column uses dictionary encoding: store Riyadh once as the number zero, then keep small numbers. If the data is sorted, run-length encoding can store Riyadh times three, instead of three copies.` },
-      do: [{ focus: ['tC', 'col'] }, { rows: 'tC', set: [['id', 'delta: 1,+1,+1,+1,+1'], ['customer', 'Sara, Omar, Lina, Fahad, Noura'], { c: ['city', '{0:Riyadh,1:Jeddah,2:Dammam} 0,1,0,2,0'], t: 'hot' }, ['SAR', '74, 52, 118, 39, 66'], ['notes', 'zstd compressed']], mark: [0, 2, 4] },
-        { metric: 'size', v: { en: '÷6 smaller' }, tone: 'ok' }] },
-    { title: { en: 'A Parquet file: row groups, chunks, pages, footer' }, short: { en: 'Anatomy' },
-      say: { en: `Open a Parquet file and it has a shape. Rows are cut into row groups, each holding one chunk per column, split into pages. The footer, with every group's statistics, is written last, and readers open it first.` },
-      do: [{ hide: ['tR', 'tC'] }, { show: ['tP'] }, { focus: ['tP', 'col'] }, { label: 'col', text: 'Column store', sub: 'orders.parquet: 3 row groups' },
-        { rows: 'tP', set: [['PAR1', 'magic bytes: start of file'], { c: ['row group 1', '1 million orders'], t: 'hot' }, { c: ['  column chunk: city', 'pages of dictionary-encoded values'], t: 'read' }, { c: ['  column chunk: SAR', 'pages of numbers'], t: 'read' }, ['row groups 2, 3', 'same shape'], { c: ['footer', 'schema + min/max per row group, written last'], t: 'new' }, ['PAR1', 'magic bytes: end of file']], mark: [1, 5] }] },
-    { title: { en: 'Min and max let it skip row groups' }, short: { en: 'Skipping' },
-      say: { en: `Each row group holds a million orders, and the footer records its smallest and largest amount. Finance now wants orders above a thousand. Groups one and two max out at three hundred and six hundred, so they're skipped.` },
-      do: [{ hide: ['tR', 'tP', 'tC'] }, { show: ['tB'] }, { label: 'q', text: 'Finance query', sub: 'WHERE amount > 1000' }, { focus: ['tB', 'col'] },
-        { rows: 'tB', set: [{ c: ['1', '1 million', '12', '300', 'no: skip'], t: 'del' }, { c: ['2', '1 million', '8', '600', 'no: skip'], t: 'del' }, { c: ['3', '1 million', '25', '4,200', 'maybe: read'], t: 'read' }], mark: [0, 1] },
-        { flow: 'eC', label: 'reads group 3 only', tone: 'read', count: 1 }, { label: 'col', text: 'Column store', sub: 'opens 1 of 3 row groups' }] },
-    { title: { en: 'Saving one order favors rows' }, short: { en: 'Flip side' },
-      say: { en: `Flip the job. Checkout saves one new order. The row store adds it to one page. The column store must append to all five column files for that one order, so warehouses load new rows in batches.` },
-      do: [{ hide: ['tB', 'eR'] }, { show: ['tR', 'tC', 'eW2'] }, { label: 'q', text: 'Finance query', sub: "SUM(amount) WHERE city='Riyadh'" }, { focus: ['app', 'row', 'col'] },
-        { flow: 'eW', label: 'INSERT 1 order', tone: 'write', count: 1 }, { label: 'row', text: 'Row store', sub: '1 order → 1 page' }, { state: 'row', s: 'ok' },
-        { flow: 'eW2', label: 'INSERT 1 order', tone: 'err', count: 3, gap: 200 }, { label: 'col', text: 'Column store', sub: '1 order → 5 files' }, { state: 'col', s: 'warn' },
-        { rows: 'tR', set: [{ c: ['p1–p2', 'orders 1 to 4, untouched'], t: 'old' }, ['p3', '5 | Noura | Riyadh | 66 | "call me"'], { c: ['p3', '6 | Huda | Jeddah | 45 | "extra sauce"'], t: 'new' }], mark: [2] },
-        { rows: 'tC', set: [{ c: ['id', '…, 5, 6'], t: 'new' }, { c: ['customer', '…, Noura, Huda'], t: 'new' }, { c: ['city', '…, Riyadh, Jeddah'], t: 'new' }, { c: ['SAR', '…, 66, 45'], t: 'new' }, { c: ['notes', '…, "call me", "extra sauce"'], t: 'new' }], mark: [0, 1, 2, 3, 4] },
-        { metric: 'bytes', v: '—' }, { metric: 'time', v: '—' }] },
-    { title: { en: 'Real teams run both' }, short: { en: 'Both' },
-      say: { en: `Real companies run both. Orders, payments and logins live in a row store like Postgres, read and written one record at a time. A pipeline copies changes into BigQuery or Snowflake, where finance scans millions of rows.` },
-      do: [{ show: ['eCopy'] }, { state: 'row', s: 'ok' }, { state: 'col', s: 'ok' }, { label: 'row', text: 'Row store', sub: 'Postgres, MySQL: the app' },
-        { label: 'col', text: 'Column store', sub: 'BigQuery, Snowflake, Parquet: analytics' }, { flow: 'eCopy', label: 'copy changes', tone: 'write', count: 2 }, { focus: ['row', 'col'] }] },
-    { title: { en: 'Ask who reads the table' }, short: { en: 'Rule' },
-      say: { en: `For every new table we ask who reads it, and how. Lookups by key go to the row store. Scans over a few columns go to Parquet, sorted by the column we filter on most, and we never select star.` },
-      do: [{ focus: ['q', 'col'] }, { label: 'q', text: 'Finance query', sub: 'SELECT city, SUM(amount)' }, { flow: 'eC', label: 'city + amount', tone: 'read', count: 2 }] }
+    { title: { en: 'Two million orders' }, short: { en: 'The problem' } },
+    { title: { en: 'One order, one row' }, short: { en: 'One row' } },
+    { title: { en: 'Row store: order after order' }, short: { en: 'Row store' } },
+    { title: { en: 'One question reads everything' }, short: { en: 'Reads all' } },
+    { title: { en: 'Column store: column by column' }, short: { en: 'Column store' } },
+    { title: { en: 'How much did Riyadh sell?' }, short: { en: 'Reads two' } },
+    { title: { en: 'About a hundred times less' }, short: { en: 'Skips the rest' } },
+    { title: { en: 'Columns for everything?' }, short: { en: 'Flip side' } },
+    { title: { en: 'OLTP: one order at a time' }, short: { en: 'OLTP' } },
+    { title: { en: 'OLAP: one big question' }, short: { en: 'OLAP' } },
+    { title: { en: 'A pipeline in between' }, short: { en: 'Pipeline' } },
+    { title: { en: 'You build the middle' }, short: { en: 'Remember' } }
   ],
   deep: [
     { h: 'File formats', body: `<table><tr><th>Format</th><th>Layout</th><th>Use it for</th></tr><tr><td>CSV / JSON</td><td>Row, text</td><td>Exchanging small files; untyped and slow to scan.</td></tr><tr><td>Avro</td><td>Row, binary + schema</td><td>Kafka messages, row-by-row writes, schema evolution.</td></tr><tr><td>Parquet</td><td>Columnar, binary</td><td>The default for lakes and analytics.</td></tr><tr><td>ORC</td><td>Columnar, binary</td><td>Similar to Parquet; older Hive setups.</td></tr></table>` },
@@ -302,7 +130,7 @@ DE_LESSONS.push({
  │   ├─ column chunk: city    (dictionary encoded)
  │   └─ column chunk: amount  (min=3  max=9,800)
  ├─ row group 2 …
- └─ footer: schema + statistics</code></pre><p>Readers check the footer first, then skip row groups and columns they don't need. Skipping only works when values are clustered: if orders above 1,000 SAR are spread across every row group, every group's max is above 1,000 and nothing is skipped. That's why we sort (or cluster) by the column we filter on most before writing.</p>
+ └─ footer: schema + statistics</code></pre><p>Readers check the footer first, then skip row groups and columns they don't need. Skipping only works when values are clustered: if orders above $300 are spread across every row group, every group's max is above $300 and nothing is skipped. That's why we sort (or cluster) by the column we filter on most before writing.</p>
       <p>The footer is written after the data so a writer can stream the file in one pass, which is also why you can't append to a closed Parquet file. After min/max, readers can skip further with the optional page index (per-page min/max) and bloom filters (good for "is this id here?" on high-cardinality columns).</p>` },
     { h: 'Encodings and codecs', body: `<table><tr><th>Encoding</th><th>Best for</th></tr>
       <tr><td>PLAIN</td><td>The fallback: values one after another</td></tr>
@@ -339,78 +167,21 @@ DE_LESSONS.push({
   interview: 'Row stores keep each record together, so one-record reads and writes by key are cheap: that is OLTP, the app. Column stores read only the needed columns, compress similar values, and skip row groups using min/max statistics: that is analytics. Single-row updates are expensive in a column store, so companies keep the app on Postgres and copy data into a columnar warehouse.'
 });
 
-/* ============ 4. Normalization ============ */
+/* ============ Normalization ============ */
 DE_LESSONS.push({
-  id: 'normalization', module: 'foundations', order: 4, icon: 'key', view: 'iso',
-  title: { en: 'Normalization (1NF → BCNF)' },
-  level: 'Beginner', minutes: 8, tags: ['1nf', '2nf', '3nf', 'bcnf', 'functional dependency', 'anomaly', 'keys', 'denormalization'],
-  metrics: [
-    { id: 'copies', label: { en: 'Copies of the phone' }, v: '—' },
-    { id: 'upd', label: { en: 'Rows to update' }, v: '—' },
-    { id: 'cons', label: { en: 'Consistent?' }, v: '—' }
-  ],
-  nodes: [
-    { id: 'cust', gx: 0, gy: 1, label: 'Customer', sub: 'changes phone', icon: 'user', tone: 'user' },
-    { id: 'flat', gx: 1.8, gy: 1, label: 'orders (flat)', sub: 'everything in one table', icon: 'table', tone: 'store', size: 1.1 },
-    { id: 'driver', gx: 1.8, gy: 2.6, label: 'Driver app', sub: 'calls the customer', icon: 'app', tone: 'src' },
-    { id: 'tCust', gx: 3.8, gy: 0, label: 'customers', sub: 'PK customer_id', icon: 'table', tone: 'serve', hidden: true },
-    { id: 'tOrd', gx: 3.8, gy: 1, label: 'orders', sub: 'FK customer_id', icon: 'table', tone: 'serve', hidden: true },
-    { id: 'tItems', gx: 3.8, gy: 2, label: 'order_items', sub: 'PK (order, item)', icon: 'table', tone: 'serve', hidden: true },
-    { id: 'tMenu', gx: 5.6, gy: 2, label: 'menu', sub: 'PK item_id · name, price', icon: 'table', tone: 'serve', hidden: true }
-  ],
-  edges: [
-    { id: 'e1', from: 'cust', to: 'flat', tone: 'write' },
-    { id: 'e2', from: 'flat', to: 'driver', tone: 'read' },
-    { id: 'eC', from: 'tOrd', to: 'tCust', tone: 'muted', dashed: true, hidden: true },
-    { id: 'eI', from: 'tItems', to: 'tOrd', tone: 'muted', dashed: true, hidden: true },
-    { id: 'eM', from: 'tItems', to: 'tMenu', tone: 'muted', dashed: true, hidden: true }
-  ],
-  tables: [
-    { id: 'tF', dock: 'tr', w: 470, title: 'orders (one flat table)', cols: ['order', 'customer', 'phone', 'items'],
-      rows: [['101', 'Sara', '050 111 2233', '2× shawarma, 1× pepsi'], ['102', 'Sara', '050 111 2233', '1× burger'], ['103', 'Omar', '055 900 1100', '1× kabsa'], ['104', 'Sara', '050 111 2233', '3× falafel']] },
-    { id: 'tN', dock: 'br', w: 360, title: 'customers', sub: 'after 3NF', cols: ['customer_id', 'name', 'phone'], rows: [['C1', 'Sara', '050 111 2233'], ['C2', 'Omar', '055 900 1100']], hidden: true },
-    { id: 'tI', dock: 'br', w: 360, title: 'order_items', sub: 'one row per item', cols: ['order', 'item', 'qty'], rows: [['101', 'shawarma', '2'], ['101', 'pepsi', '1'], ['102', 'burger', '1']], hidden: true },
-    { id: 'tZ', dock: 'br', w: 400, title: 'driver_zones', sub: 'each dispatcher runs one zone', cols: ['driver', 'zone', 'dispatcher'], hidden: true,
-      rows: [['Ali', 'North', 'Khalid'], ['Saad', 'North', 'Khalid'], ['Ali', 'East', 'Majed'], ['Turki', 'East', 'Majed']] }
-  ],
+  id: 'normalization', module: 'foundations', order: 5, icon: 'key',
+  title: { en: 'Save each fact once (normalization)' },
+  level: 'Beginner', minutes: 2, tags: ['1nf', '2nf', '3nf', 'bcnf', 'functional dependency', 'anomaly', 'keys', 'denormalization'],
   steps: [
-    { title: { en: 'A spreadsheet-style table' }, short: { en: 'Flat table' },
-      say: { en: `Many systems start like this: one big table with everything in it. Each order repeats the customer's name and phone number, and the items are crammed into one cell as a list. It looks convenient. Watch what happens.` },
-      do: [{ focus: ['flat', 'tF'] }, { metric: 'copies', v: '3', tone: 'warn' }] },
-    { title: { en: 'Update anomaly' }, short: { en: 'Update' },
-      say: { en: `Sara changes her phone number. It's stored three times, so three rows must change. One update is missed. Tonight a driver calls the old number, can't reach her, and the food goes cold. This is an update anomaly, and it happens in real apps.` },
-      do: [{ flow: 'e1', label: 'new phone' }, { flow: 'e2', label: 'calls old number', tone: 'err', delay: 1200 }, { state: 'driver', s: 'err' },
-        { rows: 'tF', set: [{ c: ['101', 'Sara', '053 777 4455', '2× shawarma, 1× pepsi'], t: 'hot' }, { c: ['102', 'Sara', '053 777 4455', '1× burger'], t: 'hot' }, ['103', 'Omar', '055 900 1100', '1× kabsa'], { c: ['104', 'Sara', '050 111 2233', '3× falafel'], t: 'bad' }], mark: [0, 1, 3] },
-        { metric: 'upd', v: '3', tone: 'warn' }, { metric: 'cons', v: { en: 'NO' }, tone: 'err' }] },
-    { title: { en: 'Insert and delete anomalies' }, short: { en: 'Insert/delete' },
-      say: { en: `Two more problems. You can't save a new customer until they order, because every row is an order. That's an insert anomaly. And if Omar's only order is deleted, you lose his phone number completely. That's a delete anomaly.` },
-      do: [{ state: 'driver', s: '' }, { rows: 'tF', set: [['101', 'Sara', '050 111 2233', '2× shawarma, 1× pepsi'], ['102', 'Sara', '050 111 2233', '1× burger'], { c: ['103', 'Omar', '055 900 1100', '1× kabsa'], t: 'del' }, ['104', 'Sara', '050 111 2233', '3× falafel']], mark: [2] }, { metric: 'cons', v: { en: 'facts lost' }, tone: 'err' }] },
-    { title: { en: '1NF: one value per cell' }, short: { en: '1NF' },
-      say: { en: `First normal form: every cell holds one value, and every row is unique. "Two shawarma, one pepsi" breaks it. You can't even answer how many pepsis we sold. So order lines move to their own table, one row per item.` },
-      do: [{ show: ['tItems', 'eI'] }, { focus: ['tItems', 'flat', 'tF', 'tI'] }, { show: ['tI'] }] },
-    { title: { en: '2NF: depend on the whole key' }, short: { en: '2NF' },
-      say: { en: `Second normal form is about composite keys. In order items, the key is order plus item. The item's name and menu price depend only on the item, not on the order, so they belong in a menu table.` },
-      do: [{ focus: ['tItems', 'tMenu', 'tI'] }, { show: ['tMenu', 'eM'] },
-        { rows: 'tI', set: [{ c: ['101', 'item 7', '2'], t: 'hot' }, { c: ['101', 'item 3', '1'], t: 'hot' }, { c: ['102', 'item 9', '1'], t: 'hot' }], mark: [0, 1, 2] },
-        { label: 'tMenu', text: 'menu', sub: 'item 7 = shawarma, 18 SAR' }] },
-    { title: { en: '3NF: nothing but the key' }, short: { en: '3NF' },
-      say: { en: `Third normal form: a non-key column must not depend on another non-key column. The phone describes the customer, not the order. So customer details move to a customers table, and orders keep only a customer id that points to it.` },
-      do: [{ show: ['tCust', 'tOrd', 'eC', 'tN', 'tItems', 'eI'] }, { focus: ['tCust', 'tOrd', 'tItems', 'eC', 'eI', 'tN'] }, { metric: 'copies', v: '1', tone: 'ok' }, { hide: ['tI'] }] },
-    { title: { en: 'BCNF: every column that decides another is a key' }, short: { en: 'BCNF' },
-      say: { en: `One trap survives third normal form. Each dispatcher runs one zone, so dispatcher decides zone, but it isn't a key. Boyce Codd normal form requires every deciding column to be a key, so dispatchers move to their own table.` },
-      do: [{ hide: ['tN', 'tF'] }, { show: ['tZ'] }, { focus: ['tZ'] },
-        { rows: 'tZ', set: [{ c: ['Ali', 'North', 'Khalid'], t: 'hot' }, { c: ['Saad', 'North', 'Khalid'], t: 'hot' }, ['Ali', 'East', 'Majed'], ['Turki', 'East', 'Majed'], { c: ['fix: dispatchers(dispatcher, zone)', '', '+ driver_dispatcher(driver, dispatcher)'], t: 'new' }], mark: [0, 1, 4] },
-        { metric: 'upd', v: { en: '2 if Khalid changes zone' }, tone: 'warn' }, { metric: 'cons', v: { en: 'at risk' }, tone: 'warn' }] },
-    { title: { en: 'Now it is one update' }, short: { en: 'One update' },
-      say: { en: `Sara changes her number again. This time we update exactly one row in customers. Every order points to her by id, so the driver app instantly sees the right number. The data can't contradict itself anymore.` },
-      do: [{ show: ['tCust', 'tOrd', 'eC', 'tN', 'tItems', 'eI'] }, { rows: 'tN', set: [{ c: ['C1', 'Sara', '053 777 4455'], t: 'new' }, ['C2', 'Omar', '055 900 1100']], mark: [0] },
-        { flow: 'eC', tone: 'ok', label: 'C1' }, { state: 'driver', s: 'ok' }, { metric: 'upd', v: '1', tone: 'ok' }, { metric: 'cons', v: { en: 'YES' }, tone: 'ok' }, { hide: ['tZ'] }, { metric: 'copies', v: '1', tone: 'ok' }] },
-    { title: { en: 'The price: joins' }, short: { en: 'Joins' },
-      say: { en: `The cost is joins. To show one order with the customer's phone and item names, we now join three or four tables. That's fine for an app reading a few rows, but expensive for analytics over millions. That's why warehouses denormalize again, on purpose.` },
-      do: [{ show: ['tCust', 'tOrd', 'eC', 'tItems', 'eI'] }, { flow: 'eC', tone: 'read' }, { flow: 'eI', tone: 'read', delay: 400 }, { label: 'tOrd', text: 'orders', sub: 'show 1 order = join 4 tables' }, { flow: 'eM', tone: 'read', delay: 800 }] },
-    { title: { en: 'Rule of thumb' }, short: { en: 'Rule' },
-      say: { en: `The key, the whole key, and nothing but the key. Normalize to third normal form where you write, so every fact lives in one place. Denormalize on purpose where you read, and rebuild those wide tables from the normalized source.` },
-      do: [{ show: ['tCust', 'tOrd', 'eC', 'tItems', 'eI'] }, { state: 'tCust', s: 'ok' }, { state: 'tOrd', s: 'ok' }, { state: 'tItems', s: 'ok' }] }
+    { title: { en: 'One table of food orders' }, short: { en: 'One table' } },
+    { title: { en: 'Change it in three places' }, short: { en: 'The problem' } },
+    { title: { en: 'Keep it in one place' }, short: { en: 'One place' } },
+    { title: { en: 'Change it once' }, short: { en: 'One change' } },
+    { title: { en: 'Each fact in one place' }, short: { en: 'The idea' } },
+    { title: { en: 'First: one value in each box' }, short: { en: '1NF' } },
+    { title: { en: 'Second: the price moves out' }, short: { en: '2NF' } },
+    { title: { en: 'Third: the phone moved already' }, short: { en: '3NF' } },
+    { title: { en: 'Every fact has one home' }, short: { en: 'Together' } }
   ],
   deep: [
     { h: 'The normal forms', body: `<table><tr><th>Form</th><th>Rule</th><th>Typical fix</th></tr><tr><td>1NF</td><td>Atomic values, no repeating groups, unique rows.</td><td>Split lists into child rows.</td></tr><tr><td>2NF</td><td>No non-key column depends on part of a composite key.</td><td>Move it to a table keyed by that part.</td></tr><tr><td>3NF</td><td>No non-key column depends on another non-key column.</td><td>Move "facts about facts" to their own table.</td></tr><tr><td>BCNF</td><td>Every determinant is a candidate key.</td><td>Move the determinant and what it decides to its own table: dispatchers(dispatcher, zone).</td></tr></table><p class="callout">Memory hook: the key (1NF), the whole key (2NF), nothing but the key (3NF).</p>` },
@@ -436,96 +207,22 @@ DE_LESSONS.push({
   interview: 'Normalization stores each fact once so updates can\'t create contradictions: atomic values (1NF), full dependency on the key (2NF), no transitive dependencies (3NF). I normalize the OLTP source and denormalize deliberately in the warehouse.'
 });
 
-/* ============ 5. Indexes ============ */
+/* ============ Indexes ============ */
 DE_LESSONS.push({
-  id: 'indexes', module: 'foundations', order: 5, icon: 'search', view: 'iso',
-  title: { en: 'Indexes: how a database finds a row' },
-  level: 'Intermediate', minutes: 10, tags: ['b-tree', 'index', 'explain', 'composite index', 'clustered index', 'covering index', 'partial index', 'seq scan', 'performance'],
-  metrics: [
-    { id: 'read', label: { en: 'Pages read' }, v: '—' },
-    { id: 'lat', label: { en: 'Latency' }, v: '—' },
-    { id: 'wcost', label: { en: 'Write cost' }, v: '1×' }
-  ],
-  nodes: [
-    { id: 'agent', gx: 0, gy: 1, label: 'Support agent', sub: '"where is order 88231?"', icon: 'user', tone: 'user', size: 1.05 },
-    { id: 'pg', gx: 1.8, gy: 1, label: 'Postgres', sub: 'planner', icon: 'db', tone: 'store' },
-    { id: 'heap', gx: 3.8, gy: 1.9, label: 'orders table', sub: '50M rows (heap)', icon: 'table', tone: 'store', size: 1.2 },
-    { id: 'root', gx: 3.2, gy: -0.2, label: 'B-tree root', sub: '1 … 50M', icon: 'dag', tone: 'proc', hidden: true },
-    { id: 'branch', gx: 4.4, gy: -0.2, label: 'branch', sub: '80k … 90k', icon: 'dag', tone: 'proc', hidden: true },
-    { id: 'leaf', gx: 5.6, gy: -0.2, label: 'leaf', sub: '88231 → page 9142', icon: 'key', tone: 'proc', hidden: true },
-    { id: 'sec', gx: 1.8, gy: 2.8, label: 'phone index', sub: 'secondary B-tree', icon: 'key', tone: 'stream', hidden: true }
-  ],
-  edges: [
-    { id: 'q', from: 'agent', to: 'pg', tone: 'read' },
-    { id: 'scan', from: 'pg', to: 'heap', tone: 'read' },
-    { id: 'i1', from: 'pg', to: 'root', tone: 'read', hidden: true },
-    { id: 'i2', from: 'root', to: 'branch', tone: 'read', hidden: true },
-    { id: 'i3', from: 'branch', to: 'leaf', tone: 'read', hidden: true },
-    { id: 'i4', from: 'leaf', to: 'heap', tone: 'ok', hidden: true },
-    { id: 's1', from: 'pg', to: 'sec', tone: 'read', hidden: true },
-    { id: 's2', from: 'sec', to: 'root', tone: 'read', hidden: true, route: 'direct', dashed: true },
-    { id: 's3', from: 'sec', to: 'heap', tone: 'ok', hidden: true }
-  ],
-  tables: [
-    { id: 'tPlan', dock: 'br', w: 440, title: 'EXPLAIN', sub: 'what the database will do', cols: ['plan'], rows: [], empty: '…' },
-    { id: 'tLay', dock: 'tr', w: 470, title: 'where the row lives', sub: 'by engine', cols: ['engine', 'table stored as', 'secondary index stores'], hidden: true,
-      rows: [['SQL Server', 'clustered index, or a heap', 'clustered key (RID on a heap)'], ['MySQL InnoDB', 'always the primary key tree', 'the primary key value'], ['PostgreSQL', 'always a heap', 'TID: page + slot'], ['Oracle', 'heap (IOT = clustered)', 'ROWID']] }
-  ],
+  id: 'indexes', module: 'foundations', order: 6, icon: 'search',
+  title: { en: 'How a database finds a row fast (indexes)' },
+  level: 'Intermediate', minutes: 2, tags: ['b-tree', 'index', 'explain', 'composite index', 'clustered index', 'covering index', 'partial index', 'seq scan', 'performance'],
   steps: [
-    { title: { en: 'Find one order among 50 million' }, short: { en: 'The problem' },
-      say: { en: `A customer calls support: where is order eight eight two three one? The agent's screen runs a query for one row, in a table of fifty million orders. The question is how the database finds it.` },
-      do: [{ flow: 'q', label: 'WHERE id = 88231' }, { focus: ['agent', 'pg', 'heap', 'q'] }] },
-    { title: { en: 'No index: read everything' }, short: { en: 'Seq scan' },
-      say: { en: `Without an index, the database has one option: a sequential scan. It reads all fifty million rows and checks each one, about twelve seconds.` },
-      do: [{ flow: 'scan', label: 'Seq Scan 50M', tone: 'err', count: 3, gap: 280 }, { state: 'heap', s: 'err' },
-        { rows: 'tPlan', set: [{ c: ['Seq Scan on orders (rows=50,000,000)'], t: 'bad' }, ['  Filter: id = 88231']], mark: [0] }, { metric: 'read', v: '50M rows', tone: 'err' }, { metric: 'lat', v: '12 s', tone: 'err' }] },
-    { title: { en: 'A B-tree is a sorted tree' }, short: { en: 'B-tree' },
-      say: { en: `A B-tree index keeps the ids sorted in a tree. The root says which branch holds the range, the branch narrows it down, and the leaf holds the exact id with a pointer to the row.` },
-      do: [{ state: 'heap', s: '' }, { show: ['root', 'branch', 'leaf', 'i1', 'i2', 'i3', 'i4'] }, { focus: ['root', 'branch', 'leaf', 'i2', 'i3'] }] },
-    { title: { en: 'Four reads instead of 50 million' }, short: { en: 'Index seek' },
-      say: { en: `The query walks down the tree: root, branch, leaf, then one jump to the row. About four reads instead of fifty million, two milliseconds.` },
-      do: [{ show: ['root', 'branch', 'leaf', 'i1', 'i2', 'i3', 'i4'] }, { flow: 'i1', dur: 700 }, { flow: 'i2', delay: 700, dur: 700 }, { flow: 'i3', delay: 1400, dur: 700 }, { flow: 'i4', delay: 2100, dur: 900, tone: 'ok', label: 'page 9142' },
-        { rows: 'tPlan', set: [{ c: ['Index Scan using orders_pkey (rows=1)'], t: 'new' }, ['  Index Cond: id = 88231']], mark: [0] }, { metric: 'read', v: '4', tone: 'ok' }, { metric: 'lat', v: '2 ms', tone: 'ok' }, { state: 'heap', s: 'ok' }] },
-    { title: { en: 'Composite index: the first column leads' }, short: { en: 'Composite' },
-      say: { en: `The busiest screen shows a customer's last ten orders. An index on customer, then time, jumps to the customer and reads the newest ten. A search by date alone barely helps.` },
-      do: [{ show: ['root', 'branch', 'leaf', 'i1', 'i2', 'i3', 'i4'] }, { label: 'leaf', text: 'leaf', sub: '(C-17, newest → oldest)' }, { flow: 'i1', dur: 600 }, { flow: 'i2', delay: 600, dur: 600 }, { flow: 'i3', delay: 1200, dur: 600 }, { flow: 'i4', delay: 1800, tone: 'ok', label: 'last 10' },
-        { rows: 'tPlan', set: [['INDEX (customer_id, created_at DESC)'], { c: ['✓ WHERE customer_id = 17 ORDER BY created_at DESC'], t: 'new' }, { c: ['✗ WHERE created_at > today: sorted by customer first'], t: 'bad' }, ['  skip scan only pays off when few customers exist']] }] },
-    { title: { en: 'In InnoDB the table is the index' }, short: { en: 'Clustered' },
-      say: { en: `In MySQL InnoDB and SQL Server, the rows sit inside the primary key tree, so the leaf is the whole order. That's a clustered index. A table gets only one, because rows can sort only one way.` },
-      do: [{ show: ['root', 'branch', 'leaf', 'i1', 'i2', 'i3', 'i4', 'tLay'] }, { label: 'leaf', text: 'leaf', sub: '88231 → the whole row (InnoDB)' }, { label: 'heap', text: 'orders table', sub: 'InnoDB: the PK tree · Postgres: a heap' },
-        { focus: ['leaf', 'heap', 'tLay'] }, { flow: 'i4', tone: 'ok', label: 'row is here' },
-        { rows: 'tLay', set: [{ c: ['SQL Server', 'clustered index, or a heap', 'clustered key (RID on a heap)'], t: 'hot' }, { c: ['MySQL InnoDB', 'always the primary key tree', 'the primary key value'], t: 'hot' }, ['PostgreSQL', 'always a heap', 'TID: page + slot'], ['Oracle', 'heap (IOT = clustered)', 'ROWID']], mark: [0, 1] }, { hide: ['tPlan'] }] },
-    { title: { en: 'A secondary index points back to the row' }, short: { en: 'Secondary' },
-      say: { en: `Support also searches by phone. That secondary index can't hold the whole row, so it points back. InnoDB stores the primary key, then walks the primary tree again, about seven reads. Postgres stores the page and slot, about four.` },
-      do: [{ show: ['root', 'branch', 'leaf', 'i1', 'i2', 'i3', 'i4', 'tPlan', 'sec', 's1', 's2', 's3'] }, { label: 'agent', text: 'Support agent', sub: '"order for 055 111 2233?"' }, { focus: ['sec', 's1', 's2', 's3', 'tPlan'] },
-        { flow: 's1', label: "WHERE phone = '0551112233'" }, { flow: 's2', label: 'InnoDB: PK 88231, walk again', delay: 800 }, { flow: 's3', label: 'Postgres: (9142, 7)', tone: 'ok', delay: 1600 },
-        { hide: ['tLay'] },
-        { rows: 'tPlan', set: [['InnoDB: phone index → PK 88231 → PK tree → row'], { c: ['  about 3 + 4 = 7 page reads'], t: 'hot' }, ['Postgres: phone index → (page 9142, slot 7) → heap'], { c: ['  about 3 + 1 = 4 page reads'], t: 'new' }] },
-        { metric: 'read', v: 'about 7 · about 4' }] },
-    { title: { en: 'A covering index never touches the table' }, short: { en: 'Covering' },
-      say: { en: `The last orders screen shows time, status and amount. Add status and amount to the index as included columns, and the leaf holds everything the screen needs. The table is never read. Postgres calls it an index only scan.` },
-      do: [{ hide: ['sec', 's1', 's2', 's3', 'tLay', 'i4'] }, { label: 'agent', text: 'Support agent', sub: 'last 10 orders: time, status, SAR' }, { label: 'leaf', text: 'leaf', sub: '(C-17, time) + status, amount' }, { label: 'heap', text: 'orders table', sub: 'not read' },
-        { flow: 'i1', dur: 600 }, { flow: 'i2', delay: 600, dur: 600 }, { flow: 'i3', delay: 1200, dur: 600, tone: 'ok', label: 'answer is in the leaf' }, { state: 'heap', s: '' }, { focus: ['root', 'branch', 'leaf', 'tPlan'] },
-        { rows: 'tPlan', set: [['INDEX (customer_id, created_at DESC)'], ['  INCLUDE (status, amount)'], { c: ['Index Only Scan (rows=10)'], t: 'new' }, ['  Heap Fetches: 0 (pages marked all-visible by VACUUM)']], mark: [2] },
-        { metric: 'read', v: '3', tone: 'ok' }] },
-    { title: { en: 'Three traps make the planner skip the index' }, short: { en: 'Ignored' },
-      say: { en: `Some queries skip the index. Wrap the column in a function, like lower of the email, or put a wildcard first, and the tree is no help. On status, where most rows match, a full read is cheaper.` },
-      do: [{ show: ['root', 'branch', 'leaf', 'i1', 'i2', 'i3', 'i4'] }, { state: 'pg', s: '' }, { flow: 'scan', label: 'Seq Scan', tone: 'err' },
-        { rows: 'tPlan', set: [{ c: ["✗ WHERE LOWER(email) = 'x'"], t: 'bad' }, { c: ["✗ WHERE phone LIKE '%55'"], t: 'bad' }, { c: ["✗ WHERE status = 'delivered' (90% of rows)"], t: 'bad' }, { c: ['the planner decides from statistics: keep them fresh (ANALYZE)'], t: 'new' }] },
-        { label: 'agent', text: 'Support agent', sub: '"where is order 88231?"' }, { label: 'leaf', text: 'leaf', sub: '88231 → page 9142' }, { label: 'heap', text: 'orders table', sub: '50M rows (heap)' }, { metric: 'read', v: '50M rows', tone: 'err' }, { metric: 'lat', v: '12 s', tone: 'err' }] },
-    { title: { en: 'Index the expression, or only the rows you need' }, short: { en: 'Partial' },
-      say: { en: `Two traps have a direct fix. Index the expression itself, lower of email, and that lookup uses the tree again. Or index only the rows you query: about forty thousand pending orders out of fifty million, so the partial index stays tiny.` },
-      do: [{ show: ['root', 'branch', 'leaf', 'i1', 'i2', 'i3', 'i4'] }, { label: 'root', text: 'B-tree root', sub: 'pending orders only' },
-        { rows: 'tPlan', set: [{ c: ['CREATE INDEX ON customers (LOWER(email))'], t: 'new' }, ["✓ WHERE LOWER(email) = 'x' → Index Scan"], { c: ["CREATE INDEX ON orders (created_at) WHERE status = 'pending'"], t: 'new' }, ['✓ about 40,000 entries, not 50,000,000']], mark: [0, 2] },
-        { flow: 'i1', dur: 600 }, { flow: 'i2', delay: 600, dur: 600 }, { flow: 'i3', delay: 1200, dur: 600 }, { flow: 'i4', delay: 1800, tone: 'ok' }, { metric: 'read', v: '4', tone: 'ok' }, { metric: 'lat', v: '2 ms', tone: 'ok' }] },
-    { title: { en: 'Every index costs writes' }, short: { en: 'Write cost' },
-      say: { en: `Indexes have a price. Every new order is also written into every index, so with eight indexes each checkout does nine writes. The indexes can outgrow the table, so we add one only for a real, frequent query.` },
-      do: [{ show: ['root', 'branch', 'leaf', 'i1', 'i2', 'i3', 'i4'] }, { flow: 'scan', label: 'INSERT', tone: 'write' }, { flow: 'i1', label: '+ index', tone: 'write', delay: 300 }, { metric: 'wcost', v: '9×', tone: 'warn' }, { state: 'pg', s: 'warn' }, { label: 'pg', text: 'Postgres', sub: '8 indexes on orders' },
-        { label: 'root', text: 'B-tree root', sub: '1 … 50M' }] },
-    { title: { en: 'Explain before, explain after' }, short: { en: 'Habit' },
-      say: { en: `When a query is slow, we run explain first, then index the columns it filters on, with exact matches before the range column. And we run explain again afterwards to prove the index is used.` },
-      do: [{ show: ['root', 'branch', 'leaf', 'i1', 'i2', 'i3', 'i4'] }, { state: 'pg', s: '' }, { label: 'pg', text: 'Postgres', sub: 'planner' }, { flow: 'i1', dur: 600 }, { flow: 'i2', delay: 600, dur: 600 }, { flow: 'i3', delay: 1200, dur: 600 }, { flow: 'i4', delay: 1800, tone: 'ok' },
-        { rows: 'tPlan', set: [['EXPLAIN ANALYZE before: Seq Scan, 12 s'], { c: ['CREATE INDEX on the filter columns'], t: 'new' }, { c: ['EXPLAIN ANALYZE after: Index Scan, 2 ms'], t: 'new' }], mark: [1, 2] }, { metric: 'read', v: '4', tone: 'ok' }, { metric: 'lat', v: '2 ms', tone: 'ok' }] }
+    { title: { en: 'One order in fifty million' }, short: { en: 'The problem' } },
+    { title: { en: 'Check every row' }, short: { en: 'Full scan' } },
+    { title: { en: 'A sorted list' }, short: { en: 'The index' } },
+    { title: { en: 'Signs on top' }, short: { en: 'B-tree' } },
+    { title: { en: 'Find order 882' }, short: { en: 'Four steps' } },
+    { title: { en: 'Customer first, then time' }, short: { en: 'Two columns' } },
+    { title: { en: 'Time alone does not help' }, short: { en: 'Order matters' } },
+    { title: { en: 'Why not index every column?' }, short: { en: 'The cost' } },
+    { title: { en: 'When to add one' }, short: { en: 'When to use' } },
+    { title: { en: 'Ask for the plan' }, short: { en: 'Check it' } }
   ],
   deep: [
     { h: 'Clustered vs heap, engine by engine', body: `<table><tr><th>Engine</th><th>Table stored as</th><th>Secondary index stores</th><th>What it means for you</th></tr>

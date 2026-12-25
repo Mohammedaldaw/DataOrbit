@@ -21,7 +21,7 @@ Goal: a list of clutter, dead files and misplaced files, with evidence. Change n
 1. Inventory: `git ls-files` grouped by top folder, plus `git status --ignored --short` for local-only files and their sizes (`du -sh`).
 2. For each file outside the canonical map, or that looks unused, find what references it: `git grep -n -F "<file name>"`. No references and not an entry point listed in structure.md means "likely dead".
 3. Prove "dead" before calling it dead. For JavaScript loaded by `index.html`, load the site with and without the file (Playwright `page.route` returning an empty script) and compare `window.DE_LESSONS`; zero differences means dead. For docs, check whether the work they track is finished.
-4. Check the load-order invariants: `python tools/ci/rules.py` (lesson files in `index.html`, the lint page and the voice export page).
+4. Check the load-order invariants: `python tools/ci/rules.py` (scripts in `index.html`, lesson files in the lint page).
 5. Look for duplicates: two files doing one job, the same content in two folders, a root file that belongs in a folder.
 6. Report as a table: file, finding, evidence, proposed action (delete, move to X, keep). Then go to the plan step in Mode 3. Do not apply anything yet.
 
@@ -31,7 +31,7 @@ Goal: new work lands in the right place with the right name.
 
 1. Classify what is being added using the "Where new things go" table in structure.md.
 2. Pick the path and file name from the naming rules. If nothing fits, propose the smallest change to the map (a new folder is a structural change: use Mode 3 and ask first).
-3. Wire it in where the map says: lesson files into `index.html`, `tools/lint-narration.html` and `tools/voice/export-narration.html` in load order; CI scripts into `.github/workflows/checks.yml`; docs linked from `docs/architecture.md` or `CONTRIBUTING.md`.
+3. Wire it in where the map says: lesson files into `index.html` and `tools/lint-narration.html` in load order; CI scripts into `.github/workflows/checks.yml`; docs linked from `docs/architecture.md` or `CONTRIBUTING.md`.
 4. Run the verification step below.
 
 ## Mode 3: move (structural refactor)
@@ -49,7 +49,7 @@ Run these from the repo root and report the results honestly:
 ```bash
 python tools/ci/rules.py                 # seconds: binaries, audio, sizes, emoji, JSON, load order
 python tools/ci/check.py                 # about 1 minute: validator, concept map, narration lint, English only
-python tools/ci/audit.py                 # about 4 minutes, only for visual changes (CSS, index.html, js/app.js, lessons)
+python tools/ci/audit.py                 # about 4 minutes, only for visual changes (CSS, index.html, js/app/app.js, lessons)
 python tools/ci/screenshots.py --lessons <id>   # look at changed lesson steps
 ```
 

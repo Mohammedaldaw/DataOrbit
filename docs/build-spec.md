@@ -1,121 +1,101 @@
-# Build spec: narration v4, cue marks, knobs, sources
+# How a lesson is built
 
-This turns the committee decisions (D2, D3, D6, D8 and the source vote) into files. Read `docs/narration-style.md` first. It still holds, and this spec tightens it.
+One lesson is a story on one black board, told by one recording. This page is the format. How the words are written is in [narration-style.md](narration-style.md).
 
-## 0. Lesson flow v5 (supersedes the beat list in section 1 where they differ)
+## 1. The order of a lesson
 
-The lesson is also the storyboard the author records over, so the screen alone has to make sense. Research behind it:
-- **Problem first.** Merrill's First Principles of Instruction start from a real task.
-- **Name the parts before the process.** Mayer's pre-training principle.
-- **Only what the claim needs, highlighted when it is said.** Mayer's coherence, signaling and temporal contiguity principles.
-- **One idea per step.** Mayer's segmenting principle.
-- **Concrete example first, general rule after.** Concreteness fading (Fyfe and Nathan).
-- **Compare two options on the same job.** Contrasting cases (Schwartz and Bransford, *A time for telling*): learners take in an explanation better once they have seen the difference for themselves.
+The picture has to make sense without the voice.
 
-### The step order
-1. **The job.** A real team, a real question, a number that hurts. Who is waiting, and on what?
-2. **The parts.** Name what is on screen before anything moves.
-3. **The contrast.** Run both options, or the naive way and the right way, on the same job, side by side.
-4. **Mechanism, one idea per step.** Start from the concrete data on screen. End each step with the general rule in one clause.
-5. **The flip side.** The job where the other option wins. Every comparison lesson shows both directions.
-6. **When to use which.** Business use cases and named systems, plus how real teams combine both.
+1. **The job.** A real team, a real question, a number that hurts. Who is waiting, and for what?
+2. **The parts.** Name what is on the board before anything moves.
+3. **The contrast.** Run both options, or the naive way and the right way, on the same job.
+4. **How it works, one idea per step.** Start from the data on the board. End with the general rule in one clause.
+5. **The other side.** The job where the other option wins.
+6. **When to use which.** Business cases and named systems, and how real teams combine both.
 7. **The habit.** What we do on Monday morning. This is also the 30-second interview answer.
 
-### Visual rules (a reviewer checks these per step)
-- **No orphan numbers.** Every number or value the narration says is visible on screen during that step, as data in a table, a metric or a label. A number that appears only in a `note` doesn't count.
-- **Show the structure, don't caption it.** If the narration says "blocks", "files", "pages" or "partitions", they are drawn as table rows, nodes or zones, not described in a note.
-- **The data agrees with itself.** A statistic (a min, a max, a count) is computed from the data shown, or the table states that it summarises more rows than are drawn ("1 million orders").
-- **The question on screen matches the question spoken.** If the query changes, change the query node's label in the same step.
-- **Step titles state the takeaway** ("Column store opens two files"), so a viewer without sound can follow.
+Why this order: people learn better from a real problem, with the parts named first, one idea at a time, the example before the rule, and two options compared on the same job (Merrill; Mayer; Fyfe and Nathan; Schwartz and Bransford).
 
-### Every lesson must answer these, in steps or in the Deep tab
-- Why does this exist? What broke without it?
-- When do we use it, and when do we use the alternative? Give a business use case for each.
-- Which real systems do this?
-- What does it cost?
-- How would you say it in an interview, in three sentences?
+**Every lesson answers these**, in a step or in the deep dive: Why does it exist, and what broke without it? When do we use it, and when the alternative, with a business case for each? Which real systems do this? What does it cost? How would you say it in an interview, in three sentences?
 
-## 1. Narration v4 (the English `en:` lines in `js/lessons/story-<module>.js`)
+**The picture:**
+- Every number that is spoken is on the board at that moment.
+- Draw the structure. If the voice says blocks, files or partitions, they are on the board, not described in a note.
+- The data agrees with itself: a count or a total is worked out from the rows shown, or the table says it stands for more rows.
+- The title of a step says what you take from it ("4 steps, not 50 million").
 
-Steps and visuals are fixed: one line per step, in the same order and with the same count. Change only the `en:` strings. Never touch `ar:`.
+## 2. The files of a lesson
 
-### The seven beats, spread across a lesson's steps (D6)
-1. **Cold open:** a person in a situation, with a number. The stake comes in the first two sentences: what breaks, costs or embarrasses someone.
-2. **But:** the obvious approach, and why it fails. Stage the wrong intuition the listener actually holds, then break it.
-3. **Clue:** the observation that points to the fix.
-4. **Mechanism:** how it works, pointing at what lights up on screen.
-5. **Payoff:** the same opening situation, now solved, with the number.
-6. **Catch:** the cost, the trade-off, or when not to use it.
-7. **Habit:** the last step. One or two sentences on what we actually do, said as a habit. Never a recap list, and never "X: a, b, c, d".
+| File | What it holds |
+|---|---|
+| `js/lessons/<module>.js` | The lesson: id, module, steps (`{ title, short }`), deep dive, quiz, rules, the interview answer |
+| `js/lessons/outline.js` | Its group on the Learn page, the question it answers, its tools |
+| `js/lessons/story/<module>.js` | The words, one line per step: `DE_NARRATE({ '<id>': [{ en: '...' }, ...] })` |
+| `js/lessons/board/<module>.js` | The picture: `DE_BOARDS({ '<id>': { marks, notes, draw } })` |
+| `js/lessons/extras/<module>.js` | The "Try it" control and the sources: `DE_EXTRAS` |
+| `js/lessons/interview/<module>.js` | The 30-second answer, comparison tables, trick questions: `DE_INTERVIEW` |
+| `audio/boards.js` | When every word is spoken. Written by `tools/voice/record.py`, not by hand |
+| `audio/captions-ar.js` | One Arabic caption for every English one |
+| `js/map/graph-data.js`, `js/map/graph-why.js` | Its ideas on the concept map, and the reason for every link |
 
-A lesson usually has 8 or 9 steps, so some beats take two steps. The opening and closing beats are required.
+## 3. The board
 
-### Hard rules (the lint checks these)
-- **No step starts with "So".** Across the whole module, at most two steps start with "Now", "Here" or "This".
-- **At most 40 words per step**, with a target of 25 to 38. Split the idea or cut it. Never move it to the next step if that step is about something else.
-- **The last step is not a summary.** It doesn't list the step titles back, doesn't use colons followed by lists, and has no slogan closer ("That's X." / "That's the whole trick." / "Simple as that.").
-- **No sentence-ending slogans** like "That's isolation." or "That's the lakehouse."; state the consequence instead. Use one of these per module at most.
-- **Every banned word and pattern in narration-style.md stays banned.** No em dashes, parentheses, digits or symbols, and numbers are spoken words.
-- **Keep every fact true.** You may simplify, but don't change what is claimed. Check each line against the lesson's `deep`/`rules` and against the module file. If you find a fact you believe is wrong, don't silently change it. List it in your final report with the source.
-- Read the research for craft: `docs/research/S1-explainer-channels.md`, `S3-humanizing-scripts.md` and `S5-story-structures.md`.
-
-## 2. Cue marks (D3)
-
-Inside an `en:` line, write `{n}` right before the word at which action `n` of that step's `do` array should fire. `n` is the 0-based index into the step's `do` array in the module file (`foundations.js`, `modeling.js`, and so on), not in the story file.
-
-- Several actions on one word: `{2,3}`.
-- Actions without a cue fire when the step starts, as they do today. Leave `show`, `focus` and `state` setup actions uncued unless the sentence clearly reveals them.
-- Cue the moments the sentence points at: a `flow` ("sends"), a `metric` change ("drops to three hundred"), a `note`, or a `rows` update ("a new row appears").
-- Aim for one to three cues per step. Don't cue every action.
-- Put the mark immediately before a word, with a space before it and none after: `Sara {0}sends Omar two hundred riyals`.
-- The app strips the marks before display and speech, so the audio never hears them.
-
-## 3. Knob, one per lesson (D8), and sources: `js/lessons/extras-<module>.js`
+Nothing appears out of nowhere: the same things move from place to place, and the camera shows where to look.
 
 ```js
-/* Module NN knobs and sources (docs/build-spec.md). */
+DE_BOARDS({
+  'indexes': {
+    marks: [[0, 0], [1, 0], [2, 0], [2, 3]],              // where each step starts: line and mark in the recording
+    notes: [[0, 'Why a scan is slow', ['One paragraph', 'Another one']]],   // for engineers, from that step on
+    draw({ P, q, w, TEAL }) {
+      return {
+        poster: q(3, 4) + 1,                              // the moment shown before Play
+        build(s) {
+          s.add('ix', { x: P(0, 40), y: 0, w: 200, s: 'index', col: TEAL });   // P(computer, phone held upright)
+          s.show('ix', q(2, 1));                          // when mark 1 of line 2 is spoken
+          s.move('ix', w(2, 'book'), 1, { x: 400 });      // when the word "book" is spoken
+        }
+      };
+    }
+  }
+});
+```
+
+- **New boards use `DEKit.lesson`** from `js/lessons/board/kit.js`: a list of scenes, one for each line, each with its items, its links and what happens then. An item is `[id, what, [x, y], [phoneX, phoneY], words, colour, when, options]`, where `what` is an icon name, `box`, `label`, `frame`, `table` or `bar`, and `when` is a word of the line (`'tape'`; the second one is `'tape#2'`). The head of the file explains it, and `js/lessons/board/history.js` is a good example.
+- The words of a storyboard (`add`, `show`, `hide`, `move`, `hot`, `flip`, `copy`, `link`, `table`, `cases`, `fit`, `head`) are defined in `Story` in `js/app/board.js`. Shorter ones for the usual things are there too: `icon`, `box`, `label`, `frame` and `glow`.
+- No words over the edge of a box or on a line. `check.py` paints every lesson, wide and tall, and reports it.
+- At most 50 words in a step.
+- Notes for engineers may start later than the first step; the panel stays hidden until then.
+
+## 4. The "Try it" control and the sources
+
+```js
 DE_EXTRAS({
   'kafka': {
     knob: {
-      label: { en: 'Consumers in the group' },
-      from: 2,            // first step (0-based) where the knob shows; omit for every step
-      start: 1,           // index of the option selected when the knob appears
+      label: { en: 'Try it' },
+      from: 2,            // first step (0-based) where it shows; leave it out for every step
       options: [
-        { label: { en: '2' }, caption: { en: 'Two consumers share six partitions, three each.' }, do: [ /* actions */ ] },
-        { label: { en: '6' }, caption: { en: 'One partition each: full parallelism.' }, do: [ ... ] },
-        { label: { en: '8' }, caption: { en: 'Two consumers sit idle: a group never uses more consumers than partitions.' }, do: [ ... ] }
+        { label: { en: 'The same key' }, caption: { en: 'One order always goes to one part, so its events stay in order.' }, play: [[3, 0], [4, 0]] }
       ]
     },
     sources: [
-      { title: 'Apache Kafka docs 4.4: Design', url: 'https://kafka.apache.org/44/design/design/', kind: 'docs' },
-      { title: 'Kreps, Narkhede, Rao: Kafka, a distributed messaging system for log processing (NetDB 2011)', kind: 'paper' }
+      { title: 'Apache Kafka docs 4.4: Design', url: 'https://kafka.apache.org/44/design/design/', kind: 'docs' }
     ]
   }
 });
 ```
 
-### Knob rules
-- **Pick the one variable that teaches the lesson**, the thing an interviewer would change: partitions, isolation level, SCD type, batch size, cluster size, watermark delay, retry count, and so on. Give it three or four options.
-- **Option actions** use the same vocabulary as `do`: `metric`, `state`, `rows`, `note`, `flow`, `show`, `hide`, `label`, `edgeLabel` and `focus`. Every id must exist in that lesson: its nodes, edges, tables and metrics. The app replays the current step without animation, then applies the option's actions live, so a `flow` animates.
-- **Each option sets every metric and row it touches**, so moving between options never leaves stale values.
-- **Captions are one plain sentence of 20 words or fewer**, stating what changed and why, with digits allowed.
-- **Numbers must be honest.** Derive them from the lesson's own story, or label them as illustrative ("about").
+- **Pick the one thing that teaches the lesson**, what an interviewer would change: partitions, isolation level, batch size. Three or four options.
+- **`play`** is the moment of the lesson that shows this choice, `[line, mark]` to `[line, mark]`. Leave out the second one to play to the end.
+- **A caption** is one plain sentence of 20 words or fewer: what changed, and why.
+- **Two to four sources**, primary ones first: official docs pinned to a version, papers, recognised books. `kind` is `docs`, `book`, `paper` or `spec`. [research/S6-content-sources.md](research/S6-content-sources.md) lists good ones. Never invent a link.
 
-### Sources rules
-- Use only sources listed in `docs/research/S6-content-sources.md`, or in `docs/research/ballot.md` and endorsed in `docs/research/votes/`. Primary sources come first: official docs pinned to a version, canonical books and papers.
-- Give two to four sources per lesson. Include a `url` only if it appears in those files. Never invent a URL.
-- Use `kind`: `docs`, `book`, `paper` or `spec`.
+## 5. From words to voice
 
-## 4. Pipeline after editing narration
+The words, the picture and the recording belong together, so changing a line means recording the lesson again. Only the maintainer records.
 
-1. Open `http://localhost:8765/tools/lint-narration.html` and confirm it says PASS.
-2. Run `powershell -ExecutionPolicy Bypass -File tools\voice\gen-voice.ps1` to regenerate only the clips whose text changed.
-3. Run `powershell -ExecutionPolicy Bypass -File tools\voice\align-words.ps1 -CuedOnly` to get word timings for cued steps. It writes `audio/words.js` and runs faster-whisper on the CPU, offline.
-4. If a step has no alignment yet, its cues fall back to the word's share of the clip length. In captions mode they follow the reading pace.
-
-## 5. Your report
-When done, reply with:
-- the lessons covered;
-- word-count stats before and after;
-- any fact you think is wrong but left unchanged, with its source;
-- any cue or knob you were unsure about.
+1. Write the lesson, then `python tools/voice/record.py script <lesson>` and `plan <lesson>`. The lesson now plays with captions, on guessed times.
+2. Write the Arabic captions (`python tools/ci/captions.py` says what is missing), and run `python tools/ci/check.py`.
+3. When the maintainer says "generate": `say`, `build` and `install`. The real times replace the guessed ones.
+4. Run `check.py` and `captions.py` again, and look at the lesson with the real voice.

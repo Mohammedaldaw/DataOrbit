@@ -123,6 +123,7 @@ def backup(browser, page, expect, failures):
     mine = json.loads(path.read_text(encoding="utf-8"))["data"]
 
     other = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
+    other.add_init_script("window.DE_CALM = true")
     p = other.new_page()
     p.on("pageerror", lambda e: failures.append(f"page error: {e}"))
     p.goto(f"{BASE}/#/progress")
@@ -228,6 +229,7 @@ def main():
         with sync_playwright() as p:
             browser = p.chromium.launch()
             context = browser.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce", permissions=["clipboard-read", "clipboard-write"])
+            context.add_init_script("window.DE_CALM = true")
             page = context.new_page()
             page.set_default_timeout(15_000)
             page.on("pageerror", lambda e: failures.append(f"page error: {e}"))

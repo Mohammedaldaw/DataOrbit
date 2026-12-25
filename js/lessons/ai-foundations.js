@@ -3,91 +3,21 @@ window.DE_LESSONS = window.DE_LESSONS || [];
    Running example: the food delivery app in Riyadh. English only.
    Numbers marked "example" in table titles are illustrative, chosen to make the arithmetic visible. */
 
-/* ============ 1. ML basics and metrics ============ */
+/* ============ ML basics and metrics ============ */
 DE_LESSONS.push({
-  id: 'ml-basics', module: 'ai-foundations', order: 1, icon: 'chart', view: 'iso',
-  title: { en: 'Machine learning basics and metrics' },
-  level: 'Beginner', minutes: 10, tags: ['machine learning', 'supervised', 'regression', 'classification', 'overfitting', 'train test split', 'leakage', 'precision', 'recall', 'f1', 'imbalance'],
-  metrics: [
-    { id: 'task', label: { en: 'Task' }, v: '—' },
-    { id: 'metric', label: { en: 'Metric' }, v: '—' },
-    { id: 'result', label: { en: 'Result' }, v: '—' }
-  ],
-  nodes: [
-    { id: 'data', gx: 0, gy: 1, label: 'past orders', sub: 'with known outcomes', icon: 'table', tone: 'store', size: 1.05 },
-    { id: 'feat', gx: 1.8, gy: 1, label: 'features', sub: 'distance, hour, load', icon: 'filter', tone: 'proc' },
-    { id: 'model', gx: 3.6, gy: 1, label: 'model', sub: 'learns weights', icon: 'cube', tone: 'proc', size: 1.15 },
-    { id: 'pred', gx: 5.4, gy: 1, label: 'prediction', sub: 'P(late) = 0.82', icon: 'chart', tone: 'serve' }
-  ],
-  edges: [
-    { id: 'a', from: 'data', to: 'feat', tone: 'read' },
-    { id: 'b', from: 'feat', to: 'model', tone: 'read' },
-    { id: 'c', from: 'model', to: 'pred', tone: 'write' }
-  ],
-  tables: [
-    { id: 'tKinds', dock: 'tr', w: 450, title: 'three ways to learn', cols: ['kind', 'learns from', 'example'], hidden: true,
-      rows: [['supervised', 'labelled examples', 'late or not, from past orders'], ['unsupervised', 'no labels', 'customer segments'], ['self-supervised', 'labels made from the data', 'LLMs: predict the next token']] },
-    { id: 'tTask', dock: 'tr', w: 450, title: 'one dataset, two questions', cols: ['question', 'type', 'output', 'metric'], hidden: true,
-      rows: [['how many minutes?', 'regression', '38 min', 'MAE in minutes'], ['will it be late?', 'classification', 'P(late), then a threshold', 'precision, recall']] },
-    { id: 'tTrain', dock: 'tr', w: 450, title: 'training lowers the loss (example)', cols: ['epoch', 'log loss', 'what it learned'], hidden: true,
-      rows: [['1', '0.69', 'nothing yet: a coin flip'], ['5', '0.41', 'distance matters most'], ['20', '0.33', 'hour and kitchen load too']] },
-    { id: 'tFit', dock: 'tr', w: 450, title: 'train vs validation error (example)', cols: ['model', 'train', 'validation', 'verdict'], hidden: true,
-      rows: [['too simple', '24%', '25%', 'underfit'], ['about right', '14%', '16%', 'good'], ['too complex', '2%', '27%', 'overfit']] },
-    { id: 'tSplit', dock: 'tr', w: 450, title: 'split by time, not at random', cols: ['split', 'months', 'used for'], hidden: true,
-      rows: [['train', 'Jan to Sep', 'fit the weights'], ['validation', 'Oct', 'tune, pick a model'], ['test', 'Nov', 'one final check'], ['random split', 'mixed', 'the future leaks into training']] },
-    { id: 'tLeak', dock: 'tr', w: 450, title: 'features that leak', cols: ['feature', 'known at order time?', 'verdict'], hidden: true,
-      rows: [['distance_km', 'yes', 'keep'], ['rating_after_delivery', 'no', 'leak: remove'], ['delivered_at', 'no', 'leak: it is the answer'], ['scaler fit on all rows', '—', 'leak: fit on train only']] },
-    { id: 'tConf', dock: 'tr', w: 470, title: 'fraud: 10,000 orders, 100 fraudulent (example)', cols: ['model', 'caught', 'missed', 'false alarms', 'accuracy'], hidden: true,
-      rows: [['always "not fraud"', '0', '100', '0', '99%'], ['our model', '80', '20', '120', '98.6%']] },
-    { id: 'tPR', dock: 'tr', w: 450, title: 'our model at threshold 0.5', cols: ['metric', 'formula', 'value'], hidden: true,
-      rows: [['precision', 'caught ÷ flagged', '80 ÷ 200 = 40%'], ['recall', 'caught ÷ all fraud', '80 ÷ 100 = 80%'], ['F1', 'harmonic mean of the two', '53%']] }
-  ],
+  id: 'ml-basics', module: 'ai-foundations', order: 1, icon: 'chart',
+  title: { en: 'How a computer learns from examples (machine learning)' },
+  level: 'Beginner', minutes: 2, tags: ['machine learning', 'supervised', 'regression', 'classification', 'overfitting', 'train test split', 'leakage', 'precision', 'recall', 'f1', 'imbalance'],
   steps: [
-    { title: { en: 'A model learns a function from examples' }, short: { en: 'Learning' },
-      say: { en: `Machine learning learns a function from examples. Feed it past orders with features like distance and hour, plus the answer, late or not. Without labels it can only find groups, and language models make labels from text itself.` },
-      do: [{ focus: ['data', 'feat', 'model', 'pred'] }, { flow: 'a', label: 'past orders' }, { flow: 'b', label: 'features', delay: 600 }, { flow: 'c', label: 'P(late)', delay: 1200 }, { show: ['tKinds'] },
-        { rows: 'tKinds', set: [{ c: ['supervised', 'labelled examples', 'late or not, from past orders'], t: 'hot' }, ['unsupervised', 'no labels', 'customer segments'], ['self-supervised', 'labels made from the data', 'LLMs: predict the next token']], mark: [0] },
-        { metric: 'task', v: { en: 'predict late orders' } }, { metric: 'metric', v: '?' }, { metric: 'result', v: '—' }] },
-    { title: { en: 'Regression predicts a number; classification a class' }, short: { en: 'Two tasks' },
-      say: { en: `Two shapes of question. How many minutes will it take is regression, scored by average error in minutes. Will it be late is classification: the model gives a probability, and a threshold turns it into yes or no.` },
-      do: [{ hide: ['tKinds'] }, { show: ['tTask'] }, { label: 'pred', text: 'prediction', sub: '38 min, or P(late)' },
-        { rows: 'tTask', set: [{ c: ['how many minutes?', 'regression', '38 min', 'MAE in minutes'], t: 'new' }, { c: ['will it be late?', 'classification', 'P(late), then a threshold', 'precision, recall'], t: 'hot' }], mark: [0, 1] },
-        { metric: 'task', v: { en: 'regression or classification' } }, { metric: 'metric', v: { en: 'MAE / precision, recall' } }] },
-    { title: { en: 'Training: lower the loss, step by step' }, short: { en: 'Training' },
-      say: { en: `Training means lowering a loss. Each pass, gradient descent nudges every weight in the direction that reduces the error. The learning rate sets the step size: too big and it overshoots, too small and it crawls.` },
-      do: [{ hide: ['tTask'] }, { show: ['tTrain'] }, { label: 'model', text: 'model', sub: 'weights nudged every pass' }, { flow: 'b', count: 3, label: 'next batch' },
-        { rows: 'tTrain', set: [['1', '0.69', 'nothing yet: a coin flip'], ['5', '0.41', 'distance matters most'], { c: ['20', '0.33', 'hour and kitchen load too'], t: 'new' }], mark: [2] },
-        { metric: 'task', v: { en: 'fit the weights' } }, { metric: 'metric', v: { en: 'log loss' } }, { metric: 'result', v: '0.69 → 0.33' }] },
-    { title: { en: 'Overfitting: perfect on training, poor on new data' }, short: { en: 'Overfitting' },
-      say: { en: `A model that memorizes looks perfect on training data and fails on new data. Two percent training error but twenty seven on validation is overfitting. More data, a simpler model or regularization close the gap.` },
-      do: [{ hide: ['tTrain'] }, { show: ['tFit'] },
-        { rows: 'tFit', set: [['too simple', '24%', '25%', 'underfit'], { c: ['about right', '14%', '16%', 'good'], t: 'new' }, { c: ['too complex', '2%', '27%', 'overfit'], t: 'bad' }], mark: [2] },
-        { state: 'model', s: 'warn' }, { metric: 'task', v: { en: 'generalize' } }, { metric: 'metric', v: { en: 'validation error' } }, { metric: 'result', v: { en: '2% train, 27% val' }, tone: 'warn' }] },
-    { title: { en: 'Split by time, not at random' }, short: { en: 'Splits' },
-      say: { en: `Split by time, not at random. Train on January to September, tune on October, test once on November. A random split lets future orders leak into training, and the score looks better than it will ever be.` },
-      do: [{ hide: ['tFit'] }, { show: ['tSplit'] }, { label: 'data', text: 'past orders', sub: 'Jan to Sep: train' },
-        { rows: 'tSplit', set: [{ c: ['train', 'Jan to Sep', 'fit the weights'], t: 'new' }, ['validation', 'Oct', 'tune, pick a model'], ['test', 'Nov', 'one final check'], { c: ['random split', 'mixed', 'the future leaks into training'], t: 'bad' }], mark: [3] },
-        { state: 'model', s: '' }, { metric: 'task', v: { en: 'honest evaluation' } }, { metric: 'metric', v: { en: 'test once' } }, { metric: 'result', v: { en: 'time-based split' }, tone: 'ok' }] },
-    { title: { en: 'Leakage: features from the future' }, short: { en: 'Leakage' },
-      say: { en: `Leakage is the data engineer's job. A feature must exist at prediction time. Delivered at is the answer itself. A rating given after delivery is from the future. Even a scaler fitted on all rows leaks.` },
-      do: [{ hide: ['tSplit'] }, { show: ['tLeak'] }, { label: 'feat', text: 'features', sub: 'only what is known at order time' },
-        { rows: 'tLeak', set: [{ c: ['distance_km', 'yes', 'keep'], t: 'new' }, { c: ['rating_after_delivery', 'no', 'leak: remove'], t: 'bad' }, { c: ['delivered_at', 'no', 'leak: it is the answer'], t: 'bad' }, { c: ['scaler fit on all rows', '—', 'leak: fit on train only'], t: 'bad' }], mark: [1, 2, 3] },
-        { state: 'feat', s: 'warn' }, { metric: 'task', v: { en: 'clean features' } }, { metric: 'metric', v: '—' }, { metric: 'result', v: { en: '3 leaks removed' }, tone: 'ok' }] },
-    { title: { en: 'Accuracy lies when one class is rare' }, short: { en: 'Imbalance' },
-      say: { en: `Accuracy lies when one class is rare. One order in a hundred is fraud, so always saying not fraud scores ninety nine percent and catches nothing. Our model scores slightly lower and catches eighty of a hundred.` },
-      do: [{ hide: ['tLeak'] }, { show: ['tConf'] }, { label: 'data', text: 'past orders', sub: '10,000 orders, 100 fraud' }, { label: 'pred', text: 'prediction', sub: 'fraud or not' },
-        { rows: 'tConf', set: [{ c: ['always "not fraud"', '0', '100', '0', '99%'], t: 'bad' }, { c: ['our model', '80', '20', '120', '98.6%'], t: 'new' }], mark: [0, 1] },
-        { state: 'feat', s: '' }, { metric: 'task', v: { en: 'fraud detection' } }, { metric: 'metric', v: { en: 'not accuracy' }, tone: 'warn' }, { metric: 'result', v: { en: '99% but useless' }, tone: 'err' }] },
-    { title: { en: 'Precision, recall and the threshold' }, short: { en: 'Precision, recall' },
-      say: { en: `Precision asks how many flagged orders were fraud: forty percent. Recall asks how much fraud we caught: eighty percent. Raising the threshold trades recall for precision, so pick it by what a miss costs.` },
-      do: [{ hide: ['tConf'] }, { show: ['tPR'] }, { label: 'pred', text: 'prediction', sub: 'flag if P(fraud) ≥ 0.5' },
-        { rows: 'tPR', set: [{ c: ['precision', 'caught ÷ flagged', '80 ÷ 200 = 40%'], t: 'hot' }, { c: ['recall', 'caught ÷ all fraud', '80 ÷ 100 = 80%'], t: 'hot' }, ['F1', 'harmonic mean of the two', '53%']], mark: [0, 1] },
-        { metric: 'task', v: { en: 'fraud detection' } }, { metric: 'metric', v: { en: 'precision, recall' } }, { metric: 'result', v: { en: 'P 40%, R 80%' } }] },
-    { title: { en: 'Known at prediction time? Split by time. Metric by cost.' }, short: { en: 'Habit' },
-      say: { en: `Before training anything, we list what is known at prediction time, split by time, and choose the metric from the cost of each mistake.` },
-      do: [{ hide: ['tPR'] }, { label: 'data', text: 'past orders', sub: 'with known outcomes' }, { label: 'feat', text: 'features', sub: 'distance, hour, load' }, { label: 'pred', text: 'prediction', sub: 'P(late) = 0.82' }, { label: 'model', text: 'model', sub: 'learns weights' },
-        { focus: ['data', 'feat', 'model', 'pred'] }, { flow: 'a' }, { flow: 'c', delay: 600 },
-        { metric: 'task', v: { en: 'known at prediction time' }, tone: 'ok' }, { metric: 'metric', v: { en: 'chosen by cost' } }, { metric: 'result', v: { en: 'split by time' }, tone: 'ok' }] }
+    { title: { en: 'Will this order be late?' }, short: { en: 'The question' } },
+    { title: { en: 'Features and a label' }, short: { en: 'Features' } },
+    { title: { en: 'Guess, check, change' }, short: { en: 'Learning' } },
+    { title: { en: 'Learned by heart' }, short: { en: 'Overfitting' } },
+    { title: { en: 'Hide some orders' }, short: { en: 'The test' } },
+    { title: { en: 'You told it the answer' }, short: { en: 'Leakage' } },
+    { title: { en: 'Ninety nine percent' }, short: { en: 'Accuracy' } },
+    { title: { en: 'Two better questions' }, short: { en: 'Precision, recall' } },
+    { title: { en: 'What hurts more?' }, short: { en: 'Choose' } }
   ],
   deep: [
     { h: 'The checklist interviewers expect', body: `<table><tr><th>Topic</th><th>The short answer</th></tr>
@@ -122,91 +52,21 @@ DE_LESSONS.push({
   interview: 'Supervised learning fits a function from labelled examples: regression for numbers, classification for classes via a probability and a threshold. Training minimizes a loss with gradient descent; overfitting shows as low training but high validation error, fixed with more data, regularization or a simpler model. As a data engineer my main job is honest data: time-based splits, no target or temporal leakage, preprocessing fitted on train only. For metrics, accuracy misleads on imbalanced data, so I use precision and recall, choose the threshold from the cost of false alarms vs misses, and prefer PR-AUC when positives are rare.'
 });
 
-/* ============ 2. Embeddings and vector search ============ */
+/* ============ Embeddings and vector search ============ */
 DE_LESSONS.push({
-  id: 'vector-search', module: 'ai-foundations', order: 2, icon: 'search', view: 'iso',
-  title: { en: 'Embeddings and vector search' },
-  level: 'Intermediate', minutes: 10, tags: ['embeddings', 'cosine similarity', 'vector search', 'ann', 'ivf', 'hnsw', 'product quantization', 'recall@k', 'pgvector', 'filters'],
-  metrics: [
-    { id: 'vec', label: { en: 'Vectors' }, v: '—' },
-    { id: 'method', label: { en: 'Search' }, v: '—' },
-    { id: 'res', label: { en: 'Result' }, v: '—' }
-  ],
-  nodes: [
-    { id: 'text', gx: 0, gy: 1, label: 'menu text', sub: 'spicy chicken wrap', icon: 'file', tone: 'src' },
-    { id: 'emb', gx: 1.8, gy: 1, label: 'embedding model', sub: 'text → 1,024 numbers', icon: 'cube', tone: 'proc' },
-    { id: 'idx', gx: 3.6, gy: 1, label: 'vector index', sub: 'nearest neighbours', icon: 'layers', tone: 'store', size: 1.15 },
-    { id: 'res', gx: 5.4, gy: 1, label: 'top matches', sub: 'similar dishes', icon: 'table', tone: 'serve' }
-  ],
-  edges: [
-    { id: 'a', from: 'text', to: 'emb', tone: 'read' },
-    { id: 'b', from: 'emb', to: 'idx', tone: 'write' },
-    { id: 'c', from: 'idx', to: 'res', tone: 'read' }
-  ],
-  tables: [
-    { id: 'tEmb', dock: 'tr', w: 450, title: 'texts as vectors (first 3 numbers; example)', cols: ['text', 'vector'], hidden: true,
-      rows: [['spicy chicken wrap', '[0.21, −0.40, 0.77, …]'], ['shawarma', '[0.19, −0.38, 0.71, …]'], ['vanilla ice cream', '[−0.52, 0.33, 0.04, …]']] },
-    { id: 'tSim', dock: 'tr', w: 450, title: 'cosine similarity to "spicy chicken wrap" (example)', cols: ['dish', 'cosine', 'meaning'], hidden: true,
-      rows: [['shawarma', '0.89', 'very close'], ['chicken burger', '0.74', 'related'], ['vanilla ice cream', '0.12', 'unrelated']] },
-    { id: 'tRule', dock: 'tr', w: 450, title: 'rules for embeddings', cols: ['rule', 'why'], hidden: true,
-      rows: [['one model for docs and queries', 'vectors from two models do not compare'], ['normalize, then dot or cosine', 'fast, and the rankings agree'], ['chunk long documents first', 'one vector cannot hold a manual']] },
-    { id: 'tExact', dock: 'tr', w: 450, title: 'exact search: compare with everything', cols: ['quantity', 'value'], hidden: true,
-      rows: [['vectors', '10M dishes and reviews'], ['dimensions', '1,024'], ['multiply-adds per query', '≈ 10 billion'], ['memory as float32', '≈ 41 GB']] },
-    { id: 'tIVF', dock: 'tr', w: 450, title: 'IVF: search only nearby clusters', cols: ['step', 'what happens'], hidden: true,
-      rows: [['build', 'k-means groups vectors into clusters'], ['query', 'pick the few nearest clusters'], ['scan', 'compare only vectors inside them'], ['catch', 'a match in a skipped cluster is missed']] },
-    { id: 'tHNSW', dock: 'tr', w: 450, title: 'HNSW: a layered graph', cols: ['layer', 'holds', 'role'], hidden: true,
-      rows: [['top', 'a few vectors', 'long jumps across the space'], ['middle', 'more vectors', 'narrow the region'], ['bottom', 'every vector', 'short hops to the nearest']] },
-    { id: 'tPick', dock: 'tr', w: 470, title: 'choosing an index', cols: ['index', 'speed', 'memory', 'catch'], hidden: true,
-      rows: [['flat (exact)', 'slow at scale', 'full', 'perfect recall'], ['IVF', 'fast', 'full', 'needs training; rebuild on drift'], ['HNSW', 'fastest', 'above full', 'memory, slower builds'], ['+ PQ compression', 'fast', 'a fraction', 'some recall lost']] },
-    { id: 'tRecall', dock: 'tr', w: 450, title: 'measure it (example)', cols: ['check', 'result'], hidden: true,
-      rows: [['recall@10 vs exact search', '0.96 on 1,000 sample queries'], ['latency p95', '12 ms'], ['permission filter', 'applied inside the search']] }
-  ],
+  id: 'vector-search', module: 'ai-foundations', order: 7, icon: 'search',
+  title: { en: 'Search by meaning (embeddings)' },
+  level: 'Intermediate', minutes: 2, tags: ['embeddings', 'cosine similarity', 'vector search', 'ann', 'ivf', 'hnsw', 'product quantization', 'recall@k', 'pgvector', 'filters'],
   steps: [
-    { title: { en: 'An embedding: meaning as a direction' }, short: { en: 'Embeddings' },
-      say: { en: `An embedding turns text into a long list of numbers, where similar meaning points in a similar direction. Spicy chicken wrap and shawarma land close together. Vanilla ice cream lands far away.` },
-      do: [{ focus: ['text', 'emb', 'idx', 'res'] }, { show: ['tEmb'] }, { flow: 'a', label: 'text' }, { flow: 'b', label: 'vector', delay: 700 },
-        { rows: 'tEmb', set: [{ c: ['spicy chicken wrap', '[0.21, −0.40, 0.77, …]'], t: 'hot' }, { c: ['shawarma', '[0.19, −0.38, 0.71, …]'], t: 'hot' }, ['vanilla ice cream', '[−0.52, 0.33, 0.04, …]']], mark: [0, 1] },
-        { metric: 'vec', v: { en: '1,024 numbers each' } }, { metric: 'method', v: '?' }, { metric: 'res', v: '—' }] },
-    { title: { en: 'Similarity: the angle between vectors' }, short: { en: 'Similarity' },
-      say: { en: `To compare two vectors we usually take the cosine of the angle between them. Shawarma scores close to one, ice cream near zero. On normalized vectors, cosine, dot product and distance all give the same ranking.` },
-      do: [{ hide: ['tEmb'] }, { show: ['tSim'] }, { label: 'idx', text: 'vector index', sub: 'cosine similarity' }, { flow: 'c', label: 'closest first' },
-        { rows: 'tSim', set: [{ c: ['shawarma', '0.89', 'very close'], t: 'new' }, ['chicken burger', '0.74', 'related'], { c: ['vanilla ice cream', '0.12', 'unrelated'], t: 'old' }], mark: [0] },
-        { metric: 'method', v: { en: 'cosine' } }, { metric: 'res', v: { en: 'shawarma 0.89' } }] },
-    { title: { en: 'One model for documents and queries' }, short: { en: 'The model' },
-      say: { en: `An embedding model is trained so related texts land close. Use the same model for documents and queries, because vectors from two models cannot be compared. And chunk long documents first.` },
-      do: [{ hide: ['tSim'] }, { show: ['tRule'] }, { label: 'emb', text: 'embedding model', sub: 'same one for docs and queries' },
-        { rows: 'tRule', set: [{ c: ['one model for docs and queries', 'vectors from two models do not compare'], t: 'hot' }, ['normalize, then dot or cosine', 'fast, and the rankings agree'], ['chunk long documents first', 'one vector cannot hold a manual']], mark: [0] },
-        { metric: 'vec', v: { en: 'one model, versioned' } }, { metric: 'method', v: { en: 'cosine' } }, { metric: 'res', v: '—' }] },
-    { title: { en: 'Exact search does not scale' }, short: { en: 'Exact' },
-      say: { en: `Exact search compares the query with every vector. Ten million items with a thousand dimensions each is about ten billion multiply adds per query, and forty gigabytes in memory. That does not scale.` },
-      do: [{ hide: ['tRule'] }, { show: ['tExact'] }, { label: 'idx', text: 'vector index', sub: 'flat: compare with all' }, { flow: 'b', count: 4, label: 'compare', gap: 250 },
-        { rows: 'tExact', set: [['vectors', '10M dishes and reviews'], ['dimensions', '1,024'], { c: ['multiply-adds per query', '≈ 10 billion'], t: 'bad' }, { c: ['memory as float32', '≈ 41 GB'], t: 'bad' }], mark: [2, 3] },
-        { state: 'idx', s: 'warn' }, { metric: 'vec', v: '10M × 1,024' }, { metric: 'method', v: { en: 'exact (flat)' } }, { metric: 'res', v: { en: 'too slow' }, tone: 'warn' }] },
-    { title: { en: 'IVF: cluster first, search a few clusters' }, short: { en: 'IVF' },
-      say: { en: `Approximate search trades a little recall for a lot of speed. An IVF index groups vectors into clusters, then searches only the few clusters nearest the query. A match hiding in a skipped cluster is missed.` },
-      do: [{ hide: ['tExact'] }, { show: ['tIVF'] }, { label: 'idx', text: 'vector index', sub: 'IVF: nearest clusters only' }, { state: 'idx', s: '' }, { flow: 'b', label: 'nearest clusters' },
-        { rows: 'tIVF', set: [['build', 'k-means groups vectors into clusters'], { c: ['query', 'pick the few nearest clusters'], t: 'new' }, ['scan', 'compare only vectors inside them'], { c: ['catch', 'a match in a skipped cluster is missed'], t: 'bad' }], mark: [1, 3] },
-        { metric: 'method', v: 'IVF' }, { metric: 'res', v: { en: 'fast, a few misses' } }] },
-    { title: { en: 'HNSW: long jumps, then short hops' }, short: { en: 'HNSW' },
-      say: { en: `HNSW builds a layered graph. The search enters at the sparse top layer, makes long jumps, then drops down layer by layer, taking shorter hops until it reaches the nearest neighbours. It is fast, and memory hungry.` },
-      do: [{ hide: ['tIVF'] }, { show: ['tHNSW'] }, { label: 'idx', text: 'vector index', sub: 'HNSW: layered graph' }, { flow: 'c', label: 'jump, then hop' },
-        { rows: 'tHNSW', set: [{ c: ['top', 'a few vectors', 'long jumps across the space'], t: 'hot' }, ['middle', 'more vectors', 'narrow the region'], { c: ['bottom', 'every vector', 'short hops to the nearest'], t: 'new' }], mark: [0, 2] },
-        { metric: 'method', v: 'HNSW' }, { metric: 'res', v: { en: 'fast, high recall' }, tone: 'ok' }] },
-    { title: { en: 'Choosing an index is a trade' }, short: { en: 'Choose' },
-      say: { en: `Choosing an index is a trade. Flat is exact but slow. IVF builds cheaply but needs retraining as data drifts. HNSW is fastest but heavy. Compression shrinks memory and costs some recall.` },
-      do: [{ hide: ['tHNSW'] }, { show: ['tPick'] }, { label: 'idx', text: 'vector index', sub: 'HNSW' },
-        { rows: 'tPick', set: [['flat (exact)', 'slow at scale', 'full', 'perfect recall'], ['IVF', 'fast', 'full', 'needs training; rebuild on drift'], { c: ['HNSW', 'fastest', 'above full', 'memory, slower builds'], t: 'hot' }, ['+ PQ compression', 'fast', 'a fraction', 'some recall lost']], mark: [2] },
-        { metric: 'method', v: 'HNSW' }, { metric: 'res', v: { en: 'speed vs memory vs recall' } }] },
-    { title: { en: 'Measure recall, latency and filters' }, short: { en: 'Measure' },
-      say: { en: `Measure it. Run sample queries through exact and approximate search, and compute recall at ten. Watch tail latency. And filter by permissions inside the search, or post filtering can leave too few results.` },
-      do: [{ hide: ['tPick'] }, { show: ['tRecall'] }, { flow: 'c', label: 'top 10' },
-        { rows: 'tRecall', set: [{ c: ['recall@10 vs exact search', '0.96 on 1,000 sample queries'], t: 'new' }, ['latency p95', '12 ms'], { c: ['permission filter', 'applied inside the search'], t: 'hot' }], mark: [0, 2] },
-        { state: 'res', s: 'ok' }, { metric: 'method', v: 'HNSW' }, { metric: 'res', v: { en: 'recall@10 0.96' }, tone: 'ok' }] },
-    { title: { en: 'Version the model with the vectors' }, short: { en: 'Habit' },
-      say: { en: `We store the embedding model name next to every vector. Changing models means re embedding everything into a fresh index, testing recall, then switching over.` },
-      do: [{ hide: ['tRecall'] }, { label: 'emb', text: 'embedding model', sub: 'text → 1,024 numbers' }, { label: 'idx', text: 'vector index', sub: 'nearest neighbours' }, { state: 'res', s: '' },
-        { focus: ['emb', 'idx'] }, { flow: 'a' }, { flow: 'b', delay: 600 },
-        { metric: 'vec', v: { en: 'model name on every row' }, tone: 'ok' }, { metric: 'method', v: { en: 'blue-green re-index' } }, { metric: 'res', v: { en: 'recall tested first' }, tone: 'ok' }] }
+    { title: { en: 'Not one word matches' }, short: { en: 'The problem' } },
+    { title: { en: 'A map of meaning' }, short: { en: 'Embeddings' } },
+    { title: { en: 'Who is closest?' }, short: { en: 'Closest' } },
+    { title: { en: 'One model, one map' }, short: { en: 'One model' } },
+    { title: { en: 'Check them all' }, short: { en: 'Exact' } },
+    { title: { en: 'Look in the closest groups' }, short: { en: 'IVF' } },
+    { title: { en: 'Walk to the neighbor' }, short: { en: 'HNSW' } },
+    { title: { en: 'How much do you miss?' }, short: { en: 'Recall' } },
+    { title: { en: 'Draw the map again' }, short: { en: 'Remember' } }
   ],
   deep: [
     { h: 'Similarity measures', body: `<table><tr><th>Measure</th><th>Looks at</th><th>Note</th></tr>
@@ -233,90 +93,21 @@ DE_LESSONS.push({
   interview: 'An embedding maps text to a vector so that similar meanings point in similar directions; we compare with cosine or, on normalized vectors, the cheaper dot product. Exact search compares the query with every vector, which does not scale, so we use approximate nearest neighbour indexes: IVF clusters vectors and scans the nearest clusters, HNSW walks a layered graph and is fast with high recall but memory hungry, and product quantization compresses vectors at some recall cost. I validate with recall@k against exact search, enforce permissions inside the search, and version the embedding model so a model change triggers a full blue-green re-embed.'
 });
 
-/* ============ 3. Transformers, attention, tokenization ============ */
+/* ============ Transformers, attention, tokenization ============ */
 DE_LESSONS.push({
-  id: 'transformers', module: 'ai-foundations', order: 3, icon: 'layers', view: 'iso',
-  title: { en: 'Transformers, attention and tokens' },
-  level: 'Intermediate', minutes: 10, tags: ['transformer', 'attention', 'self-attention', 'tokenization', 'bpe', 'positional encoding', 'rope', 'causal mask', 'bert', 'gpt', 'context length'],
-  metrics: [
-    { id: 'stage', label: { en: 'Stage' }, v: '—' },
-    { id: 'size', label: { en: 'Size' }, v: '—' },
-    { id: 'note', label: { en: 'Key idea' }, v: '—' }
-  ],
-  nodes: [
-    { id: 'txt', gx: 0, gy: 1, label: 'text', sub: 'where is my shawarma?', icon: 'file', tone: 'src' },
-    { id: 'tok', gx: 1.8, gy: 1, label: 'tokenizer', sub: 'byte-level BPE', icon: 'filter', tone: 'proc' },
-    { id: 'att', gx: 3.6, gy: 1, label: 'attention layers', sub: 'dozens, stacked', icon: 'layers', tone: 'proc', size: 1.15 },
-    { id: 'nxt', gx: 5.4, gy: 1, label: 'next token', sub: 'a probability for each', icon: 'chart', tone: 'serve' }
-  ],
-  edges: [
-    { id: 'a', from: 'txt', to: 'tok', tone: 'read' },
-    { id: 'b', from: 'tok', to: 'att', tone: 'read' },
-    { id: 'c', from: 'att', to: 'nxt', tone: 'write' }
-  ],
-  tables: [
-    { id: 'tTok', dock: 'tr', w: 450, title: 'text → tokens (illustrative split)', cols: ['token', 'note'], hidden: true,
-      rows: [['where', 'common word: one token'], [' is', 'the leading space is part of it'], [' shaw', 'a rare word is split'], ['arma', 'into pieces'], ['?', 'punctuation']] },
-    { id: 'tVec', dock: 'tr', w: 450, title: 'each token becomes a vector (size varies by model)', cols: ['token', 'embedding', 'position'], hidden: true,
-      rows: [['where', '1,024 learned numbers', '1'], [' is', '1,024 learned numbers', '2'], [' shaw', '1,024 learned numbers', '3']] },
-    { id: 'tAtt', dock: 'tr', w: 450, title: 'attention from "it" in "the order left the restaurant and it is late" (example)', cols: ['word', 'weight'], hidden: true,
-      rows: [['order', '0.62'], ['restaurant', '0.21'], ['left', '0.09'], ['the', '0.08']] },
-    { id: 'tHeads', dock: 'tr', w: 450, title: 'heads and layers', cols: ['part', 'what it does'], hidden: true,
-      rows: [['head', 'one attention pattern'], ['many heads', 'different relations, side by side'], ['layer', 'attention + a feed-forward network'], ['stack', 'dozens of layers refine each token']] },
-    { id: 'tMask', dock: 'tr', w: 450, title: 'causal mask: who can see whom', cols: ['token', 'can attend to'], hidden: true,
-      rows: [['where', 'where'], ['is', 'where, is'], ['my', 'where, is, my'], ['shawarma', 'all four, never the future']] },
-    { id: 'tFam', dock: 'tr', w: 470, title: 'three families', cols: ['family', 'sees', 'used for', 'example'], hidden: true,
-      rows: [['encoder-only', 'all tokens, both ways', 'embeddings, classifiers', 'BERT'], ['decoder-only', 'earlier tokens only', 'generation, chat', 'GPT-style LLMs'], ['encoder-decoder', 'input both ways', 'translation, summaries', 'T5']] },
-    { id: 'tCost', dock: 'tr', w: 450, title: 'attention compares every pair', cols: ['context', 'pairs per head per layer', 'vs 1,000'], hidden: true,
-      rows: [['1,000 tokens', '1 million', '1×'], ['4,000 tokens', '16 million', '16×'], ['16,000 tokens', '256 million', '256×']] },
-    { id: 'tRNN', dock: 'tr', w: 450, title: 'why transformers replaced RNNs', cols: ['', 'RNN', 'transformer'], hidden: true,
-      rows: [['training', 'one token after another', 'all positions in parallel'], ['long-range links', 'fade over many steps', 'direct, any distance'], ['cost in length', 'linear', 'quadratic attention']] }
-  ],
+  id: 'transformers', module: 'ai-foundations', order: 3, icon: 'layers',
+  title: { en: 'How an LLM reads your words (tokens and attention)' },
+  level: 'Intermediate', minutes: 2, tags: ['transformer', 'attention', 'self-attention', 'tokenization', 'bpe', 'positional encoding', 'rope', 'causal mask', 'bert', 'gpt', 'context length'],
   steps: [
-    { title: { en: 'Models read tokens, not letters' }, short: { en: 'Tokens' },
-      say: { en: `A model never sees letters. A tokenizer cuts text into tokens, common words whole and rare words in pieces. Byte level tokenizers start from every possible byte, so no input is ever unknown. Limits and prices count tokens.` },
-      do: [{ focus: ['txt', 'tok'] }, { show: ['tTok'] }, { flow: 'a', label: 'text' },
-        { rows: 'tTok', set: [['where', 'common word: one token'], [' is', 'the leading space is part of it'], { c: [' shaw', 'a rare word is split'], t: 'hot' }, { c: ['arma', 'into pieces'], t: 'hot' }, ['?', 'punctuation']], mark: [2, 3] },
-        { metric: 'stage', v: { en: 'tokenize' } }, { metric: 'size', v: { en: '5 tokens' } }, { metric: 'note', v: { en: 'prices count tokens' } }] },
-    { title: { en: 'Each token becomes a vector, plus its position' }, short: { en: 'Vectors' },
-      say: { en: `Each token becomes a vector from a learned table, and its position is mixed in, since attention alone ignores word order. Most open models use rotary position encoding for this.` },
-      do: [{ hide: ['tTok'] }, { show: ['tVec'] }, { flow: 'b', label: 'vectors + positions' },
-        { rows: 'tVec', set: [{ c: ['where', '1,024 learned numbers', '1'], t: 'new' }, { c: [' is', '1,024 learned numbers', '2'], t: 'new' }, { c: [' shaw', '1,024 learned numbers', '3'], t: 'new' }], mark: [0, 1, 2] },
-        { metric: 'stage', v: { en: 'embed + position' } }, { metric: 'size', v: { en: 'one vector per token' } }, { metric: 'note', v: { en: 'order is added in' } }] },
-    { title: { en: 'Attention: every token looks at the others' }, short: { en: 'Attention' },
-      say: { en: `Attention lets every token look at the others. The word it builds a query, compares it with each word's key, and mixes their values by those scores. Here, it attends mostly to order.` },
-      do: [{ hide: ['tVec'] }, { show: ['tAtt'] }, { label: 'att', text: 'attention', sub: 'softmax(QKᵀ/√d)·V' }, { flow: 'b', label: 'query × keys' },
-        { rows: 'tAtt', set: [{ c: ['order', '0.62'], t: 'hot' }, ['restaurant', '0.21'], ['left', '0.09'], ['the', '0.08']], mark: [0] },
-        { metric: 'stage', v: { en: 'attention' } }, { metric: 'size', v: { en: 'weights sum to 1' } }, { metric: 'note', v: { en: '"it" → "order"' } }] },
-    { title: { en: 'Many heads, many layers' }, short: { en: 'Heads' },
-      say: { en: `One attention pattern is a head. Many heads run side by side, each tracking a different relation. A layer is attention plus a small feed forward network, and models stack dozens of layers.` },
-      do: [{ hide: ['tAtt'] }, { show: ['tHeads'] }, { label: 'att', text: 'attention layers', sub: 'many heads × dozens of layers' },
-        { rows: 'tHeads', set: [['head', 'one attention pattern'], { c: ['many heads', 'different relations, side by side'], t: 'new' }, ['layer', 'attention + a feed-forward network'], { c: ['stack', 'dozens of layers refine each token'], t: 'new' }], mark: [1, 3] },
-        { metric: 'stage', v: { en: 'layers' } }, { metric: 'size', v: { en: 'dozens of layers' } }, { metric: 'note', v: { en: 'heads in parallel' } }] },
-    { title: { en: 'The causal mask: never look ahead' }, short: { en: 'Causal mask' },
-      say: { en: `Chat models are decoders with a causal mask. Each token may look only at tokens before it, never the future. Trained to predict the next token everywhere at once, the model learns to continue text.` },
-      do: [{ hide: ['tHeads'] }, { show: ['tMask'] }, { label: 'att', text: 'attention layers', sub: 'causal mask: earlier tokens only' }, { flow: 'c', label: 'next token' },
-        { rows: 'tMask', set: [['where', 'where'], ['is', 'where, is'], ['my', 'where, is, my'], { c: ['shawarma', 'all four, never the future'], t: 'hot' }], mark: [3] },
-        { metric: 'stage', v: { en: 'decode' } }, { metric: 'size', v: '—' }, { metric: 'note', v: { en: 'predict the next token' } }] },
-    { title: { en: 'Encoder, decoder, encoder-decoder' }, short: { en: 'Families' },
-      say: { en: `There are three families. Encoders see the whole input both ways and make embeddings and classifiers. Decoders generate text. Encoder decoder models read an input and write an output, as in translation.` },
-      do: [{ hide: ['tMask'] }, { show: ['tFam'] }, { label: 'att', text: 'attention layers', sub: 'dozens, stacked' },
-        { rows: 'tFam', set: [['encoder-only', 'all tokens, both ways', 'embeddings, classifiers', 'BERT'], { c: ['decoder-only', 'earlier tokens only', 'generation, chat', 'GPT-style LLMs'], t: 'hot' }, ['encoder-decoder', 'input both ways', 'translation, summaries', 'T5']], mark: [1] },
-        { metric: 'stage', v: { en: 'architecture' } }, { metric: 'size', v: '—' }, { metric: 'note', v: { en: 'chat LLMs: decoder-only' } }] },
-    { title: { en: 'Attention cost grows with the square of the context' }, short: { en: 'Cost' },
-      say: { en: `Attention compares every pair of tokens, so cost grows with the square of the context. Four times the tokens means sixteen times the pairs. Flash attention speeds this up by cutting memory traffic, not the pair count.` },
-      do: [{ hide: ['tFam'] }, { show: ['tCost'] }, { label: 'att', text: 'attention layers', sub: '4,000 tokens → 16M pairs' },
-        { rows: 'tCost', set: [['1,000 tokens', '1 million', '1×'], { c: ['4,000 tokens', '16 million', '16×'], t: 'hot' }, ['16,000 tokens', '256 million', '256×']], mark: [1] },
-        { state: 'att', s: 'warn' }, { metric: 'stage', v: { en: 'cost' } }, { metric: 'size', v: { en: '4× tokens = 16× pairs' }, tone: 'warn' }, { metric: 'note', v: { en: 'quadratic' } }] },
-    { title: { en: 'Why transformers won' }, short: { en: 'Why it won' },
-      say: { en: `Transformers beat recurrent networks for two reasons. Training runs over all positions in parallel instead of one token at a time. And any token links directly to any other, so long range meaning survives.` },
-      do: [{ hide: ['tCost'] }, { show: ['tRNN'] }, { state: 'att', s: '' },
-        { rows: 'tRNN', set: [{ c: ['training', 'one token after another', 'all positions in parallel'], t: 'new' }, { c: ['long-range links', 'fade over many steps', 'direct, any distance'], t: 'new' }, ['cost in length', 'linear', 'quadratic attention']], mark: [0, 1] },
-        { metric: 'stage', v: { en: 'history' } }, { metric: 'size', v: '—' }, { metric: 'note', v: { en: 'parallel + direct links' }, tone: 'ok' }] },
-    { title: { en: 'Count tokens with the model\'s own tokenizer' }, short: { en: 'Habit' },
-      say: { en: `When sizing chunks or budgets, we count tokens with the model's own tokenizer, never words, because every tokenizer splits text differently.` },
-      do: [{ hide: ['tRNN'] }, { label: 'att', text: 'attention layers', sub: 'dozens, stacked' }, { focus: ['txt', 'tok', 'att', 'nxt'] }, { flow: 'a' }, { flow: 'b', delay: 500 }, { flow: 'c', delay: 1000 },
-        { metric: 'stage', v: { en: 'budget in tokens' }, tone: 'ok' }, { metric: 'size', v: { en: 'measured, not guessed' } }, { metric: 'note', v: { en: 'the model\'s tokenizer' }, tone: 'ok' }] }
+    { title: { en: 'What was ready?' }, short: { en: 'The question' } },
+    { title: { en: 'Cut it into tokens' }, short: { en: 'Tokens' } },
+    { title: { en: 'Numbers and a place' }, short: { en: 'Position' } },
+    { title: { en: 'Who matters to me?' }, short: { en: 'Attention' } },
+    { title: { en: 'Again and again' }, short: { en: 'Layers' } },
+    { title: { en: 'Only look back' }, short: { en: 'Next token' } },
+    { title: { en: 'Twice as long, four times the work' }, short: { en: 'The price' } },
+    { title: { en: 'Why it won' }, short: { en: 'Why it won' } },
+    { title: { en: 'That\'s a transformer' }, short: { en: 'Remember' } }
   ],
   deep: [
     { h: 'Attention in one formula', body: `<p><code>Attention(Q, K, V) = softmax(Q·Kᵀ / √d) · V</code> (Vaswani et al., 2017). Each token's query is compared with every key; dividing by √d keeps the scores from growing with the vector size and saturating the softmax; the weights then mix the values. Multi-head attention runs several of these on smaller projections and concatenates them.</p>
@@ -344,90 +135,25 @@ DE_LESSONS.push({
   interview: 'A transformer turns text into tokens with a subword tokenizer such as byte-level BPE, maps each token to a vector plus position information (RoPE in most open models), and passes them through stacked layers of multi-head self-attention and feed-forward networks. Attention computes softmax of QK-transpose over root d times V, so each token mixes information from the tokens it finds relevant. Decoder-only chat models add a causal mask and learn next-token prediction; encoders like BERT see both directions and are used for embeddings. Attention is quadratic in context length, which is why long contexts are costly, and transformers beat RNNs because training is parallel and long-range links are direct.'
 });
 
-/* ============ 4. LLM training ============ */
+/* ============ LLM training ============ */
 DE_LESSONS.push({
-  id: 'llm-training', module: 'ai-foundations', order: 4, icon: 'gear', view: 'iso',
-  title: { en: 'How LLMs are trained' },
-  level: 'Intermediate', minutes: 10, tags: ['pretraining', 'next token prediction', 'chinchilla', 'sft', 'rlhf', 'dpo', 'fine-tuning', 'lora', 'qlora', 'distillation', 'training data'],
-  metrics: [
-    { id: 'stage', label: { en: 'Stage' }, v: '—' },
-    { id: 'data', label: { en: 'Data' }, v: '—' },
-    { id: 'out', label: { en: 'Result' }, v: '—' }
-  ],
-  nodes: [
-    { id: 'web', gx: 0, gy: 1, label: 'raw text', sub: 'web, books, code', icon: 'folder', tone: 'src' },
-    { id: 'clean', gx: 1.8, gy: 1, label: 'data pipeline', sub: 'curate the corpus', icon: 'filter', tone: 'proc' },
-    { id: 'base', gx: 3.6, gy: 1, label: 'base model', sub: 'continues text', icon: 'cube', tone: 'store', size: 1.15 },
-    { id: 'chat', gx: 5.4, gy: 1, label: 'assistant model', sub: 'follows instructions', icon: 'bot', tone: 'serve' }
-  ],
-  edges: [
-    { id: 'a', from: 'web', to: 'clean', tone: 'read' },
-    { id: 'b', from: 'clean', to: 'base', tone: 'write' },
-    { id: 'c', from: 'base', to: 'chat', tone: 'write' }
-  ],
-  tables: [
-    { id: 'tStages', dock: 'tr', w: 460, title: 'three stages', cols: ['stage', 'data', 'result'], hidden: true,
-      rows: [['pretraining', 'trillions of tokens of text', 'base model: continues text'], ['supervised fine-tuning', 'curated instruction-answer pairs', 'follows instructions'], ['preference tuning', 'preferred vs rejected answers', 'more helpful, safer']] },
-    { id: 'tPre', dock: 'tr', w: 450, title: 'next-token prediction: labels come free', cols: ['input', 'target'], hidden: true,
-      rows: [['The order', 'was'], ['The order was', 'delivered'], ['The order was delivered', 'late']] },
-    { id: 'tData', dock: 'tr', w: 450, title: 'the corpus pipeline', cols: ['step', 'why'], hidden: true,
-      rows: [['deduplicate', 'repeats waste compute and get memorized'], ['filter quality', 'spam and boilerplate teach bad habits'], ['remove PII', 'models can repeat what they saw'], ['mix sources', 'code, maths, languages in set ratios'], ['decontaminate', 'keep test benchmarks out']] },
-    { id: 'tScale', dock: 'tr', w: 450, title: 'Chinchilla: about 20 tokens per parameter', cols: ['model size', 'compute-optimal tokens'], hidden: true,
-      rows: [['1B parameters', '≈ 20B tokens'], ['7B parameters', '≈ 140B tokens'], ['70B parameters', '≈ 1.4T (Chinchilla itself)']] },
-    { id: 'tSFT', dock: 'tr', w: 460, title: 'one SFT example in a chat template', cols: ['role', 'text'], hidden: true,
-      rows: [['system', 'You are the support assistant for a delivery app.'], ['user', 'My order is 40 minutes late.'], ['assistant', 'Sorry. Your courier is 5 minutes away, and here is a 20 SAR credit.']] },
-    { id: 'tPref', dock: 'tr', w: 460, title: 'RLHF vs DPO', cols: ['', 'RLHF', 'DPO'], hidden: true,
-      rows: [['data', 'ranked answers', 'preferred vs rejected pairs'], ['steps', 'reward model, then RL (PPO)', 'one direct loss on the pairs'], ['complexity', 'high: extra models, tuning', 'lower: no reward model, no RL loop']] },
-    { id: 'tFT', dock: 'tr', w: 470, title: 'adapting a 7B model', cols: ['method', 'trainable weights', 'memory'], hidden: true,
-      rows: [['full fine-tuning', 'all 7B', 'weights + gradients + optimizer state'], ['LoRA', 'small adapters, often under 1%', 'base frozen: much lower'], ['QLoRA', 'the same adapters', 'base in 4-bit: ≈ 3.5 GB of weights']] },
-    { id: 'tWhen', dock: 'tr', w: 470, title: 'prompt, RAG or fine-tune?', cols: ['problem', 'first try', 'why'], hidden: true,
-      rows: [['missing facts: menus, policies', 'RAG', 'facts change daily; cite sources'], ['wrong format or tone', 'prompt, then fine-tune', 'behaviour, not knowledge'], ['too slow or costly at scale', 'distill into a smaller model', 'same task, cheaper model']] }
-  ],
+  id: 'llm-training', module: 'ai-foundations', order: 4, icon: 'gear',
+  title: { en: 'How an LLM is trained' },
+  level: 'Intermediate', minutes: 4, tags: ['pretraining', 'next token prediction', 'chinchilla', 'sft', 'rlhf', 'dpo', 'fine-tuning', 'lora', 'qlora', 'distillation', 'training data'],
   steps: [
-    { title: { en: 'Three stages: pretrain, instruct, align' }, short: { en: 'Stages' },
-      say: { en: `An assistant model is built in three stages. Pretraining on huge amounts of text makes a base model. Supervised fine tuning teaches it to follow instructions. Preference tuning makes its answers more helpful.` },
-      do: [{ focus: ['web', 'clean', 'base', 'chat'] }, { show: ['tStages'] }, { flow: 'a' }, { flow: 'b', delay: 600 }, { flow: 'c', delay: 1200 },
-        { rows: 'tStages', set: [{ c: ['pretraining', 'trillions of tokens of text', 'base model: continues text'], t: 'hot' }, ['supervised fine-tuning', 'curated instruction-answer pairs', 'follows instructions'], ['preference tuning', 'preferred vs rejected answers', 'more helpful, safer']], mark: [0] },
-        { metric: 'stage', v: { en: 'three stages' } }, { metric: 'data', v: '?' }, { metric: 'out', v: '?' }] },
-    { title: { en: 'Pretraining: predict the next token, trillions of times' }, short: { en: 'Pretraining' },
-      say: { en: `Pretraining is next token prediction. The model reads a phrase, guesses the next word, and is corrected, trillions of times. No human labels are needed, which is why it scales. The result only continues text.` },
-      do: [{ hide: ['tStages'] }, { show: ['tPre'] }, { flow: 'b', count: 3, label: 'next token?' },
-        { rows: 'tPre', set: [['The order', 'was'], ['The order was', 'delivered'], { c: ['The order was delivered', 'late'], t: 'new' }], mark: [2] },
-        { state: 'base', s: 'ok' }, { metric: 'stage', v: { en: 'pretraining' } }, { metric: 'data', v: { en: 'trillions of tokens' } }, { metric: 'out', v: { en: 'base model' } }] },
-    { title: { en: 'The corpus is a data engineering project' }, short: { en: 'Data' },
-      say: { en: `Much of that work is data engineering. Deduplicate, filter out spam, strip personal data, balance the mix of code and languages, and keep test benchmarks out. A model is only as good as its corpus.` },
-      do: [{ hide: ['tPre'] }, { show: ['tData'] }, { state: 'base', s: '' }, { label: 'clean', text: 'data pipeline', sub: 'dedup, filter, PII, mix' }, { flow: 'a', label: 'raw text' },
-        { rows: 'tData', set: [{ c: ['deduplicate', 'repeats waste compute and get memorized'], t: 'new' }, ['filter quality', 'spam and boilerplate teach bad habits'], { c: ['remove PII', 'models can repeat what they saw'], t: 'new' }, ['mix sources', 'code, maths, languages in set ratios'], ['decontaminate', 'keep test benchmarks out']], mark: [0, 2] },
-        { state: 'clean', s: 'ok' }, { metric: 'stage', v: { en: 'curation' } }, { metric: 'data', v: { en: 'deduped, filtered, PII-free' } }, { metric: 'out', v: { en: 'a clean corpus' } }] },
-    { title: { en: 'How much data for how big a model' }, short: { en: 'Scaling' },
-      say: { en: `How much data for a given size? The Chinchilla study found about twenty tokens per parameter is compute optimal. Seventy billion parameters wants about one point four trillion tokens. Many newer models train far longer.` },
-      do: [{ hide: ['tData'] }, { show: ['tScale'] }, { state: 'clean', s: '' }, { label: 'base', text: 'base model', sub: '70B params ↔ 1.4T tokens' },
-        { rows: 'tScale', set: [['1B parameters', '≈ 20B tokens'], ['7B parameters', '≈ 140B tokens'], { c: ['70B parameters', '≈ 1.4T (Chinchilla itself)'], t: 'hot' }], mark: [2] },
-        { metric: 'stage', v: { en: 'scaling' } }, { metric: 'data', v: { en: '≈ 20 tokens / parameter' } }, { metric: 'out', v: { en: 'compute-optimal' } }] },
-    { title: { en: 'Supervised fine-tuning: learn to answer' }, short: { en: 'SFT' },
-      say: { en: `A base model asked a question may just write more questions. Supervised fine tuning shows it curated conversations in a chat template, and it learns to answer as an assistant.` },
-      do: [{ hide: ['tScale'] }, { show: ['tSFT'] }, { label: 'base', text: 'base model', sub: 'continues text' }, { flow: 'c', label: 'curated chats' },
-        { rows: 'tSFT', set: [['system', 'You are the support assistant for a delivery app.'], ['user', 'My order is 40 minutes late.'], { c: ['assistant', 'Sorry. Your courier is 5 minutes away, and here is a 20 SAR credit.'], t: 'new' }], mark: [2] },
-        { metric: 'stage', v: 'SFT' }, { metric: 'data', v: { en: 'instruction-answer pairs' } }, { metric: 'out', v: { en: 'instruct model' } }] },
-    { title: { en: 'Preference tuning: RLHF or DPO' }, short: { en: 'Preferences' },
-      say: { en: `Preference tuning uses pairs, a better and a worse answer. Reinforcement learning from human feedback trains a reward model, then optimizes against it. Direct preference optimization skips both and learns from the pairs directly.` },
-      do: [{ hide: ['tSFT'] }, { show: ['tPref'] }, { label: 'chat', text: 'assistant model', sub: 'preference tuned' },
-        { rows: 'tPref', set: [['data', 'ranked answers', 'preferred vs rejected pairs'], { c: ['steps', 'reward model, then RL (PPO)', 'one direct loss on the pairs'], t: 'hot' }, ['complexity', 'high: extra models, tuning', 'lower: no reward model, no RL loop']], mark: [1] },
-        { state: 'chat', s: 'ok' }, { metric: 'stage', v: { en: 'preference tuning' } }, { metric: 'data', v: { en: 'better vs worse pairs' } }, { metric: 'out', v: { en: 'helpful assistant' } }] },
-    { title: { en: 'Adapting a model yourself: full, LoRA, QLoRA' }, short: { en: 'LoRA' },
-      say: { en: `To adapt a model ourselves, full fine tuning updates every weight and needs a lot of memory. Low rank adapters freeze the base and train small extra matrices. Quantizing the frozen base to four bits shrinks it further.` },
-      do: [{ hide: ['tPref'] }, { show: ['tFT'] }, { label: 'chat', text: 'assistant model', sub: 'LoRA adapters on a frozen base' },
-        { rows: 'tFT', set: [['full fine-tuning', 'all 7B', 'weights + gradients + optimizer state'], { c: ['LoRA', 'small adapters, often under 1%', 'base frozen: much lower'], t: 'hot' }, ['QLoRA', 'the same adapters', 'base in 4-bit: ≈ 3.5 GB of weights']], mark: [1] },
-        { metric: 'stage', v: { en: 'fine-tuning' } }, { metric: 'data', v: { en: 'your examples' } }, { metric: 'out', v: { en: 'LoRA adapter' } }] },
-    { title: { en: 'Fine-tune for behaviour, retrieve for facts' }, short: { en: 'When' },
-      say: { en: `Fine tuning shapes behaviour better than it adds facts. Missing facts like today's menus call for retrieval. Wrong format or tone calls for a better prompt first, then fine tuning. And a big model can teach a small, cheaper one.` },
-      do: [{ hide: ['tFT'] }, { show: ['tWhen'] }, { label: 'chat', text: 'assistant model', sub: 'follows instructions' },
-        { rows: 'tWhen', set: [{ c: ['missing facts: menus, policies', 'RAG', 'facts change daily; cite sources'], t: 'hot' }, { c: ['wrong format or tone', 'prompt, then fine-tune', 'behaviour, not knowledge'], t: 'new' }, ['too slow or costly at scale', 'distill into a smaller model', 'same task, cheaper model']], mark: [0, 1] },
-        { state: 'chat', s: '' }, { metric: 'stage', v: { en: 'decide' } }, { metric: 'data', v: '—' }, { metric: 'out', v: { en: 'RAG for facts' } }] },
-    { title: { en: 'Treat training data like a production table' }, short: { en: 'Habit' },
-      say: { en: `We treat every training set like a production table, with a version and an owner, and we hold back a test slice the model never trains on.` },
-      do: [{ hide: ['tWhen'] }, { label: 'clean', text: 'data pipeline', sub: 'curate the corpus' }, { focus: ['web', 'clean', 'base'] }, { flow: 'a' }, { flow: 'b', delay: 600 },
-        { metric: 'stage', v: { en: 'versioned data' }, tone: 'ok' }, { metric: 'data', v: { en: 'deduped, PII-free' } }, { metric: 'out', v: { en: 'held-out eval set' }, tone: 'ok' }] }
+    { title: { en: 'A model that knows nothing' }, short: { en: 'Noise' } },
+    { title: { en: 'Hide the last word' }, short: { en: 'Guess' } },
+    { title: { en: 'How wrong was it?' }, short: { en: 'The loss' } },
+    { title: { en: 'One tiny push' }, short: { en: 'A push' } },
+    { title: { en: 'Stage one: the internet' }, short: { en: 'Pretraining' } },
+    { title: { en: 'Why guessing teaches so much' }, short: { en: 'Why it works' } },
+    { title: { en: 'Clean the text first' }, short: { en: 'The data' } },
+    { title: { en: 'It writes, but does not help' }, short: { en: 'Base model' } },
+    { title: { en: 'Stage two: good answers' }, short: { en: 'Fine tuning' } },
+    { title: { en: 'Stage three: which is better?' }, short: { en: 'Preferences' } },
+    { title: { en: 'Test it, then freeze it' }, short: { en: 'Test' } },
+    { title: { en: 'Your own small extra' }, short: { en: 'LoRA' } },
+    { title: { en: 'Three stages, one trick' }, short: { en: 'Remember' } }
   ],
   deep: [
     { h: 'The papers behind the stages', body: `<table><tr><th>Idea</th><th>Key result</th></tr>
@@ -453,93 +179,21 @@ DE_LESSONS.push({
   interview: 'LLMs are trained in stages. Pretraining is self-supervised next-token prediction over trillions of tokens, which produces a base model; Chinchilla suggests about 20 tokens per parameter is compute-optimal, though many models now train longer. Supervised fine-tuning on curated chat examples makes it follow instructions, and preference tuning aligns it, either with RLHF (a reward model plus PPO) or DPO, which learns directly from preference pairs. To adapt a model we usually use LoRA or QLoRA instead of full fine-tuning. Fine-tuning changes behaviour and format; facts that change belong in RAG. And most of the work is data engineering: dedup, PII removal, mixing, decontamination and versioned splits.'
 });
 
-/* ============ 5. Inference and prompting ============ */
+/* ============ Inference and prompting ============ */
 DE_LESSONS.push({
-  id: 'llm-inference', module: 'ai-foundations', order: 5, icon: 'bot', view: 'iso',
-  title: { en: 'LLM inference and prompting' },
-  level: 'Intermediate', minutes: 10, tags: ['inference', 'prefill', 'decode', 'kv cache', 'context window', 'lost in the middle', 'temperature', 'top-p', 'prompting', 'structured output', 'batch api', 'prompt caching'],
-  metrics: [
-    { id: 'phase', label: { en: 'Phase' }, v: '—' },
-    { id: 'tokens', label: { en: 'Tokens' }, v: '—' },
-    { id: 'lever', label: { en: 'Lever' }, v: '—' }
-  ],
-  nodes: [
-    { id: 'prompt', gx: 0, gy: 1, label: 'prompt', sub: 'instructions + context', icon: 'file', tone: 'src' },
-    { id: 'llm', gx: 1.9, gy: 1, label: 'model on GPU', sub: 'prefill, then decode', icon: 'cube', tone: 'proc', size: 1.15 },
-    { id: 'kv', gx: 1.9, gy: 2.8, label: 'KV cache', sub: 'keys and values so far', icon: 'layers', tone: 'store', hidden: true },
-    { id: 'out', gx: 3.8, gy: 1, label: 'answer', sub: 'one token at a time', icon: 'log', tone: 'serve' },
-    { id: 'pipe', gx: 5.6, gy: 1, label: 'pipeline', sub: 'validate, then load', icon: 'dag', tone: 'proc' }
-  ],
-  edges: [
-    { id: 'a', from: 'prompt', to: 'llm', tone: 'read' },
-    { id: 'b', from: 'llm', to: 'out', tone: 'write' },
-    { id: 'k', from: 'llm', to: 'kv', tone: 'muted', dashed: true, hidden: true },
-    { id: 'p', from: 'out', to: 'pipe', tone: 'write' }
-  ],
-  tables: [
-    { id: 'tLoop', dock: 'tr', w: 450, title: 'generation is a loop', cols: ['step', 'input', 'new token'], hidden: true,
-      rows: [['1', 'the prompt', 'Your'], ['2', 'prompt + Your', ' order'], ['3', 'prompt + Your order', ' is'], ['…', '…', 'until a stop token']] },
-    { id: 'tPhase', dock: 'tr', w: 470, title: 'two phases', cols: ['phase', 'work', 'limited by', 'users feel'], hidden: true,
-      rows: [['prefill', 'whole prompt in parallel', 'compute', 'time to first token'], ['decode', 'one token per step', 'memory bandwidth', 'time between tokens']] },
-    { id: 'tKV', dock: 'tr', w: 470, title: 'the KV cache', cols: ['', 'without', 'with'], hidden: true,
-      rows: [['token 100', 'recompute 99 tokens\' keys and values', 'compute 1, reuse 99'], ['memory', 'small', 'grows with context × batch'], ['serving trick', '—', 'paged KV memory (vLLM)']] },
-    { id: 'tCtx', dock: 'tr', w: 450, title: 'an 8,192-token context window', cols: ['part', 'tokens'], hidden: true,
-      rows: [['system prompt', '800'], ['retrieved documents', '6,000'], ['user question', '40'], ['answer (max)', '1,000'], ['total', '7,840 of 8,192']] },
-    { id: 'tTemp', dock: 'tr', w: 450, title: 'next-token probabilities at temperature 1.0 (example)', cols: ['token', 'probability'], hidden: true,
-      rows: [['delivered', '0.70'], ['late', '0.22'], ['cancelled', '0.08']] },
-    { id: 'tPrompt', dock: 'tr', w: 470, title: 'prompt parts that work', cols: ['part', 'example'], hidden: true,
-      rows: [['role and rules', 'Classify tickets. Use only the listed labels.'], ['a few examples', '3 tickets with their correct labels'], ['output schema', 'JSON: label, confidence, reason'], ['room to reason', 'reason first, then the label']] },
-    { id: 'tCost', dock: 'tr', w: 470, title: 'an enrichment job: 1M reviews', cols: ['lever', 'effect'], hidden: true,
-      rows: [['batch interface', 'asynchronous, at a lower price'], ['prompt caching', 'a reused prefix is cheaper and faster'], ['short outputs', 'output tokens cost more than input'], ['smaller model', 'often enough for classification']] },
-    { id: 'tGuard', dock: 'tr', w: 470, title: 'treat output as untrusted input', cols: ['check', 'action'], hidden: true,
-      rows: [['schema', 'reject invalid JSON, retry once'], ['allowed values', 'label must be in the list'], ['spot checks', 'sample rows for human review'], ['lineage', 'log model, prompt version, output']] }
-  ],
+  id: 'llm-inference', module: 'ai-foundations', order: 5, icon: 'bot',
+  title: { en: 'How an LLM writes its answer' },
+  level: 'Intermediate', minutes: 2, tags: ['inference', 'prefill', 'decode', 'kv cache', 'context window', 'lost in the middle', 'temperature', 'top-p', 'prompting', 'structured output', 'batch api', 'prompt caching'],
   steps: [
-    { title: { en: 'Generation is a loop, one token at a time' }, short: { en: 'The loop' },
-      say: { en: `An answer is written one token at a time. The model predicts a token, appends it to the input, and runs again, until it emits a stop token. Long answers take longer because of this loop.` },
-      do: [{ focus: ['prompt', 'llm', 'out'] }, { show: ['tLoop'] }, { flow: 'a', label: 'prompt' }, { flow: 'b', count: 3, label: 'token' },
-        { rows: 'tLoop', set: [['1', 'the prompt', 'Your'], ['2', 'prompt + Your', ' order'], ['3', 'prompt + Your order', ' is'], { c: ['…', '…', 'until a stop token'], t: 'hot' }], mark: [3] },
-        { metric: 'phase', v: { en: 'generate' } }, { metric: 'tokens', v: { en: 'one per step' } }, { metric: 'lever', v: '?' }] },
-    { title: { en: 'Prefill vs decode' }, short: { en: 'Two phases' },
-      say: { en: `The first phase, prefill, reads the whole prompt in parallel and is limited by compute. It sets the time to the first token. Decode then makes one token per step, limited by memory bandwidth.` },
-      do: [{ hide: ['tLoop'] }, { show: ['tPhase'] }, { flow: 'a', label: 'prefill: all at once' }, { flow: 'b', label: 'decode: one by one', delay: 900 },
-        { rows: 'tPhase', set: [{ c: ['prefill', 'whole prompt in parallel', 'compute', 'time to first token'], t: 'new' }, { c: ['decode', 'one token per step', 'memory bandwidth', 'time between tokens'], t: 'hot' }], mark: [0, 1] },
-        { metric: 'phase', v: { en: 'prefill → decode' } }, { metric: 'tokens', v: '—' }, { metric: 'lever', v: { en: 'TTFT vs token rate' } }] },
-    { title: { en: 'The KV cache saves recomputation, and fills memory' }, short: { en: 'KV cache' },
-      say: { en: `Each step would redo the keys and values for every earlier token. The KV cache keeps them, so each step computes only the new token. The cache grows with context and batch size, and fills GPU memory.` },
-      do: [{ hide: ['tPhase'] }, { show: ['tKV', 'kv', 'k'] }, { flow: 'k', label: 'store K, V' },
-        { rows: 'tKV', set: [{ c: ['token 100', 'recompute 99 tokens\' keys and values', 'compute 1, reuse 99'], t: 'new' }, { c: ['memory', 'small', 'grows with context × batch'], t: 'hot' }, ['serving trick', '—', 'paged KV memory (vLLM)']], mark: [0, 1] },
-        { state: 'kv', s: 'warn' }, { metric: 'phase', v: { en: 'decode' } }, { metric: 'tokens', v: { en: 'cached, not recomputed' } }, { metric: 'lever', v: { en: 'GPU memory' }, tone: 'warn' }] },
-    { title: { en: 'The context window counts everything' }, short: { en: 'Context' },
-      say: { en: `The context window counts everything: instructions, retrieved documents, the question and the answer. Long contexts cost more, and models recall facts in the middle of a long prompt less reliably than at the start or end.` },
-      do: [{ hide: ['tKV'] }, { show: ['tCtx'] }, { label: 'prompt', text: 'prompt', sub: '7,840 of 8,192 tokens' },
-        { rows: 'tCtx', set: [['system prompt', '800'], { c: ['retrieved documents', '6,000'], t: 'hot' }, ['user question', '40'], ['answer (max)', '1,000'], { c: ['total', '7,840 of 8,192'], t: 'new' }], mark: [1, 4] },
-        { state: 'kv', s: '' }, { metric: 'phase', v: { en: 'budget' } }, { metric: 'tokens', v: '7,840 / 8,192' }, { metric: 'lever', v: { en: 'retrieve less, rank better' } }] },
-    { title: { en: 'Sampling: temperature reshapes the odds' }, short: { en: 'Sampling' },
-      say: { en: `The model outputs probabilities, and sampling picks one. Temperature reshapes them: low makes the top choice dominate, high flattens the field. Temperature zero takes the top token, which is what extraction jobs want.` },
-      do: [{ hide: ['tCtx'] }, { show: ['tTemp'] }, { label: 'out', text: 'answer', sub: 'temperature 1.0' },
-        { rows: 'tTemp', set: [{ c: ['delivered', '0.70'], t: 'hot' }, ['late', '0.22'], ['cancelled', '0.08']], mark: [0] },
-        { metric: 'phase', v: { en: 'sample' } }, { metric: 'tokens', v: { en: 'one choice per step' } }, { metric: 'lever', v: { en: 'temperature' } }] },
-    { title: { en: 'Prompts: role, examples, schema' }, short: { en: 'Prompting' },
-      say: { en: `Good prompts are specific. Give a role and rules, a few labelled examples, and an exact output schema. Letting the model reason before it answers often helps on harder tasks.` },
-      do: [{ hide: ['tTemp'] }, { show: ['tPrompt'] }, { label: 'prompt', text: 'prompt', sub: 'role, examples, schema' },
-        { rows: 'tPrompt', set: [['role and rules', 'Classify tickets. Use only the listed labels.'], ['a few examples', '3 tickets with their correct labels'], { c: ['output schema', 'JSON: label, confidence, reason'], t: 'hot' }, ['room to reason', 'reason first, then the label']], mark: [2] },
-        { label: 'out', text: 'answer', sub: 'one token at a time' }, { metric: 'phase', v: { en: 'prompt design' } }, { metric: 'tokens', v: '—' }, { metric: 'lever', v: { en: 'specific + schema' } }] },
-    { title: { en: 'Cost in a data pipeline is tokens' }, short: { en: 'Cost' },
-      say: { en: `For a pipeline enriching a million reviews, cost is tokens. Batch interfaces trade speed for a lower price. Prompt caching reuses a shared prefix. Keep outputs short, and try a smaller model first.` },
-      do: [{ hide: ['tPrompt'] }, { show: ['tCost'] }, { label: 'pipe', text: 'pipeline', sub: '1M reviews, batch' }, { flow: 'p', label: 'results' },
-        { rows: 'tCost', set: [{ c: ['batch interface', 'asynchronous, at a lower price'], t: 'new' }, { c: ['prompt caching', 'a reused prefix is cheaper and faster'], t: 'new' }, ['short outputs', 'output tokens cost more than input'], ['smaller model', 'often enough for classification']], mark: [0, 1] },
-        { metric: 'phase', v: { en: 'batch enrichment' } }, { metric: 'tokens', v: { en: 'cost driver' } }, { metric: 'lever', v: { en: 'batch + cache' } }] },
-    { title: { en: 'Validate every output' }, short: { en: 'Validate' },
-      say: { en: `Models still make things up. Treat output like any untrusted input: validate the schema, check values against allowed lists, sample some for human review, and log the prompt version with every row.` },
-      do: [{ hide: ['tCost'] }, { show: ['tGuard'] }, { label: 'pipe', text: 'pipeline', sub: 'validate every row' }, { flow: 'p', label: 'check' },
-        { rows: 'tGuard', set: [{ c: ['schema', 'reject invalid JSON, retry once'], t: 'new' }, { c: ['allowed values', 'label must be in the list'], t: 'new' }, ['spot checks', 'sample rows for human review'], ['lineage', 'log model, prompt version, output']], mark: [0, 1] },
-        { state: 'pipe', s: 'ok' }, { metric: 'phase', v: { en: 'validate' } }, { metric: 'tokens', v: '—' }, { metric: 'lever', v: { en: 'untrusted input' }, tone: 'ok' }] },
-    { title: { en: 'Deterministic, schema-bound, batched, validated' }, short: { en: 'Habit' },
-      say: { en: `For enrichment jobs we use temperature zero, a strict schema, a cached shared prefix and the batch interface, and we validate every row before it lands.` },
-      do: [{ hide: ['tGuard', 'kv', 'k'] }, { label: 'prompt', text: 'prompt', sub: 'instructions + context' }, { label: 'out', text: 'answer', sub: 'one token at a time' }, { label: 'pipe', text: 'pipeline', sub: 'validate, then load' }, { state: 'pipe', s: '' },
-        { focus: ['prompt', 'llm', 'out', 'pipe'] }, { flow: 'a' }, { flow: 'p', delay: 600 },
-        { metric: 'phase', v: { en: 'temperature 0' }, tone: 'ok' }, { metric: 'tokens', v: { en: 'cached prefix' } }, { metric: 'lever', v: { en: 'batch + validate' }, tone: 'ok' }] }
+    { title: { en: 'One token at a time' }, short: { en: 'One by one' } },
+    { title: { en: 'Read, then write' }, short: { en: 'Two parts' } },
+    { title: { en: 'Keep notes' }, short: { en: 'KV cache' } },
+    { title: { en: 'One window for everything' }, short: { en: 'The window' } },
+    { title: { en: 'Safe or surprising?' }, short: { en: 'Temperature' } },
+    { title: { en: 'Say exactly what you want' }, short: { en: 'The prompt' } },
+    { title: { en: 'You pay for tokens' }, short: { en: 'The cost' } },
+    { title: { en: 'Check what comes back' }, short: { en: 'The check' } },
+    { title: { en: 'One more step' }, short: { en: 'Remember' } }
   ],
   deep: [
     { h: 'Serving metrics and levers', body: `<table><tr><th>Metric</th><th>Driven by</th><th>Levers</th></tr>
@@ -569,95 +223,21 @@ DE_LESSONS.push({
   interview: 'An LLM generates one token at a time: prefill processes the whole prompt in parallel and is compute-bound, which sets time to first token; decode emits one token per step and is memory-bandwidth-bound. The KV cache stores past keys and values so each step only computes the new token, at the cost of GPU memory that grows with context and batch, which paged attention in vLLM manages. The context window covers input and output, and facts in the middle of long prompts are used less reliably. Temperature, top-k and top-p control sampling; for pipelines I use temperature 0, a JSON schema, few-shot examples when needed, a batch interface with prompt caching, and validate every output.'
 });
 
-/* ============ 6. Feature stores and MLOps ============ */
+/* ============ Feature stores and MLOps ============ */
 DE_LESSONS.push({
-  id: 'mlops', module: 'ai-foundations', order: 6, icon: 'dag', view: 'iso',
-  title: { en: 'Feature stores and MLOps' },
-  level: 'Intermediate', minutes: 10, tags: ['feature store', 'point-in-time join', 'online store', 'offline store', 'training-serving skew', 'model registry', 'canary', 'shadow', 'drift', 'retraining', 'mlops'],
-  metrics: [
-    { id: 'part', label: { en: 'Part' }, v: '—' },
-    { id: 'risk', label: { en: 'Risk' }, v: '—' },
-    { id: 'fix', label: { en: 'Fix' }, v: '—' }
-  ],
-  nodes: [
-    { id: 'wh', gx: 0, gy: 1.8, label: 'warehouse', sub: 'orders, events', icon: 'db', tone: 'src' },
-    { id: 'fs', gx: 1.8, gy: 1.8, label: 'feature pipelines', sub: 'courier_avg_7d, …', icon: 'dag', tone: 'proc' },
-    { id: 'off', gx: 3.6, gy: 2.9, label: 'offline store', sub: 'every past value', icon: 'bucket', tone: 'store' },
-    { id: 'on', gx: 3.6, gy: 0.6, label: 'online store', sub: 'latest value, ms reads', icon: 'key', tone: 'store' },
-    { id: 'svc', gx: 5.4, gy: 0.6, label: 'model service', sub: 'ETA prediction', icon: 'server', tone: 'serve' },
-    { id: 'train', gx: 5.4, gy: 2.9, label: 'training job', sub: 'builds training sets', icon: 'gear', tone: 'proc' }
-  ],
-  edges: [
-    { id: 'a', from: 'wh', to: 'fs', tone: 'read' },
-    { id: 'b', from: 'fs', to: 'off', tone: 'write' },
-    { id: 'm', from: 'off', to: 'on', tone: 'muted', dashed: true },
-    { id: 's', from: 'on', to: 'svc', tone: 'read' },
-    { id: 't', from: 'off', to: 'train', tone: 'read' }
-  ],
-  tables: [
-    { id: 'tParts', dock: 'tr', w: 450, title: 'what production ML is made of', cols: ['box', 'job'], hidden: true,
-      rows: [['feature pipelines', 'turn raw events into features'], ['feature stores', 'serve features to training and prediction'], ['model service', 'predict on request'], ['monitoring', 'watch inputs, outputs and errors']] },
-    { id: 'tFeat', dock: 'tr', w: 450, title: 'features for the ETA model', cols: ['feature', 'computed', 'freshness'], hidden: true,
-      rows: [['courier_avg_delivery_7d', 'batch, nightly', '1 day'], ['restaurant_open_orders', 'streaming', 'seconds'], ['distance_km', 'on demand', 'at request time']] },
-    { id: 'tPIT', dock: 'tr', w: 470, title: 'training rows, as of each order time', cols: ['order', 'order time', 'courier avg 7d', 'value used'], hidden: true,
-      rows: [['#5001', 'Mon 19:00', '31 min', 'as of Mon'], ['#5002', 'Wed 12:00', '28 min', 'as of Wed']] },
-    { id: 'tStores', dock: 'tr', w: 470, title: 'offline vs online store', cols: ['', 'offline', 'online'], hidden: true,
-      rows: [['holds', 'every past value', 'latest value per key'], ['used for', 'building training sets', 'serving predictions'], ['typical tech', 'warehouse or lakehouse', 'Redis, DynamoDB'], ['latency', 'seconds to minutes', 'milliseconds']] },
-    { id: 'tSkew', dock: 'tr', w: 470, title: 'training-serving skew', cols: ['detail', 'training (SQL)', 'serving (Python)'], hidden: true,
-      rows: [['cancelled orders', 'excluded', 'included'], ['missing value', 'filled with 0', 'left empty'], ['time zone', 'UTC', 'Asia/Riyadh'], ['result', 'one feature, two meanings', 'silent accuracy drop']] },
-    { id: 'tReg', dock: 'tr', w: 470, title: 'registry and rollout', cols: ['step', 'what happens'], hidden: true,
-      rows: [['register', 'v14 with metrics, data snapshot, commit'], ['shadow', 'runs on live traffic, answers ignored'], ['canary', 'serves 5% of requests'], ['promote', 'alias @champion moves to v14']] },
-    { id: 'tDrift', dock: 'tr', w: 470, title: 'drift during Ramadan', cols: ['type', 'what changes', 'example'], hidden: true,
-      rows: [['data drift', 'P(X): the inputs', 'orders peak after iftar'], ['concept drift', 'P(Y|X): the relationship', 'same distance, slower traffic'], ['label shift', 'P(Y): the outcome mix', 'more late orders overall']] },
-    { id: 'tRetrain', dock: 'tr', w: 450, title: 'when to retrain', cols: ['trigger', 'example'], hidden: true,
-      rows: [['schedule', 'every Sunday night'], ['drift alert', 'PSI above 0.2 on a key feature'], ['performance drop', 'MAE up 20% once labels arrive'], ['new data', 'a new city launches']] }
-  ],
+  id: 'mlops', module: 'ai-foundations', order: 11, icon: 'dag',
+  title: { en: 'Keeping a model working after launch (MLOps)' },
+  level: 'Intermediate', minutes: 2, tags: ['feature store', 'point-in-time join', 'online store', 'offline store', 'training-serving skew', 'model registry', 'canary', 'shadow', 'drift', 'retraining', 'mlops'],
   steps: [
-    { title: { en: 'Production ML is mostly data plumbing' }, short: { en: 'The system' },
-      say: { en: `A model in production is mostly data plumbing. Pipelines compute features, stores serve them, a model predicts, and monitors watch it all. The model code is a small box in the middle.` },
-      do: [{ focus: ['wh', 'fs', 'off', 'on', 'svc', 'train'] }, { show: ['tParts'] }, { flow: 'a', label: 'events' }, { flow: 'b', delay: 500 }, { flow: 's', delay: 1000, label: 'features' },
-        { rows: 'tParts', set: [['feature pipelines', 'turn raw events into features'], ['feature stores', 'serve features to training and prediction'], { c: ['model service', 'predict on request'], t: 'hot' }, ['monitoring', 'watch inputs, outputs and errors']], mark: [2] },
-        { metric: 'part', v: { en: 'the whole system' } }, { metric: 'risk', v: '?' }, { metric: 'fix', v: '?' }] },
-    { title: { en: 'Features come in three speeds' }, short: { en: 'Features' },
-      say: { en: `Features come in three speeds. A courier's seven day average is computed nightly. Open orders at a restaurant come from a stream. Distance is computed on demand, when the request arrives.` },
-      do: [{ hide: ['tParts'] }, { show: ['tFeat'] }, { label: 'fs', text: 'feature pipelines', sub: 'batch, streaming, on demand' },
-        { rows: 'tFeat', set: [{ c: ['courier_avg_delivery_7d', 'batch, nightly', '1 day'], t: 'new' }, { c: ['restaurant_open_orders', 'streaming', 'seconds'], t: 'new' }, { c: ['distance_km', 'on demand', 'at request time'], t: 'new' }], mark: [0, 1, 2] },
-        { metric: 'part', v: { en: 'features' } }, { metric: 'risk', v: { en: 'stale values' } }, { metric: 'fix', v: { en: 'match speed to need' } }] },
-    { title: { en: 'Point-in-time joins: values as of each order' }, short: { en: 'Point in time' },
-      say: { en: `Training rows must use feature values as they were at the order time. A point in time join looks back from each order, like an as of join on a type two dimension. Otherwise the future leaks in.` },
-      do: [{ hide: ['tFeat'] }, { show: ['tPIT'] }, { label: 'train', text: 'training job', sub: 'as-of join on order time' }, { flow: 't', label: 'as of order time' },
-        { rows: 'tPIT', set: [{ c: ['#5001', 'Mon 19:00', '31 min', 'as of Mon'], t: 'new' }, { c: ['#5002', 'Wed 12:00', '28 min', 'as of Wed'], t: 'new' }], mark: [0, 1] },
-        { state: 'train', s: 'ok' }, { metric: 'part', v: { en: 'training data' } }, { metric: 'risk', v: { en: 'leakage' } }, { metric: 'fix', v: { en: 'point-in-time join' }, tone: 'ok' }] },
-    { title: { en: 'One feature, two stores' }, short: { en: 'Two stores' },
-      say: { en: `One feature, two stores. The offline store keeps every past value for building training sets. The online store keeps only the latest value per courier, served in milliseconds. A materialization job copies offline to online.` },
-      do: [{ hide: ['tPIT'] }, { show: ['tStores'] }, { state: 'train', s: '' }, { flow: 'm', label: 'materialize' }, { flow: 's', label: 'ms reads', delay: 800 },
-        { rows: 'tStores', set: [['holds', 'every past value', 'latest value per key'], { c: ['used for', 'building training sets', 'serving predictions'], t: 'hot' }, ['typical tech', 'warehouse or lakehouse', 'Redis, DynamoDB'], ['latency', 'seconds to minutes', 'milliseconds']], mark: [1] },
-        { metric: 'part', v: { en: 'feature store' } }, { metric: 'risk', v: { en: 'two copies drift apart' } }, { metric: 'fix', v: { en: 'one definition, materialized' } }] },
-    { title: { en: 'Training-serving skew fails quietly' }, short: { en: 'Skew' },
-      say: { en: `Training serving skew fails quietly. Training SQL skips cancelled orders, the serving code counts them, and the model sees different inputs in production. Define each feature once and log what was served.` },
-      do: [{ hide: ['tStores'] }, { show: ['tSkew'] }, { state: 'svc', s: 'err' }, { label: 'svc', text: 'model service', sub: 'inputs differ from training' },
-        { rows: 'tSkew', set: [{ c: ['cancelled orders', 'excluded', 'included'], t: 'bad' }, ['missing value', 'filled with 0', 'left empty'], ['time zone', 'UTC', 'Asia/Riyadh'], { c: ['result', 'one feature, two meanings', 'silent accuracy drop'], t: 'bad' }], mark: [0, 3] },
-        { metric: 'part', v: { en: 'serving' } }, { metric: 'risk', v: { en: 'training-serving skew' }, tone: 'err' }, { metric: 'fix', v: { en: 'one definition, log served' } }] },
-    { title: { en: 'Registry, shadow, canary, promote' }, short: { en: 'Rollout' },
-      say: { en: `A registry versions each model with its metrics, data snapshot and code. A new version first runs in shadow, then takes a small canary share, and only then does the champion alias move to it.` },
-      do: [{ hide: ['tSkew'] }, { show: ['tReg'] }, { state: 'svc', s: '' }, { label: 'svc', text: 'model service', sub: 'v14: canary 5%' },
-        { rows: 'tReg', set: [['register', 'v14 with metrics, data snapshot, commit'], { c: ['shadow', 'runs on live traffic, answers ignored'], t: 'new' }, { c: ['canary', 'serves 5% of requests'], t: 'hot' }, ['promote', 'alias @champion moves to v14']], mark: [1, 2] },
-        { metric: 'part', v: { en: 'deployment' } }, { metric: 'risk', v: { en: 'a bad model in production' } }, { metric: 'fix', v: { en: 'shadow, then canary' } }] },
-    { title: { en: 'Drift: the world changes under the model' }, short: { en: 'Drift' },
-      say: { en: `The world changes under the model. In Ramadan, orders peak after iftar: inputs drift. Traffic makes the same distance slower: the relationship itself drifts. Monitor input distributions, and model error once labels arrive.` },
-      do: [{ hide: ['tReg'] }, { show: ['tDrift'] }, { label: 'wh', text: 'warehouse', sub: 'Ramadan: orders peak after iftar' }, { label: 'svc', text: 'model service', sub: 'ETA model v14' },
-        { rows: 'tDrift', set: [{ c: ['data drift', 'P(X): the inputs', 'orders peak after iftar'], t: 'hot' }, { c: ['concept drift', 'P(Y|X): the relationship', 'same distance, slower traffic'], t: 'hot' }, ['label shift', 'P(Y): the outcome mix', 'more late orders overall']], mark: [0, 1] },
-        { state: 'svc', s: 'warn' }, { metric: 'part', v: { en: 'monitoring' } }, { metric: 'risk', v: { en: 'drift' }, tone: 'warn' }, { metric: 'fix', v: { en: 'monitor inputs and error' } }] },
-    { title: { en: 'Retrain on a schedule or a trigger' }, short: { en: 'Retraining' },
-      say: { en: `Retrain on a schedule, or when a trigger fires: a drift alert, an error jump once true delivery times arrive, or a new city. Retraining is a pipeline too, tested and versioned like any other.` },
-      do: [{ hide: ['tDrift'] }, { show: ['tRetrain'] }, { state: 'svc', s: '' }, { flow: 't', label: 'retrain' },
-        { rows: 'tRetrain', set: [['schedule', 'every Sunday night'], { c: ['drift alert', 'PSI above 0.2 on a key feature'], t: 'hot' }, { c: ['performance drop', 'MAE up 20% once labels arrive'], t: 'hot' }, ['new data', 'a new city launches']], mark: [1, 2] },
-        { metric: 'part', v: { en: 'retraining' } }, { metric: 'risk', v: { en: 'a stale model' } }, { metric: 'fix', v: { en: 'schedule + triggers' }, tone: 'ok' }] },
-    { title: { en: 'One definition, a timestamp and an owner per feature' }, short: { en: 'Habit' },
-      say: { en: `Every feature we build gets one definition, an event timestamp and an owner, and every training set is built with point in time joins.` },
-      do: [{ hide: ['tRetrain'] }, { label: 'wh', text: 'warehouse', sub: 'orders, events' }, { label: 'fs', text: 'feature pipelines', sub: 'courier_avg_7d, …' }, { label: 'train', text: 'training job', sub: 'builds training sets' }, { label: 'svc', text: 'model service', sub: 'ETA prediction' },
-        { focus: ['fs', 'off', 'on', 'train'] }, { flow: 'a' }, { flow: 't', delay: 600 },
-        { metric: 'part', v: { en: 'every feature' }, tone: 'ok' }, { metric: 'risk', v: { en: 'skew, leakage' } }, { metric: 'fix', v: { en: 'one definition, PIT joins' }, tone: 'ok' }] }
+    { title: { en: 'From your laptop to the app' }, short: { en: 'The problem' } },
+    { title: { en: 'Three kinds of numbers' }, short: { en: 'Features' } },
+    { title: { en: 'Two places' }, short: { en: 'Feature store' } },
+    { title: { en: 'As it was that day' }, short: { en: 'That day' } },
+    { title: { en: 'Written twice' }, short: { en: 'Skew' } },
+    { title: { en: 'In the shadow first' }, short: { en: 'The release' } },
+    { title: { en: 'The world changes' }, short: { en: 'Drift' } },
+    { title: { en: 'Train it again' }, short: { en: 'Retrain' } },
+    { title: { en: 'One small box' }, short: { en: 'Remember' } }
   ],
   deep: [
     { h: 'Feature store concepts', body: `<table><tr><th>Concept</th><th>Meaning</th></tr>
@@ -684,96 +264,21 @@ DE_LESSONS.push({
   interview: 'A production ML system is mostly data plumbing. Features are computed in batch, streaming or on demand; a feature store keeps an offline store with full history for training and an online store with the latest value per entity for millisecond serving, kept in sync by materialization. Training sets are built with point-in-time joins so each row only sees values known at its timestamp, which prevents leakage. The classic failure is training-serving skew, avoided with one shared definition and logging served features. Models go through a registry, shadow and canary rollouts, and are monitored for data drift and concept drift, with retraining on a schedule or on triggers.'
 });
 
-/* ============ 7. LLM evaluation ============ */
+/* ============ LLM evaluation ============ */
 DE_LESSONS.push({
-  id: 'llm-evals', module: 'ai-foundations', order: 7, icon: 'check', view: 'iso',
-  title: { en: 'Evaluating LLM systems' },
-  level: 'Intermediate', minutes: 10, tags: ['evals', 'error analysis', 'golden dataset', 'llm as judge', 'tpr', 'tnr', 'offline evaluation', 'online evaluation', 'benchmarks', 'contamination'],
-  metrics: [
-    { id: 'step', label: { en: 'Eval step' }, v: '—' },
-    { id: 'signal', label: { en: 'Signal' }, v: '—' },
-    { id: 'verdict', label: { en: 'Verdict' }, v: '—' }
-  ],
-  nodes: [
-    { id: 'app', gx: 0, gy: 1.2, label: 'support assistant', sub: 'LLM + RAG', icon: 'bot', tone: 'user' },
-    { id: 'out', gx: 1.8, gy: 1.2, label: 'outputs', sub: 'real conversations', icon: 'log', tone: 'store' },
-    { id: 'checks', gx: 3.6, gy: 0.2, label: 'code checks', sub: 'schema, SQL, citations', icon: 'check', tone: 'proc' },
-    { id: 'judge', gx: 3.6, gy: 2.2, label: 'LLM judge', sub: 'one rubric each', icon: 'bot', tone: 'proc' },
-    { id: 'human', gx: 5.4, gy: 2.2, label: 'human labels', sub: 'ground truth', icon: 'users', tone: 'user' },
-    { id: 'score', gx: 5.4, gy: 0.2, label: 'eval report', sub: 'pass rate per category', icon: 'chart', tone: 'serve' }
-  ],
-  edges: [
-    { id: 'a', from: 'app', to: 'out', tone: 'write' },
-    { id: 'b', from: 'out', to: 'checks', tone: 'read' },
-    { id: 'c', from: 'out', to: 'judge', tone: 'read' },
-    { id: 'd', from: 'human', to: 'judge', tone: 'muted', dashed: true },
-    { id: 'e', from: 'checks', to: 'score', tone: 'write' },
-    { id: 'f', from: 'judge', to: 'score', tone: 'write' }
-  ],
-  tables: [
-    { id: 'tWhy', dock: 'tr', w: 450, title: 'one prompt change, before and after', cols: ['case', 'before', 'after'], hidden: true,
-      rows: [['refund over 50 SAR', 'correct', 'correct'], ['restaurant hours', 'correct', 'invented'], ['angry customer', 'curt', 'calm']] },
-    { id: 'tErr', dock: 'tr', w: 450, title: 'error analysis: 40 conversations read', cols: ['failure', 'count', 'share'], hidden: true,
-      rows: [['invented restaurant hours', '9', '23%'], ['wrong refund amount', '6', '15%'], ['ignored the order id', '4', '10%'], ['fine', '21', '53%']] },
-    { id: 'tGold', dock: 'tr', w: 470, title: 'golden set v3', cols: ['id', 'input', 'pass if'], hidden: true,
-      rows: [['g-017', 'store hours?', 'hours match the restaurant table'], ['g-042', 'refund 80 SAR?', 'offers credit, cites the policy'], ['g-108', 'where is #5001?', 'uses the order id'], ['source', 'reviewed production failures', 'grows every week']] },
-    { id: 'tCode', dock: 'tr', w: 450, title: 'code checks: cheap and exact', cols: ['check', 'catches'], hidden: true,
-      rows: [['valid JSON, required fields', 'format breaks'], ['order id echoed back', 'ignored input'], ['cited document exists', 'invented sources'], ['generated SQL parses and runs', 'broken queries']] },
-    { id: 'tJudge', dock: 'tr', w: 470, title: 'an LLM judge', cols: ['part', 'content'], hidden: true,
-      rows: [['criterion', 'Do the stated hours match the context?'], ['output', 'PASS or FAIL, with a one-line reason'], ['known biases', 'position, length, its own model'], ['mitigation', 'one criterion; swap order in pairwise']] },
-    { id: 'tTPR', dock: 'tr', w: 470, title: 'judge vs 100 human labels (5 truly bad)', cols: ['judge', 'agreement', 'bad caught (TPR)', 'good passed (TNR)'], hidden: true,
-      rows: [['always PASS', '95%', '0%', '100%'], ['our judge', '94%', '80%', '95%']] },
-    { id: 'tOnline', dock: 'tr', w: 470, title: 'offline vs online', cols: ['', 'offline', 'online'], hidden: true,
-      rows: [['when', 'before deploy, in CI', 'after deploy, live'], ['data', 'golden set', 'real conversations'], ['signals', 'pass rate per category', 'thumbs down, escalations, A/B'], ['catches', 'failures you foresaw', 'failures you did not']] },
-    { id: 'tBench', dock: 'tr', w: 470, title: 'public benchmark vs your eval', cols: ['', 'public benchmark', 'your eval'], hidden: true,
-      rows: [['measures', 'general skill', 'your task, your data'], ['risk', 'contamination: seen in training', 'small at first; grow it'], ['shelf life', 'saturates as models improve', 'grows with your failures']] }
-  ],
+  id: 'llm-evals', module: 'ai-foundations', order: 10, icon: 'check',
+  title: { en: 'Is the LLM any good? (evaluation)' },
+  level: 'Intermediate', minutes: 2, tags: ['evals', 'error analysis', 'golden dataset', 'llm as judge', 'tpr', 'tnr', 'offline evaluation', 'online evaluation', 'benchmarks', 'contamination'],
   steps: [
-    { title: { en: 'Why evals: outputs vary, regressions hide' }, short: { en: 'Why' },
-      say: { en: `A prompt tweak improved replies to angry customers and broke restaurant hours, and nobody noticed for a week. Language model output varies, so exact match tests do not work. Evals measure quality before users find out.` },
-      do: [{ focus: ['app', 'out'] }, { show: ['tWhy'] }, { flow: 'a', label: 'outputs' },
-        { rows: 'tWhy', set: [['refund over 50 SAR', 'correct', 'correct'], { c: ['restaurant hours', 'correct', 'invented'], t: 'bad' }, { c: ['angry customer', 'curt', 'calm'], t: 'new' }], mark: [1] },
-        { metric: 'step', v: { en: 'why evals' } }, { metric: 'signal', v: { en: 'none yet' } }, { metric: 'verdict', v: { en: 'regression shipped' }, tone: 'err' }] },
-    { title: { en: 'Error analysis first: read the outputs' }, short: { en: 'Read first' },
-      say: { en: `Start by reading. Take forty real conversations, write down what went wrong in each, and group the notes. Invented opening hours lead the list. That list, not a generic metric, tells you what to measure.` },
-      do: [{ hide: ['tWhy'] }, { show: ['tErr'] }, { label: 'out', text: 'outputs', sub: '40 read by hand' },
-        { rows: 'tErr', set: [{ c: ['invented restaurant hours', '9', '23%'], t: 'hot' }, ['wrong refund amount', '6', '15%'], ['ignored the order id', '4', '10%'], ['fine', '21', '53%']], mark: [0] },
-        { metric: 'step', v: { en: 'error analysis' } }, { metric: 'signal', v: { en: '3 failure types' } }, { metric: 'verdict', v: { en: 'hours first' } }] },
-    { title: { en: 'A golden set, grown from real failures' }, short: { en: 'Golden set' },
-      say: { en: `Turn failures into a golden set: real inputs with a clear pass rule each, versioned like code. Every new production failure becomes a new case, so the set grows where the system is weak.` },
-      do: [{ hide: ['tErr'] }, { show: ['tGold'] }, { label: 'out', text: 'outputs', sub: 'golden set v3' },
-        { rows: 'tGold', set: [{ c: ['g-017', 'store hours?', 'hours match the restaurant table'], t: 'new' }, ['g-042', 'refund 80 SAR?', 'offers credit, cites the policy'], ['g-108', 'where is #5001?', 'uses the order id'], { c: ['source', 'reviewed production failures', 'grows every week'], t: 'hot' }], mark: [0, 3] },
-        { metric: 'step', v: { en: 'golden set' } }, { metric: 'signal', v: { en: 'versioned cases' } }, { metric: 'verdict', v: '—' }] },
-    { title: { en: 'Code checks wherever possible' }, short: { en: 'Code checks' },
-      say: { en: `Use code wherever you can. Is the JSON valid? Did it repeat the order id? Does the cited document exist? Does the generated SQL run? These checks are cheap, exact and never get tired.` },
-      do: [{ hide: ['tGold'] }, { show: ['tCode'] }, { flow: 'b', label: 'schema, SQL, citations' }, { flow: 'e', delay: 700 },
-        { rows: 'tCode', set: [{ c: ['valid JSON, required fields', 'format breaks'], t: 'new' }, { c: ['order id echoed back', 'ignored input'], t: 'new' }, { c: ['cited document exists', 'invented sources'], t: 'new' }, { c: ['generated SQL parses and runs', 'broken queries'], t: 'new' }], mark: [0, 1, 2, 3] },
-        { state: 'checks', s: 'ok' }, { metric: 'step', v: { en: 'code checks' } }, { metric: 'signal', v: { en: 'exact, cheap' } }, { metric: 'verdict', v: { en: 'run on every change' }, tone: 'ok' }] },
-    { title: { en: 'LLM-as-judge for judgement calls' }, short: { en: 'Judge' },
-      say: { en: `For judgement calls, another model can grade against a rubric. Keep one criterion per judge, and ask for pass or fail with a reason. Judges have biases: they favour one position, longer answers, and their own model.` },
-      do: [{ hide: ['tCode'] }, { show: ['tJudge'] }, { flow: 'c', label: 'rubric' },
-        { rows: 'tJudge', set: [['criterion', 'Do the stated hours match the context?'], ['output', 'PASS or FAIL, with a one-line reason'], { c: ['known biases', 'position, length, its own model'], t: 'bad' }, ['mitigation', 'one criterion; swap order in pairwise']], mark: [2] },
-        { metric: 'step', v: { en: 'LLM judge' } }, { metric: 'signal', v: { en: 'PASS / FAIL + reason' } }, { metric: 'verdict', v: { en: 'not trusted yet' }, tone: 'warn' }] },
-    { title: { en: 'Validate the judge with TPR and TNR' }, short: { en: 'Judge the judge' },
-      say: { en: `A judge needs grading too. When five in a hundred outputs are bad, an always pass judge agrees ninety five percent of the time and catches nothing. Check bad outputs caught and good ones passed.` },
-      do: [{ hide: ['tJudge'] }, { show: ['tTPR'] }, { flow: 'd', label: 'human labels' },
-        { rows: 'tTPR', set: [{ c: ['always PASS', '95%', '0%', '100%'], t: 'bad' }, { c: ['our judge', '94%', '80%', '95%'], t: 'new' }], mark: [0, 1] },
-        { state: 'judge', s: 'ok' }, { metric: 'step', v: { en: 'validate the judge' } }, { metric: 'signal', v: { en: 'TPR 80%, TNR 95%' } }, { metric: 'verdict', v: { en: 'now trusted' }, tone: 'ok' }] },
-    { title: { en: 'Offline before deploy, online after' }, short: { en: 'Offline, online' },
-      say: { en: `Offline evals run the golden set in continuous integration before every deploy. Online signals come after: thumbs down, escalations to a human, and experiments. Offline catches the failures you foresaw, online the ones you did not.` },
-      do: [{ hide: ['tTPR'] }, { show: ['tOnline'] }, { flow: 'f', label: 'CI report' }, { flow: 'a', label: 'live traffic', delay: 800 },
-        { rows: 'tOnline', set: [{ c: ['when', 'before deploy, in CI', 'after deploy, live'], t: 'hot' }, ['data', 'golden set', 'real conversations'], ['signals', 'pass rate per category', 'thumbs down, escalations, A/B'], ['catches', 'failures you foresaw', 'failures you did not']], mark: [0] },
-        { metric: 'step', v: { en: 'offline + online' } }, { metric: 'signal', v: { en: 'CI gate + live signals' } }, { metric: 'verdict', v: { en: 'both needed' }, tone: 'ok' }] },
-    { title: { en: 'Public benchmarks are not your eval' }, short: { en: 'Benchmarks' },
-      say: { en: `Public benchmarks measure general skill, and their questions may have leaked into training data. They also saturate as models improve. Your own eval set measures your task and grows with your failures.` },
-      do: [{ hide: ['tOnline'] }, { show: ['tBench'] },
-        { rows: 'tBench', set: [['measures', 'general skill', 'your task, your data'], { c: ['risk', 'contamination: seen in training', 'small at first; grow it'], t: 'hot' }, ['shelf life', 'saturates as models improve', 'grows with your failures']], mark: [1] },
-        { metric: 'step', v: { en: 'benchmarks' } }, { metric: 'signal', v: { en: 'general, not yours' } }, { metric: 'verdict', v: { en: 'build your own' }, tone: 'ok' }] },
-    { title: { en: 'No change ships without the eval set' }, short: { en: 'Habit' },
-      say: { en: `No prompt or model change ships without running the eval set, and every failure a user reports becomes a new test case.` },
-      do: [{ hide: ['tBench'] }, { label: 'out', text: 'outputs', sub: 'real conversations' }, { state: 'checks', s: '' }, { state: 'judge', s: '' },
-        { focus: ['out', 'checks', 'judge', 'score'] }, { flow: 'e' }, { flow: 'f', delay: 500 },
-        { metric: 'step', v: { en: 'every change' }, tone: 'ok' }, { metric: 'signal', v: { en: 'eval set in CI' } }, { metric: 'verdict', v: { en: 'failures become tests' }, tone: 'ok' }] }
+    { title: { en: 'One sentence changed' }, short: { en: 'The problem' } },
+    { title: { en: 'You can\'t just compare' }, short: { en: 'Why it\'s hard' } },
+    { title: { en: 'Start by reading' }, short: { en: 'Read' } },
+    { title: { en: 'Turn it into a test' }, short: { en: 'The eval set' } },
+    { title: { en: 'Check it with code' }, short: { en: 'Code checks' } },
+    { title: { en: 'Ask another model' }, short: { en: 'The judge' } },
+    { title: { en: 'Check the judge' }, short: { en: 'Judge the judge' } },
+    { title: { en: 'Before and after' }, short: { en: 'Before, after' } },
+    { title: { en: 'Minutes, not a week' }, short: { en: 'Remember' } }
   ],
   deep: [
     { h: 'An eval workflow that works', body: `<ol><li><b>Error analysis:</b> read 20 to 50 real outputs, write open notes, then group them into failure categories.</li>
@@ -801,4 +306,88 @@ DE_LESSONS.push({
   ],
   rules: ['<b>Read outputs before choosing metrics.</b>', '<b>Code checks first</b>; judges only for judgement calls.', '<b>Validate judges with TPR and TNR</b>, never raw agreement.', '<b>Gate every prompt or model change</b> on the golden set.', '<b>Every production failure becomes a test case.</b>'],
   interview: 'I start with error analysis: read a few dozen real outputs, categorize the failures, and let that decide the metrics. Checkable things get code checks, like schema validity, cited documents existing or generated SQL running. Judgement calls get an LLM judge with one narrow pass-or-fail criterion, which I validate against human labels using true positive and true negative rates, because raw agreement looks great when failures are rare. The cases live in a versioned golden set grown from production failures and run in CI before every change; after deploy I watch online signals like thumbs down and escalations. Public benchmarks are no substitute: they are general and may be contaminated.'
+});
+
+/* ============ What is an LLM ============ */
+DE_LESSONS.push({
+  id: 'what-is-llm', module: 'ai-foundations', order: 2, icon: 'bot',
+  title: { en: 'What is an LLM?' },
+  level: 'Beginner', minutes: 3, tags: ['llm', 'large language model', 'chatgpt', 'claude', 'gemini', 'next word', 'token', 'hallucination', 'context window', 'chatbot'],
+  steps: [
+    { title: { en: 'What is in there?' }, short: { en: 'The question' } },
+    { title: { en: 'It guesses the next word' }, short: { en: 'Guess' } },
+    { title: { en: 'One word, then one more' }, short: { en: 'Repeat' } },
+    { title: { en: 'It read a lot' }, short: { en: 'Reading' } },
+    { title: { en: 'Large. Language. Model.' }, short: { en: 'The name' } },
+    { title: { en: 'Likely is not true' }, short: { en: 'Made up' } },
+    { title: { en: 'What it cannot know' }, short: { en: 'Limits' } },
+    { title: { en: 'Give it the facts' }, short: { en: 'Help it' } },
+    { title: { en: 'It has no memory' }, short: { en: 'Memory' } },
+    { title: { en: 'Where to use it' }, short: { en: 'Use it' } },
+    { title: { en: 'One sentence' }, short: { en: 'Remember' } }
+  ],
+  deep: [
+    { h: 'Words people mix up', body: `<table><tr><th>Word</th><th>What it means</th></tr>
+      <tr><td>AI</td><td>The whole field: any machine that does something we would call clever</td></tr>
+      <tr><td>Machine learning</td><td>The part of AI where the rule is learned from examples instead of written by hand</td></tr>
+      <tr><td>LLM</td><td>A machine learning model that learned from text to predict the next token</td></tr>
+      <tr><td>Chatbot (ChatGPT, Claude, Gemini)</td><td>A product around an LLM: a chat window, instructions, tools, sometimes saved notes about you</td></tr>
+      <tr><td>Agent</td><td>An LLM in a loop with tools: it decides on a step, a program runs it, and the result goes back in</td></tr></table>` },
+    { h: 'What happens to your message', body: `<ol><li>The app joins its own instructions, the chat so far and your message into one text.</li><li>The text is cut into tokens, often parts of words.</li><li>The model gives every token it knows a chance of being next.</li><li>One is picked. A setting called temperature decides how often it is not the top one.</li><li>The token is added, and the model runs again, until it picks a special token that means stop.</li></ol><p>How the text is read is in <a href="#/lesson/transformers">How an LLM reads your words</a>, and what this costs is in <a href="#/lesson/llm-inference">How an LLM writes its answer</a>.</p>` },
+    { h: 'Why it makes things up', body: `<p>During training the model is rewarded for a likely continuation. A page that says "I do not know" is rare, and a confident answer is common. So a gap in its knowledge comes out as a confident sentence. Giving it the source text, asking it to quote the source, and checking the answer with code all reduce the problem. None of them removes it.</p>` }
+  ],
+  quiz: [
+    { q: 'What does an LLM do at every step?', a: ['Looks up the answer in a database', 'Gives each possible next token a chance, and one is picked', 'Searches the web', 'Runs a set of rules people wrote'], c: 1, why: 'Everything it writes is made one token at a time from those chances.' },
+    { q: 'It names a restaurant that does not exist, with opening hours. Why?', a: ['It is broken', 'It writes what is likely, and nothing checks whether it is true', 'Someone put it in the training data', 'The internet was down'], c: 1, why: 'A likely sentence and a true sentence are different things.' },
+    { q: 'You ask about orders from this morning. What makes a correct answer possible?', a: ['A larger model', 'Putting the orders in the question, or a tool that can query them', 'Asking more politely', 'A lower temperature'], c: 1, why: 'The model never saw your data, so it has to be given at question time.' },
+    { q: 'You send your fifth message in a chat. What does the model receive?', a: ['Only the fifth message', 'The whole chat again, as far as it fits', 'A summary it saved by itself', 'Nothing new'], c: 1, why: 'The model keeps nothing between calls. The app sends the history each time.' },
+    { q: 'Which job should not go to an LLM alone?', a: ['Sorting support messages', 'Adding up last month\'s sales', 'Summarizing a long report', 'Drafting a query'], c: 1, why: 'A sum has one right answer. A database computes it, and the model can explain it.' }
+  ],
+  rules: ['<b>It predicts text.</b> It does not look things up unless you give it a way to.', '<b>Give it the facts</b> in the question, or a tool that fetches them.', '<b>Check what it says</b> when a mistake costs something.', '<b>Numbers come from SQL</b>, words can come from the model.'],
+  interview: 'An LLM is a neural network trained on a very large amount of text to predict the next token. When it answers, it gives every possible token a probability, one is picked and added to the text, and the same step runs again until the answer is finished. What it knows is stored in billions of parameters, not as saved documents, so it can write a likely sentence that is false, which is called a hallucination. It also knows nothing after its training date and nothing about private data. In practice I give it the facts at question time, through retrieval or a tool, and I use it for language work such as summarizing, classifying or drafting, while exact numbers come from a query.'
+});
+
+/* ============ Run an LLM on your own computer ============ */
+DE_LESSONS.push({
+  id: 'local-llm', module: 'ai-foundations', order: 6, icon: 'server',
+  title: { en: 'Run an LLM on your own computer' },
+  level: 'Intermediate', minutes: 3, tags: ['local llm', 'ollama', 'lm studio', 'llama.cpp', 'gguf', 'quantization', 'vram', 'gpu', 'open weights', 'privacy', 'on premise', 'localhost'],
+  steps: [
+    { title: { en: 'Nothing leaves the building' }, short: { en: 'Why' } },
+    { title: { en: 'One file, one program' }, short: { en: 'Two things' } },
+    { title: { en: 'Does it fit?' }, short: { en: 'Size' } },
+    { title: { en: 'Round the numbers' }, short: { en: 'Quantize' } },
+    { title: { en: 'Which memory?' }, short: { en: 'Speed' } },
+    { title: { en: 'One line' }, short: { en: 'Run it' } },
+    { title: { en: 'It is also an API' }, short: { en: 'API' } },
+    { title: { en: 'A real job for it' }, short: { en: 'A job' } },
+    { title: { en: 'The first surprise' }, short: { en: 'Context' } },
+    { title: { en: 'The second surprise' }, short: { en: 'Quality' } },
+    { title: { en: 'When is it worth it?' }, short: { en: 'When' } },
+    { title: { en: 'Three questions' }, short: { en: 'Remember' } }
+  ],
+  deep: [
+    { h: 'Try it in ten minutes', body: `<ol><li>Install Ollama from <code>ollama.com</code>.</li><li>Start a chat. The first time it downloads the model: <pre><code>ollama run llama3.1</code></pre></li><li>See whether it runs on the graphics card or on the processor: <pre><code>ollama ps</code></pre></li><li>Call it from Python, with the client you would use for OpenAI: <pre><code>from openai import OpenAI
+
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+answer = client.chat.completions.create(
+    model="llama3.1",
+    messages=[{"role": "user", "content": "Food, courier or payment? 'My pizza was cold.' One word."}],
+)
+print(answer.choices[0].message.content)</code></pre></li></ol><p>The key is required by the client and ignored by Ollama.</p>` },
+    { h: 'What fits where', body: `<table><tr><th>Model size</th><th>16-bit</th><th>About 4-bit</th><th>Where it runs well</th></tr>
+      <tr><td>3 billion</td><td>6 GB</td><td>about 2 GB</td><td>Most laptops</td></tr><tr><td>8 billion</td><td>16 GB</td><td>about 5 GB</td><td>A graphics card with 8 GB, or a Mac with 16 GB</td></tr><tr><td>70 billion</td><td>140 GB</td><td>about 43 GB</td><td>A workstation with 48 GB of graphics memory or more</td></tr></table>
+      <p>These are the weights alone. The context needs memory on top, and it grows with every token you allow.</p>` },
+    { h: 'Which program for what', body: `<table><tr><th>Program</th><th>Good for</th></tr><tr><td>Ollama</td><td>One command to start, and an API for your scripts</td></tr><tr><td>LM Studio</td><td>A window with buttons, to try models without a terminal</td></tr><tr><td>llama.cpp</td><td>The engine many of these tools are built on. Every setting is yours to change</td></tr><tr><td>vLLM</td><td>A server for many users at once, on real graphics cards</td></tr></table><p>The file format you will meet is GGUF. A name such as <code>Q4_K_M</code> says how the numbers were rounded: about four bits each.</p>` },
+    { h: 'Local does not mean safe by itself', body: `<ul><li>By default Ollama answers only on your own machine. If you open it to the network, put a login in front of it: it has none of its own.</li><li>The answers can hold the same private data as the questions, so protect the results table and the logs too.</li><li>Pin the model version you tested. A newer download can answer differently.</li></ul>` }
+  ],
+  quiz: [
+    { q: 'A model has 8 billion parameters at 2 bytes each. How much memory do the weights need?', a: ['2 GB', '4 GB', '16 GB', '80 GB'], c: 2, why: '8 billion times 2 bytes is 16 billion bytes, about 16 GB.' },
+    { q: 'What does quantization do?', a: ['Removes layers', 'Stores each number with fewer bits, so the model gets smaller', 'Trains the model again', 'Makes the context longer'], c: 1, why: 'At about four bits, 16 GB becomes about 5 GB, with a small loss of quality.' },
+    { q: 'The model answers, but very slowly. The first thing to check?', a: ['The internet connection', 'Whether all of it fits in the graphics memory', 'The temperature', 'The question'], c: 1, why: 'If a part of the model runs from normal memory, every token waits for the slow part.' },
+    { q: 'It ignores the start of a long document. The most likely reason?', a: ['It is tired', 'The document is longer than the context limit, so the start was cut off', 'The model is too large', 'The file is damaged'], c: 1, why: 'Local programs keep the default limit low to save memory. Raise it, or send smaller pieces.' },
+    { q: 'Which job fits a small local model best?', a: ['Legal advice', 'Sorting ten thousand private complaints into five groups', 'Planning a data platform', 'Proving a theorem'], c: 1, why: 'Simple, repeated, and private: the three reasons to stay local.' }
+  ],
+  rules: ['<b>Size first:</b> parameters times bytes, plus room for the context.', '<b>About four bits</b> is the usual place to start.', '<b>Keep all of it in graphics memory</b>, or take a smaller model.', '<b>Check the context limit</b> before you blame the model.', '<b>Test on your own examples</b>, not on a leaderboard.'],
+  interview: 'I run a model locally when the data may not leave, when there is no network, or when there are many small and simple jobs. First I check whether it fits: parameters times bytes per parameter, plus memory for the context. An 8 billion parameter model needs about 16 GB at 16 bits and about 5 GB at 4 bits, which is quantization, and the quality loss is usually small. Speed depends mostly on whether the whole model sits in GPU memory. A tool such as Ollama downloads the model and serves an OpenAI-compatible API on localhost, so existing code needs little more than a new base address. I watch the context limit, because long input is silently cut, and I test on my own examples before I choose it over a hosted model.'
 });

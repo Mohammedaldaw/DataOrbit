@@ -1,7 +1,7 @@
-/* Concept map (js/map.js). Cluster colours (--m-*) and link-type colours (--l-*) are read by the canvas too. */
+/* Concept map (js/map/map.js). Cluster colours (--m-*) and link-type colours (--l-*) are read by the canvas too. */
 .cmap-root {
   --m-foundations: #3463c9; --m-modeling: #6c4cb6; --m-pipelines: #b06a12; --m-streaming: #b2346c;
-  --m-storage: #23744a; --m-quality: #0e7c86; --m-ai: #c2562f; --m-interviews: #52606f; --m-problem: #b83232;
+  --m-storage: #23744a; --m-quality: #0e7c86; --m-ai: #c2562f; --m-interviews: #52606f; --m-history: #7a6a1f; --m-problem: #b83232;
   --l-needs: #2869b0; --l-part: #6c4cb6; --l-feeds: #b2346c; --l-vs: #9a6a00; --l-solves: #23744a;
   --glass: color-mix(in srgb, var(--panel) 82%, transparent);
   --spring: cubic-bezier(.22, 1.2, .36, 1);
@@ -16,13 +16,13 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .cmap-root {
     --m-foundations: #7ea2ff; --m-modeling: #b29bf0; --m-pipelines: #e9a94e; --m-streaming: #ef7fae;
-    --m-storage: #5cc68a; --m-quality: #4fc6cf; --m-ai: #f08a5d; --m-interviews: #a9b6c6; --m-problem: #ef6b6b;
+    --m-storage: #5cc68a; --m-quality: #4fc6cf; --m-ai: #f08a5d; --m-interviews: #a9b6c6; --m-history: #d3c26a; --m-problem: #ef6b6b;
     --l-needs: #69aef5; --l-part: #b29bf0; --l-feeds: #ef7fae; --l-vs: #e6b04a; --l-solves: #5cc68a;
   }
 }
 :root[data-theme="dark"] .cmap-root {
   --m-foundations: #7ea2ff; --m-modeling: #b29bf0; --m-pipelines: #e9a94e; --m-streaming: #ef7fae;
-  --m-storage: #5cc68a; --m-quality: #4fc6cf; --m-ai: #f08a5d; --m-interviews: #a9b6c6; --m-problem: #ef6b6b;
+  --m-storage: #5cc68a; --m-quality: #4fc6cf; --m-ai: #f08a5d; --m-interviews: #a9b6c6; --m-history: #d3c26a; --m-problem: #ef6b6b;
   --l-needs: #69aef5; --l-part: #b29bf0; --l-feeds: #ef7fae; --l-vs: #e6b04a; --l-solves: #5cc68a;
 }
 main.cmap { padding: 0; max-width: none; margin: 0; }
