@@ -17,26 +17,30 @@
 
 Every lesson is a short story on one board. The same things move from place to place while a voice explains them, with captions in English or Arabic.
 
-| | |
-|---|---|
-| ![How Spark works: one driver plans, three executors do the work](docs/screenshots/readme/spark.webp) | ![Search by meaning: the word closest to what Omar wants](docs/screenshots/readme/search-by-meaning.webp) |
-| ![A lakehouse table switches to a new list of files in one step](docs/screenshots/readme/lakehouse.webp) | ![The Kafka lesson in the player, with its controls and captions](docs/screenshots/readme/lesson.webp) |
+<p align="center">
+  <img src="docs/screenshots/readme/spark.webp" alt="How Spark works: one driver plans, three executors do the work" width="49%">
+  <img src="docs/screenshots/readme/search-by-meaning.webp" alt="Search by meaning: the word closest to what Omar wants" width="49%">
+  <img src="docs/screenshots/readme/lakehouse.webp" alt="A lakehouse table switches to a new list of files in one step" width="49%">
+  <img src="docs/screenshots/readme/lesson.webp" alt="The Kafka lesson in the player, with its controls and captions" width="49%">
+</p>
 
 ## Do it
 
 Write SQL and watch your own rows move through every clause. See a pipeline fail, say why, and fix it. Build a model, lay out files, and answer interview questions out loud.
 
-| | |
-|---|---|
-| ![SQL lab: a correct query, and the rows after the join](docs/screenshots/readme/sql-lab.webp) | ![Pipeline lab: orders move through a queue to the warehouse](docs/screenshots/readme/pipeline-lab.webp) |
+<p align="center">
+  <img src="docs/screenshots/readme/sql-lab.webp" alt="SQL lab: a correct query, and the rows after the join" width="49%">
+  <img src="docs/screenshots/readme/pipeline-lab.webp" alt="Pipeline lab: orders move through a queue to the warehouse" width="49%">
+</p>
 
 ## Keep it
 
 Quizzes and exercises come back just before you forget them. The map shows how the ideas connect, and why.
 
-| | |
-|---|---|
-| ![The concept map, with every part of the course](docs/screenshots/readme/map.webp) | ![The Learn page: lessons in groups, each with its question and tools](docs/screenshots/readme/learn.webp) |
+<p align="center">
+  <img src="docs/screenshots/readme/map.webp" alt="The concept map, with every part of the course" width="49%">
+  <img src="docs/screenshots/readme/learn.webp" alt="The Learn page: lessons in groups, each with its question and tools" width="49%">
+</p>
 
 **What it covers:** foundations and SQL, the story from files to the lakehouse, data modeling, pipelines, streaming, storage at scale, AI and LLMs, data quality, and interview practice.
 
