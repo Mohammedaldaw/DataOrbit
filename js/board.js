@@ -39,7 +39,7 @@ const ICONS = {
   money: i('!M-46-28H46V28H-46Z', 'M14 0A14 14 0 1 1-14 0A14 14 0 1 1 14 0Z', 'M-34-14V-13', 'M34 14V13'),
 };
 
-const BG = '#0a0a0b', INK = '#f2f2f0', GREY = '#a0a0a6', MONO = '"JetBrains Mono",ui-monospace,monospace', SANS = 'Inter,system-ui,sans-serif';
+const BG = '#0a0a0b', INK = '#f2f2f0', GREY = '#a0a0a6', MONO = '"JetBrains Mono",ui-monospace,monospace', SANS = 'Inter,system-ui,sans-serif', ARABIC = '"IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif';
 class NoEvents { onChanged = {subscribe() {}}; register() { return 0;} set() {}}
 const isCalm = () => window.DEMotion.calm();   // fewer movements, when the learner asks for it
 const clock = createSignal(0), cl = (x) => clamp(0, 1, x);
@@ -131,9 +131,9 @@ class Glass extends Node {
     edge(top, 1); edge(low, -1); text(c, kicker, x0, wide ? 28 : 50, 21, GREY);
     heads.forEach(([t, a, b, col], i) => { const e = heads[i + 1] ? heads[i + 1][0] - 0.3 : 1e9; if (T < t || T > e + 0.6) return; let X = x0; c.font = `700 46px ${MONO}`;
       [[a, INK], [b, col]].forEach(([s, k], j) => { if (!s) return; const y = wide || !j ? (wide ? 72 : 100) : 156, u = easeOutCubic(prog(T, t + j * 0.18, isCalm() ? 0.01 : 0.6)), z = easeInOutCubic(prog(T, e + j * 0.05, isCalm() ? 0.01 : 0.35)); c.save(); c.beginPath(); c.rect(X - 4, y - 31, W, 62); c.clip(); text(c, s, X, y + 62 * (1 - u) - 62 * z, 46, k, 'left', 700); c.restore(); if (wide) { c.font = `700 46px ${MONO}`; X += c.measureText(s + ' ').width;}});});
-    if (plain()) { let i = -1; caps.forEach((z, n) => { if (T >= z[0] - 0.08) i = n;}); if (i < 0) return; c.font = `500 27px ${SANS}`; const L = ['']; for (const w of caps[i][1].split(' ')) { const n = (L[L.length - 1] + ' ' + w).trim(); if (c.measureText(n).width > (wide ? 1100 : 620)) L.push(w); else L[L.length - 1] = n;}
-      if (L.length === 2) { const w = caps[i][1].split(' '); let bt = 1e9, bi = 1; for (let n = 1; n < w.length; n++) { const m = Math.max(c.measureText(w.slice(0, n).join(' ')).width, c.measureText(w.slice(n).join(' ')).width); if (m < bt) { bt = m; bi = n;}} L[0] = w.slice(0, bi).join(' '); L[1] = w.slice(bi).join(' ');}
-      const y = wide ? [676, 658, 640][Math.min(2, L.length - 1)] : 1140 + (L.length < 3 ? 14 : L.length > 3 ? -10 : 0); L.forEach((s, n) => text(c, s, W / 2, y + n * (wide ? 36 : 37), 27, '#c9c9ce', 'center', 500, SANS));}
+    if (plain()) { const {cap, ar} = caps(), f = ar ? 30 : 27, fam = ar ? ARABIC : SANS; let i = -1; cap.forEach((z, n) => { if (T >= z[0] - 0.08) i = n;}); if (i < 0) return; c.direction = ar ? 'rtl' : 'ltr'; c.font = `500 ${f}px ${fam}`; const L = ['']; for (const w of cap[i][1].split(' ')) { const n = (L[L.length - 1] + ' ' + w).trim(); if (c.measureText(n).width > (wide ? (ar ? 760 : 1100) : 620)) L.push(w); else L[L.length - 1] = n;}
+      if (L.length === 2) { const w = cap[i][1].split(' '); let bt = 1e9, bi = 1; for (let n = 1; n < w.length; n++) { const m = Math.max(c.measureText(w.slice(0, n).join(' ')).width, c.measureText(w.slice(n).join(' ')).width); if (m < bt) { bt = m; bi = n;}} L[0] = w.slice(0, bi).join(' '); L[1] = w.slice(bi).join(' ');}
+      const y = wide ? [676, 658, 640][Math.min(2, L.length - 1)] : 1140 + (L.length < 3 ? 14 : L.length > 3 ? -10 : 0); L.forEach((s, n) => text(c, s, W / 2, y + n * (ar ? 40 : wide ? 36 : 37), f, ar ? '#e4e4e6' : '#c9c9ce', 'center', 500, fam)); c.direction = 'ltr';}
 }
 }
 
@@ -183,19 +183,19 @@ const logger = new Logger(), errors = []; logger.onLogged.subscribe((l) => l.lev
 
 /* One canvas showing one lesson. */
 const createBoard = () => {
-let scene = null, ctx, S, capsOn = true, turn = 0;
+let scene = null, ctx, S, capsOn = true, capsAr = null, turn = 0;
 return {
   // open a lesson on this canvas, in the shape it has now
   async open(canvas, lesson, voice, wide, kicker) {
     const me = ++turn, st = Story(wide); lesson.build(st); st.heads.sort((a, b) => a[0] - b[0]); st.order.sort((a, b) => a.z - b.z); const W = wide ? 1280 : 720, H = wide ? 720 : 1280;
     const desc = makeScene2D(function* (view) { const root = new Node({position: [-W / 2, -H / 2]}), world = new World({cam: st.cam, mid: wide ? [640, 372] : [360, 640]}); view.add(root); root.add(world);
       for (const o of st.order) if (o.z < 0 && !o.glass) world.add(make(o)); for (const l of st.links) world.add(new Wire({l})); for (const o of st.order) if (o.z >= 0 && !o.glass) world.add(make(o));
-      root.add(new Glass({g: {kicker, cam: st.cam, wide, W, H, top: wide ? 100 : 186, low: wide ? 640 : 1106, heads: st.heads, caps: voice.cap, plain: () => capsOn}})); for (const o of st.order) if (o.glass) root.add(make(o));});
+      root.add(new Glass({g: {kicker, cam: st.cam, wide, W, H, top: wide ? 100 : 186, low: wide ? 640 : 1106, heads: st.heads, caps: () => (capsAr ? { cap: capsAr, ar: true } : { cap: voice.cap }), plain: () => capsOn}})); for (const o of st.order) if (o.glass) root.add(make(o));});
     const make = (o) => (o.kind === 'label' ? new Words({o}) : o.kind === 'icon' ? new Icon({o}) : new Cell({o})), status = new PlaybackStatus(new PlaybackManager());
     const sc = new desc.klass({...desc, name: 'lesson', logger, playback: status, size: new Vector2(W, H), resolutionScale: 1, timeEventsClass: NoEvents, sharedWebGLContext: new SharedWebGLContext(logger), experimentalFeatures: false});
     await sc.reset(); if (me !== turn) return false; scene = sc; S = st; S.W = W; ctx = canvas.getContext('2d'); return true;
 },
-  captions(v) { capsOn = v;},
+  captions(v, ar) { capsOn = v; capsAr = ar;},
   paint(t) { if (!scene) return; const cv = ctx.canvas, z = cv.width / S.W; clock(t); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.fillStyle = BG; ctx.fillRect(0, 0, cv.width, cv.height); scene.execute(() => { const v = scene.getView(); v.scale(z); v.position([cv.width / 2, cv.height / 2]); scene.draw(ctx);});},
   // for testing: what is cut off, too long for its box, or lying on top of something else at this moment
   lint(t) { clock(t); const c = {x: now(S.cam, 'x', t), y: now(S.cam, 'y', t), z: now(S.cam, 'w', t)}, w = S.wide, M = w ? [640, 372] : [360, 640], out = [], B = [], V = w ? [0, 96, 1280, 648] : [0, 180, 720, 1112];
@@ -231,6 +231,14 @@ function storyOf(L, voice, wide) {
     w: (line, word, n = 0) => { const a = voice.w[line].filter(x => x[0] === word)[n]; if (!a) throw Error(`line ${line} never says "${word}" ${n + 1} times`); return a[1]; }
   });
 }
+// Arabic captions (audio/captions-ar.js) at the times of the English ones. "|" makes two captions of a long one, each with its share of the time.
+// Words that belong together stay on one line: what is in brackets, names of tools, and a small word with the word after it.
+let arabic = null;
+const loadArabic = () => arabic || (arabic = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'audio/captions-ar.js'; s.onload = ok; s.onerror = () => { arabic = null; no(); }; document.head.append(s); }));
+const JOIN = /(^| )(\u0645\u0646|\u0641\u064a|\u0639\u0646|\u0639\u0644\u0649|\u0625\u0644\u0649|\u0623\u0646|\u0625\u0646|\u0644\u0627|\u0644\u0645|\u0644\u0646|\u0645\u0627|\u0643\u0644|\u0647\u0648|\u0647\u064a|\u0628\u0640|\u0627\u0644\u0640) /g;
+const glue = s => s.replace(/\([^)]*\)/g, x => x.replace(/ /g, '\u00a0')).replace(/([A-Za-z]) (?=[A-Z0-9])/g, '$1\u00a0').replace(JOIN, '$1$2\u00a0');
+const arabicOf = (L, v) => { const a = (window.DE_CAPTIONS_AR || {})[L.id]; if (!a || a.cap.length !== v.cap.length) return null;
+  return v.cap.flatMap(([at], i) => { const end = (v.cap[i + 1] || [v.d])[0], parts = a.cap[i].split('|'), all = parts.join('').length; let n = 0; return parts.map(p => { const x = [at + (end - at) * n / all, glue(p)]; n += p.length; return x; }); }); };
 const voiceOf = L => (window.DE_BOARD_WORDS || {})[L.id];
 const LEAD = 0.35;   // a step starts just before its first word
 const startsOf = (L, v) => L.board.marks.map(([n, k], i) => (i ? Math.max(0, v.q[n][k] - LEAD) : 0));
@@ -248,7 +256,8 @@ window.DEBoard = class {
     Promise.all(fonts).then(() => { this.dirty = true; }).catch(() => {});
     // the whole recording is loaded first, so jumping to any moment works on every server
     this.au = new Audio(); this.off = new AbortController();
-    fetch(`audio/en/${L.id}/lesson.mp3`, { signal: this.off.signal }).then(r => { if (!r.ok) throw 0; return r.blob(); })
+    // est: the times are estimated, because these words are not recorded yet. An older recording would say something else
+    (this.v.est ? Promise.reject() : fetch(`audio/en/${L.id}/lesson.mp3`, { signal: this.off.signal })).then(r => { if (!r.ok) throw 0; return r.blob(); })
       .then(b => { if (!this.alive) return; this.url = URL.createObjectURL(b); this.au.src = this.url; this.sound = true; })
       .catch(() => { this.sound = false; }).finally(() => { if (this.alive && this.want) { this.want = false; this.go(true); } });
     this.raf = requestAnimationFrame(n => this.loop(n));
@@ -266,7 +275,12 @@ window.DEBoard = class {
   show(i) { this.hold(); this.seek(this.starts[i]); }
   volume(v) { this.au.volume = v; }
   speed(r) { this.rate = r; this.au.playbackRate = r; }
-  captions(on) { this.board.captions(on); this.dirty = true; }
+  // on: show them; lang 'ar': in Arabic, as soon as they are loaded
+  captions(on, lang) {
+    this.capLang = lang; const ar = lang === 'ar' ? arabicOf(this.L, this.v) : null;
+    this.board.captions(on, ar); this.dirty = true;
+    if (on && lang === 'ar' && !window.DE_CAPTIONS_AR) loadArabic().then(() => document.fonts.load('500 30px "IBM Plex Sans Arabic"', '\u0627').catch(() => {})).then(() => { if (this.alive && this.capLang === 'ar') this.captions(true, 'ar'); }).catch(() => this.on.noArabic());
+  }
   stepAt(t) { let k = 0; this.starts.forEach((s, i) => { if (t >= s - 0.01) k = i; }); return k; }
   get silent() { return this.sound === false; }
 

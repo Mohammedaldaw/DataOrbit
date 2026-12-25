@@ -51,7 +51,7 @@
       nodes.push(n); byId[n.id] = n;
     };
     Object.values(api.byId).forEach(L => add({ id: L.id, kind: 'lesson', label: G.short[L.id] || api.T(L.title), full: api.T(L.title), en: L.title.en || String(L.title),
-      c: G.aiLessons.includes(L.id) ? 'ai' : L.module, l: L.id, ord: (L.module === 'ai-foundations' ? 0 : 100) + (L.order || 0) /* AI cluster: foundations before RAG and MCP */, s: null, d: firstSentence(L.interview) }));
+      c: G.aiLessons.includes(L.id) ? 'ai' : L.module, l: L.id, ord: L.order || 0, s: null, d: firstSentence(L.interview) }));
     G.concepts.forEach(c => add(Object.assign({ kind: 'concept', en: c.label }, c)));
     G.problems.forEach(p => add(Object.assign({ kind: 'problem', c: 'problem', en: p.label }, p)));
     const links = [];

@@ -108,7 +108,7 @@
   }
 
   /* ---------- save and restore ---------- */
-  const CARDS = ['cards', 'sqlCards', 'pipeCards', 'modelCards', 'storeCards', 'mixCards', 'mockCards', 'linkCards'];
+  const CARDS = ['cards', 'sqlCards', 'pipeCards', 'modelCards', 'storeCards', 'mixCards', 'mockCards', 'askCards', 'linkCards'];
   const num = x => typeof x === 'number' && isFinite(x), obj = x => !!x && typeof x === 'object' && !Array.isArray(x);
   const keep = (o, ok) => obj(o) ? Object.fromEntries(Object.entries(o).filter(([k, v]) => k !== '__proto__' && ok(v))) : {};
   // what may be in a file, and what a value has to look like. Everything else in the file is ignored

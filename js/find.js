@@ -11,7 +11,7 @@
   function build() {
     const T = api.T, G = window.DE_GRAPH, name = id => { const l = api.LESSONS.find(x => x.id === id); return l ? T(l.title) : ''; }, out = [];
     const add = (group, title, sub, href, more) => out.push({ group, title, sub, href, t: title.toLowerCase(), alt: '', m: `${sub} ${more || ''}`.toLowerCase() });
-    api.LESSONS.forEach(l => { add('Lessons', T(l.title), '', `#/lesson/${l.id}`, (l.tags || []).join(' ')); out[out.length - 1].alt = (G.short[l.id] || '').toLowerCase(); });   // the map's short name counts as a title too
+    api.LESSONS.forEach(l => { add('Lessons', T(l.title), l.ask, `#/lesson/${l.id}`, (l.tags || []).join(' ')); out[out.length - 1].alt = [G.short[l.id] || '', ...l.tools].join(' ').toLowerCase(); });   // the map's short name counts as a title too
     G.concepts.forEach(c => add('Ideas', c.label, c.d, G.hrefOf(c), name(c.l)));
     G.problems.forEach(p => add('Ideas', p.label, p.d, `#/map/${p.id}`));
     window.DEPractice.all().forEach(x => add('Practice', x.title, x.labTitle, x.href, name(x.lesson)));

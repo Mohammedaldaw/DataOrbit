@@ -2,10 +2,10 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 /* Module 01 · Foundations (part 3): lessons added in the 2026-12 upgrade (docs/archive/upgrade-plan.md, Phase 4).
    Same running example: the food delivery app in Riyadh. English only. */
 
-/* ============ 11. SQL interview patterns ============ */
+/* ============ SQL interview patterns ============ */
 DE_LESSONS.push({
   id: 'sql-patterns', module: 'foundations', order: 11, icon: 'search', view: 'board',
-  title: { en: 'SQL interview patterns' },
+  title: { en: 'SQL patterns interviews ask for' },
   level: 'Intermediate', minutes: 2, tags: ['sql', 'interview', 'top n', 'dedupe', 'gaps and islands', 'sessionization', 'retention', 'cohort', 'null'],
   steps: [
     { title: { en: 'Most questions are five shapes' }, short: { en: 'Five shapes' } },
@@ -54,10 +54,10 @@ ORDER BY days DESC;</code></pre><p>Postgres subtracts an integer from a date dir
   interview: 'Most SQL interview questions are a handful of patterns: top N per group with RANK, dedupe with ROW_NUMBER, gaps and islands with date minus row number, sessions with LAG and a running sum, and cohort retention with first-month grouping. I name the pattern first, ask about ties and NULLs, and choose the ranking function deliberately. Then I test on the sample rows and check NULL handling, integer division and divide-by-zero.'
 });
 
-/* ============ 12. Join algorithms and EXPLAIN ============ */
+/* ============ Join algorithms and EXPLAIN ============ */
 DE_LESSONS.push({
   id: 'join-algorithms', module: 'foundations', order: 12, icon: 'gear', view: 'board',
-  title: { en: 'Join algorithms and EXPLAIN' },
+  title: { en: 'Why is my query slow? (join types and EXPLAIN)' },
   level: 'Intermediate', minutes: 2, tags: ['nested loop', 'hash join', 'merge join', 'explain', 'explain analyze', 'query plan', 'cardinality', 'work_mem', 'postgres', 'spark'],
   steps: [
     { title: { en: 'One join, three ways' }, short: { en: 'Three ways' } },
@@ -109,10 +109,10 @@ GROUP BY r.name;</code></pre>
   interview: 'There are three physical join algorithms. Nested loop probes the inner side once per outer row, great with a small outer side and an index, and the only option for non-equality conditions. Hash join builds a hash table on the smaller input and probes it with the bigger one, best for large unsorted equality joins. Merge join walks two sorted inputs, cheap when an index already gives the order. To debug, I run EXPLAIN ANALYZE, read it inside out, and look for the node where estimated and actual rows diverge; a bad estimate usually means stale or missing statistics, so I run ANALYZE or add extended statistics before rewriting anything.'
 });
 
-/* ============ 13. Isolation levels and MVCC ============ */
+/* ============ Isolation levels and MVCC ============ */
 DE_LESSONS.push({
-  id: 'isolation-mvcc', module: 'foundations', order: 13, icon: 'lock', view: 'board',
-  title: { en: 'Isolation levels and MVCC' },
+  id: 'isolation-mvcc', module: 'foundations', order: 8, icon: 'lock', view: 'board',
+  title: { en: 'Two people, one row (isolation levels and MVCC)' },
   level: 'Intermediate', minutes: 2, tags: ['isolation', 'mvcc', 'dirty read', 'non-repeatable read', 'phantom', 'lost update', 'write skew', 'snapshot isolation', 'serializable', 'ssi', 'vacuum', 'postgres'],
   steps: [
     { title: { en: 'Isolation is a dial' }, short: { en: 'The dial' } },
@@ -167,8 +167,8 @@ DE_LESSONS.push({
 
 /* ============ Storage 6. NoSQL data models (module storage; lives here with the other Phase 4 lessons) ============ */
 DE_LESSONS.push({
-  id: 'nosql-models', module: 'storage', order: 6, icon: 'cube', view: 'board',
-  title: { en: 'NoSQL data models and LSM-trees' },
+  id: 'nosql-models', module: 'storage', order: 4, icon: 'cube', view: 'board',
+  title: { en: 'When tables do not fit (NoSQL)' },
   level: 'Intermediate', minutes: 2, tags: ['nosql', 'key-value', 'document', 'wide-column', 'cassandra', 'dynamodb', 'mongodb', 'graph', 'partition key', 'clustering key', 'lsm-tree', 'sstable', 'compaction', 'bloom filter', 'b-tree'],
   steps: [
     { title: { en: 'Three shapes of data' }, short: { en: 'Three shapes' } },

@@ -2,10 +2,10 @@ window.DE_LESSONS = window.DE_LESSONS || [];
 /* Module 01 · Foundations (part 1). Lessons on the board, English narration.
    Running example across the module: a food delivery app in Riyadh (orders, drivers, payments). */
 
-/* ============ 1. The data engineering lifecycle ============ */
+/* ============ The data engineering lifecycle ============ */
 DE_LESSONS.push({
   id: 'de-lifecycle', module: 'foundations', order: 1, icon: 'layers', view: 'board',
-  title: { en: 'The data engineering lifecycle' },
+  title: { en: 'What a data engineer does' },
   level: 'Beginner', minutes: 2, tags: ['lifecycle', 'ingestion', 'serving', 'undercurrents', 'overview'],
   steps: [
     { title: { en: 'One tap, three pieces of data' }, short: { en: 'One order' } },
@@ -49,10 +49,10 @@ DE_LESSONS.push({
   interview: 'I think in the data engineering lifecycle: generation, ingestion, storage, transformation and serving, with six undercurrents underneath: security, data management, DataOps, architecture, orchestration and software engineering. I start from the consumer\'s question, keep raw data immutable, and add checks so source changes are caught before they reach a dashboard.'
 });
 
-/* ============ 2. OLTP vs OLAP ============ */
+/* ============ OLTP vs OLAP ============ */
 DE_LESSONS.push({
   id: 'oltp-olap', module: 'foundations', order: 2, icon: 'db', view: 'board',
-  title: { en: 'OLTP vs OLAP' },
+  title: { en: 'App database vs analytics database (OLTP vs OLAP)' },
   level: 'Beginner', minutes: 2, tags: ['transactions', 'warehouse', 'analytics', 'postgres', 'snowflake', 'bigquery', 'clickhouse'],
   steps: [
     { title: { en: 'Checkout gets slow' }, short: { en: 'The problem' } },
@@ -103,10 +103,10 @@ DE_LESSONS.push({
   interview: 'OLTP handles many small, fast, correct writes on a normalized row store; OLAP handles few huge reads on a denormalized, compressed column store. I keep them separate so analytics never slows the product, and load the warehouse incrementally or with CDC.'
 });
 
-/* ============ 3. Row vs columnar storage ============ */
+/* ============ Row vs columnar storage ============ */
 DE_LESSONS.push({
   id: 'row-vs-column', module: 'foundations', order: 3, icon: 'table', view: 'board',
-  title: { en: 'Row vs columnar storage' },
+  title: { en: 'Saving by row vs by column' },
   level: 'Beginner', minutes: 3, tags: ['parquet', 'compression', 'encoding', 'columnar'],
   steps: [
     { title: { en: 'Two million orders' }, short: { en: 'The problem' } },
@@ -167,10 +167,10 @@ DE_LESSONS.push({
   interview: 'Row stores keep each record together, so one-record reads and writes by key are cheap: that is OLTP, the app. Column stores read only the needed columns, compress similar values, and skip row groups using min/max statistics: that is analytics. Single-row updates are expensive in a column store, so companies keep the app on Postgres and copy data into a columnar warehouse.'
 });
 
-/* ============ 4. Normalization ============ */
+/* ============ Normalization ============ */
 DE_LESSONS.push({
-  id: 'normalization', module: 'foundations', order: 4, icon: 'key', view: 'board',
-  title: { en: 'Normalization (1NF → BCNF)' },
+  id: 'normalization', module: 'foundations', order: 5, icon: 'key', view: 'board',
+  title: { en: 'Save each fact once (normalization)' },
   level: 'Beginner', minutes: 2, tags: ['1nf', '2nf', '3nf', 'bcnf', 'functional dependency', 'anomaly', 'keys', 'denormalization'],
   steps: [
     { title: { en: 'One table of food orders' }, short: { en: 'One table' } },
@@ -207,10 +207,10 @@ DE_LESSONS.push({
   interview: 'Normalization stores each fact once so updates can\'t create contradictions: atomic values (1NF), full dependency on the key (2NF), no transitive dependencies (3NF). I normalize the OLTP source and denormalize deliberately in the warehouse.'
 });
 
-/* ============ 5. Indexes ============ */
+/* ============ Indexes ============ */
 DE_LESSONS.push({
-  id: 'indexes', module: 'foundations', order: 5, icon: 'search', view: 'board',
-  title: { en: 'Indexes: how a database finds a row' },
+  id: 'indexes', module: 'foundations', order: 6, icon: 'search', view: 'board',
+  title: { en: 'How a database finds a row fast (indexes)' },
   level: 'Intermediate', minutes: 2, tags: ['b-tree', 'index', 'explain', 'composite index', 'clustered index', 'covering index', 'partial index', 'seq scan', 'performance'],
   steps: [
     { title: { en: 'One order in fifty million' }, short: { en: 'The problem' } },

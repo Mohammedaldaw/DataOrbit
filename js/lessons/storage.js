@@ -1,10 +1,10 @@
 window.DE_LESSONS = window.DE_LESSONS || [];
 /* Module 05 · Storage at scale. Lessons on the board, English. */
 
-/* ============ 1. Partitioning and file layout ============ */
+/* ============ Partitioning and file layout ============ */
 DE_LESSONS.push({
   id: 'partitioning', module: 'storage', order: 1, icon: 'folder', view: 'board',
-  title: { en: 'Partitioning and file layout' },
+  title: { en: 'Reading fewer files (partitioning)' },
   level: 'Intermediate', minutes: 2, tags: ['partition pruning', 'small files', 'compaction', 'z-order', 'clustering', 'skew'],
   steps: [
     { title: { en: 'One small question' }, short: { en: 'The question' } },
@@ -40,10 +40,10 @@ DE_LESSONS.push({
   interview: 'I partition by the column queries filter on, usually date, keeping partitions large enough to avoid metadata overhead. Inside partitions I cluster or Z-order by the next selective column so min/max statistics skip files, and schedule compaction to fix small files from streaming writes.'
 });
 
-/* ============ 2. Lakehouse table formats ============ */
+/* ============ Lakehouse table formats ============ */
 DE_LESSONS.push({
   id: 'lakehouse', module: 'storage', order: 2, icon: 'cube', view: 'board',
-  title: { en: 'Lakehouse table formats' },
+  title: { en: 'Files that act like tables (Iceberg and Delta)' },
   level: 'Advanced', minutes: 2, tags: ['iceberg', 'delta', 'hudi', 'snapshot', 'acid', 'time travel', 'catalog', 'merge on read'],
   steps: [
     { title: { en: 'A job dies in the middle' }, short: { en: 'Half written' } },
@@ -88,10 +88,10 @@ DE_LESSONS.push({
   interview: 'Table formats like Iceberg and Delta add metadata over Parquet in object storage: each commit writes files then atomically swaps the catalog pointer to a new snapshot. That gives ACID, row-level changes, time travel, schema evolution and multi-engine access; I schedule compaction and snapshot expiry.'
 });
 
-/* ============ 3. Inside a cloud warehouse ============ */
+/* ============ Inside a cloud warehouse ============ */
 DE_LESSONS.push({
   id: 'mpp-warehouse', module: 'storage', order: 3, icon: 'layers', view: 'board',
-  title: { en: 'Inside a cloud warehouse' },
+  title: { en: 'Inside a cloud warehouse (Snowflake and BigQuery)' },
   level: 'Intermediate', minutes: 2, tags: ['snowflake', 'bigquery', 'separation of storage and compute', 'micro-partitions', 'scaling', 'result cache', 'concurrency'],
   steps: [
     { title: { en: 'Everybody waits' }, short: { en: 'The problem' } },
@@ -128,10 +128,10 @@ DE_LESSONS.push({
   interview: 'Cloud warehouses separate storage from compute: data is stored once in object storage and independent compute clusters read it, so I isolate ETL and BI workloads. Pruning relies on min/max metadata per micro-partition. I scale up for heavy queries, out for concurrency, and keep auto-suspend short.'
 });
 
-/* ============ 4. Replication and CAP ============ */
+/* ============ Replication and CAP ============ */
 DE_LESSONS.push({
-  id: 'replication-cap', module: 'storage', order: 4, icon: 'server', view: 'board',
-  title: { en: 'Replication, failover and CAP' },
+  id: 'replication-cap', module: 'storage', order: 5, icon: 'server', view: 'board',
+  title: { en: 'When a server dies (replication and CAP)' },
   level: 'Advanced', minutes: 2, tags: ['replication', 'read replica', 'replication lag', 'failover', 'rpo', 'rto', 'cap', 'consistency'],
   steps: [
     { title: { en: 'One server' }, short: { en: 'One server' } },
@@ -176,10 +176,10 @@ DE_LESSONS.push({
   interview: 'Replicas copy the primary\'s log for availability and read scaling; async replication is fast but lags and can lose the last writes on failover, sync gives RPO zero at a latency cost. I handle lag with read-your-writes, agree RPO and RTO with the business, and under a network partition choose consistency for money and availability where staleness is acceptable.'
 });
 
-/* ============ 5. Cost optimization ============ */
+/* ============ Cost optimization ============ */
 DE_LESSONS.push({
-  id: 'cost-optimization', module: 'storage', order: 5, icon: 'chart', view: 'board',
-  title: { en: 'Cost optimization (FinOps for data)' },
+  id: 'cost-optimization', module: 'storage', order: 6, icon: 'chart', view: 'board',
+  title: { en: 'Paying less for the same data' },
   level: 'Intermediate', minutes: 2, tags: ['finops', 'cost', 'auto suspend', 'storage tiers', 'lifecycle', 'tagging', 'budget'],
   steps: [
     { title: { en: 'The bill went up' }, short: { en: 'The bill' } },

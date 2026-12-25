@@ -5,27 +5,19 @@
 (function () {
   'use strict';
 
-  const MODULES = [
-    { id: 'foundations', n: '01', title: { en: 'Foundations' } },
-    { id: 'modeling', n: '02', title: { en: 'Data modeling' } },
-    { id: 'pipelines', n: '03', title: { en: 'Pipelines' } },
-    { id: 'streaming', n: '04', title: { en: 'Streaming' } },
-    { id: 'storage', n: '05', title: { en: 'Storage at scale' } },
-    { id: 'ai-foundations', n: '06', title: { en: 'AI foundations' } },
-    { id: 'quality', n: '07', title: { en: 'Quality and AI' } },
-    { id: 'interviews', n: '08', title: { en: 'Interview practice' } }
-  ];
+  const MODULES = window.DE_PARTS.map(([id, title, about], i) => ({ id, n: String(i + 1).padStart(2, '0'), title: { en: title }, about }));   // js/lessons/outline.js
   window.DE_MODULES = MODULES;   // the board shows the module's name
   const LESSONS = (window.DE_LESSONS || []).slice().sort((a, b) =>
     MODULES.findIndex(m => m.id === a.module) - MODULES.findIndex(m => m.id === b.module) || (a.order || 0) - (b.order || 0));
   const byId = Object.fromEntries(LESSONS.map(l => [l.id, l]));
+  LESSONS.forEach(l => { [l.group, l.ask, l.tools] = window.DE_OUTLINE[l.id] || ['', '', []]; });
 
   /* ---------- per-browser state ---------- */
   const store = {
     get(k, d) { try { const v = localStorage.getItem('dea.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem('dea.' + k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   };
-  const settings = Object.assign({ captions: true, rate: 1, volume: 70, voice_en: '', theme: '' }, store.get('settings', {}));
+  const settings = Object.assign({ captions: true, rate: 1, volume: 70, capLang: 'en', voice_en: '', theme: '' }, store.get('settings', {}));
   // English only: drop language settings left over from older saves.
   delete settings.lang; delete settings.speaker; delete settings.voice_ar;
   const save = () => store.set('settings', settings);
@@ -95,8 +87,8 @@
     done: { en: 'Done' }, takeQuiz: { en: 'Take the quiz' }, next: { en: 'Next' },
     complete: { en: 'Lesson complete' },
     narrator: { en: 'Narrator' },
-    playCaps: { en: 'Play captions' }, readingCaps: { en: 'Captions playing' },
-    seek: { en: 'Position in the lesson' }, volume: { en: 'Volume' }, fullOn: { en: 'Full screen' }, fullOff: { en: 'Exit full screen' },
+    playSilent: { en: 'Play' }, idleSilent: { en: 'Captions only, no voice yet' }, playCaps: { en: 'Play captions' }, readingCaps: { en: 'Captions playing' },
+    seek: { en: 'Position in the lesson' }, volume: { en: 'Volume' }, capPick: { en: 'Captions' }, tCcEn: { en: 'Captions in English' }, tCcAr: { en: 'Captions in Arabic' }, tCcFail: { en: 'The Arabic captions did not load. Try again.' }, fullOn: { en: 'Full screen' }, fullOff: { en: 'Exit full screen' },
     idleHint: { en: 'Press Play to start' },
     tVoice: { en: 'Narration started' }, tCaps: { en: 'Captions playing, no sound' },
     tPaused: { en: 'Paused' }, tResumed: { en: 'Resumed' },
@@ -200,7 +192,7 @@
   }
   // A short "pressed" pulse on any button, so every click visibly lands.
   document.addEventListener('pointerdown', e => {
-    const b = e.target.closest('button, .btn, a.tile-link');
+    const b = e.target.closest('button, .btn, a.ls-link');
     if (!b || b.disabled) return;
     b.classList.remove('pressed'); void b.offsetWidth; b.classList.add('pressed');
     setTimeout(() => b.classList.remove('pressed'), 450);
@@ -250,17 +242,18 @@
     window.DEFind.attach($('#q'), { LESSONS, T, esc, icon });
   }
 
-  function tile(l) {
-    const idx = LESSONS.indexOf(l) + 1;
-    return `<div class="tile${done.has(l.id) ? ' is-done' : ''}">
-      <a class="tile-link" href="#/lesson/${l.id}">
-        <span class="tile-ic">${icon(l.icon || 'layers', 20)}</span>
-        <span class="tile-n">${String(idx).padStart(2, '0')}</span>
-        <span class="tile-title">${esc(T(l.title))}</span>
-        ${done.has(l.id) ? `<span class="tile-done">${icon('check', 14)}</span>` : ''}
-      </a>
-      <button class="fav-btn${favs.has(l.id) ? ' on' : ''}" data-fav="${l.id}" aria-pressed="${favs.has(l.id)}" aria-label="Favorite ${esc(l.title.en || l.title)}">${star(favs.has(l.id))}</button>
-    </div>`;
+  // one lesson as a row: its number or tick, its name, the question it answers, the tools you meet
+  function row(l, n) {
+    const ok = done.has(l.id), fav = favs.has(l.id);
+    return `<li class="ls${ok ? ' is-done' : ''}"><a class="ls-link" href="#/lesson/${l.id}"><span class="ls-n"${ok ? ' role="img" aria-label="Finished"' : ' aria-hidden="true"'}>${ok ? icon('check', 14) : n}</span>
+      <span><b>${esc(T(l.title))}</b><span class="ls-ask">${esc(l.ask)}</span>${l.tools.length ? `<small class="ls-tools">${l.tools.map(esc).join(' · ')}</small>` : ''}</span></a>
+      <button class="fav-btn${fav ? ' on' : ''}" data-fav="${l.id}" aria-pressed="${fav}" aria-label="Favorite ${esc(T(l.title))}">${star(fav)}</button></li>`;
+  }
+  // the rows of one part, under small headings where the part has them
+  function rows(ls) {
+    let out = '', g = null;
+    ls.forEach((l, i) => { if (l.group !== g) { out += `${g === null ? '' : '</ol>'}${l.group ? `<h3>${esc(l.group)}</h3>` : ''}<ol class="lss">`; g = l.group; } out += row(l, i + 1); });
+    return out + '</ol>';
   }
   function wireFavs(after) {
     document.querySelectorAll('[data-fav]').forEach(b => b.onclick = e => {
@@ -272,7 +265,7 @@
   }
 
   /* ---------- pages ---------- */
-  const homeTabs = fav => `<nav class="rev-modes home-tabs" aria-label="Which lessons"><a href="#/"${fav ? '' : ' class="on" aria-current="page"'}>All lessons</a><a href="#/favorites"${fav ? ' class="on" aria-current="page"' : ''}>${t('favorites')}${favs.size ? ` <span class="count">${favs.size}</span>` : ''}</a></nav>`;
+  const homeTabs = on => `<nav class="rev-modes home-tabs" aria-label="Which lessons">${[['', 'All lessons'], ['tools', 'By tool'], ['favorites', t('favorites')]].map(([h, name]) => `<a href="#/${h}"${on === h ? ' class="on" aria-current="page"' : ''}>${name}${h === 'favorites' && favs.size ? ` <span class="count">${favs.size}</span>` : ''}</a>`).join('')}</nav>`;
   // what js/coach.js and js/progress.js work with
   const ctx = () => ({ store, LESSONS, MODULES, byId, T, esc, rich, icon, toast, mastery, due: reviewQueue().due.length + labsDue().length });
   // The top of the home page: a welcome the first time, then today's list
@@ -290,33 +283,46 @@
   function renderHome() {
     stopPlayer(); setTitle('');
     const plan = window.DECoach.plan(ctx());
-    const fin = LESSONS.filter(l => done.has(l.id)).length;
+    const fin = LESSONS.filter(l => done.has(l.id)).length, at = store.get('partOpen', '') || (LESSONS.find(l => !done.has(l.id)) || LESSONS[0]).module;
     view.innerHTML = header('learn') + `
-    <main class="home" id="main" tabindex="-1">
+    <main class="home learn" id="main" tabindex="-1">
       <h1 class="sr-only">DataOrbit</h1>
       ${todayHtml(plan)}
-      <div class="home-bar">${homeTabs(false)}
+      <div class="home-bar">${homeTabs('')}
         <div class="home-prog"><span>${fin} of ${LESSONS.length}</span><div class="prog"><i style="width:${fin / LESSONS.length * 100}%"></i></div></div>
       </div>
       ${MODULES.map(m => {
-        const ls = LESSONS.filter(l => l.module === m.id);
-        return ls.length ? `<section class="module" id="mod-${m.id}"><h2><span class="mod-n">${m.n}</span><span>${esc(T(m.title))}</span><small>${ls.filter(l => done.has(l.id)).length}/${ls.length}</small></h2><div class="tiles">${ls.map(tile).join('')}</div></section>` : '';
+        const ls = LESSONS.filter(l => l.module === m.id), n = ls.filter(l => done.has(l.id)).length;
+        const tools = [...new Set([0, 1, 2, 3, 4, 5].flatMap(i => ls.map(l => l.tools[i]).filter(Boolean)))];   // the main tool of every lesson first
+        return ls.length ? `<details class="part${n === ls.length ? ' is-done' : ''}" id="mod-${m.id}" name="part"${m.id === at ? ' open' : ''}><summary><span class="part-n">${n === ls.length ? icon('check', 18) : +m.n}</span>
+          <span class="part-t"><h2>${esc(T(m.title))}</h2><span>${esc(m.about)}</span>${tools.length ? `<small class="ls-tools">${tools.slice(0, 7).map(esc).join(' · ')}</small>` : ''}</span><small class="part-c">${n ? `${n} of ${ls.length}` : `${ls.length} lessons`}</small></summary>${rows(ls)}</details>` : '';
       }).join('')}
     </main>`;
     wireHeader(); wireFavs();
+    document.querySelectorAll('.part').forEach(d => d.ontoggle = () => { if (d.open) store.set('partOpen', d.id.slice(4)); });
     const more = $('#moreToday'); if (more) more.onclick = () => { window.DECoach.plan(ctx(), true); route(); };
+  }
+  // the same lessons, found by the tool you have heard of
+  function renderTools() {
+    stopPlayer(); setTitle('Lessons by tool');
+    const by = new Map(); LESSONS.forEach(l => l.tools.forEach(x => by.set(x, [...(by.get(x) || []), l])));
+    const all = [...by].sort((a, b) => a[0].localeCompare(b[0], 'en', { sensitivity: 'base' }));
+    view.innerHTML = header('learn') + `<main class="home learn" id="main" tabindex="-1">${homeTabs('tools')}<h1 class="tl-h">Find a lesson by tool</h1><p class="pr-lead">You heard a name and want to know what it is for. The lessons explain the idea behind the tool.</p>
+      <dl class="tl">${all.map(([x, ls]) => `<div><dt>${esc(x)}</dt><dd>${ls.map(l => `<a href="#/lesson/${l.id}">${esc(T(l.title))}</a>`).join('')}</dd></div>`).join('')}</dl></main>`;
+    wireHeader();
   }
   function renderProgress() {
     stopPlayer(); setTitle('Progress');
     view.innerHTML = header('progress') + `<main class="home" id="main" tabindex="-1"><div id="pgRoot"></div></main>`;
     wireHeader(); window.DEProgress.mount($('#pgRoot'), ctx());
+    $('#lessMotion').onchange = e => { settings.motion = e.target.checked ? 'less' : ''; save(); window.DEMotion.set(e.target.checked); };
   }
 
   function renderFavorites() {
     stopPlayer(); setTitle(t('favorites'));
     const ls = LESSONS.filter(l => favs.has(l.id));
-    view.innerHTML = header('learn') + `<main class="home" id="main" tabindex="-1">${homeTabs(true)}<section class="module"><h1 class="fav-h1">${star(true)} <span>${t('favorites')}</span></h1>
-      ${ls.length ? `<div class="tiles">${ls.map(tile).join('')}</div>` : `<p class="empty">${t('noFav')}</p>`}</section></main>`;
+    view.innerHTML = header('learn') + `<main class="home learn" id="main" tabindex="-1">${homeTabs('favorites')}<section><h1 class="fav-h1">${star(true)} <span>${t('favorites')}</span></h1>
+      ${ls.length ? `<ol class="lss">${ls.map((l, i) => row(l, i + 1)).join('')}</ol>` : `<p class="empty">${t('noFav')}</p>`}</section></main>`;
     wireHeader(); wireFavs();
   }
 
@@ -485,6 +491,7 @@
     const idx = LESSONS.indexOf(L), mod = MODULES.find(m => m.id === L.module);
     const prev = LESSONS[idx - 1], next = LESSONS[idx + 1], todo = window.DEPractice.forLesson(L.id);
     setTitle(T(L.title));
+    store.set('partOpen', L.module);   // the Learn page opens where you were
     store.set('seen', Object.assign(store.get('seen', {}), { [L.id]: Date.now() }));
     view.innerHTML = header('learn') + `
     <main class="lesson" id="main" tabindex="-1">
@@ -494,6 +501,7 @@
           <h1>${esc(T(L.title))}</h1>
           <button class="fav-btn big${favs.has(L.id) ? ' on' : ''}" data-fav="${L.id}" aria-pressed="${favs.has(L.id)}" aria-label="Favorite this lesson">${star(favs.has(L.id))}</button>
           <a class="map-link" href="#/map/${L.id}" title="See how this lesson connects to everything else">${icon('dag', 14)} ${t('map')}</a>
+          ${L.tools.length ? `<p class="lb-tools">Tools: ${L.tools.map(esc).join(' · ')}</p>` : ''}
         </div>
         <div class="tabs" role="tablist">
           ${[['learn', 'learn', 'layers'], ['deep', 'deep', 'search'], ['quiz', 'quiz', 'check'], ['interview', 'interview', 'log']].map(([k, lab, ic]) =>
@@ -573,30 +581,33 @@
     $('#quizAgain').onclick = () => { $('#tabBody').innerHTML = renderQuiz(L); wireQuiz(L); window.scrollTo(0, 0); $('.q-opt').focus({ preventScroll: true }); };
   }
 
+  // a lesson whose words are not recorded yet: one Play button, with captions
+  const unread = L => L.view === 'board' && !!(window.DE_BOARD_WORDS[L.id] || {}).est;
   function mountPlayer(L, body, startStep) {
-    const iso = L.view === 'iso', board = L.view === 'board';
+    const iso = L.view === 'iso', board = L.view === 'board', silent = unread(L);
     body.innerHTML = `
       <div class="player">
         <div class="stage${iso ? ' is-iso' : board ? ' is-board' : ''}" id="stageBox">
           <div class="metrics" id="metrics">${(L.metrics || []).map(m => `<div class="metric" data-metric="${m.id}"><span class="m-label">${esc(T(m.label))}</span><span class="m-val">${esc(T(m.v))}</span></div>`).join('')}</div>
           <div class="stage-scroll">${board ? '' : `<svg id="stage" role="img" aria-label="${esc(L.title.en || L.title)} diagram. Subtitles describe each step."></svg>`}</div>
-          ${board ? `<button class="board-play" id="boardPlay" aria-label="${t('play')}">${PLAY_SVG}</button>` : ''}
+          ${board ? `<button class="board-play" id="boardPlay" aria-label="${t(silent ? 'playSilent' : 'play')}">${PLAY_SVG}</button>` : ''}
           <div class="overlay" id="overlay"></div>
           <div class="subs" id="subs" aria-live="polite"></div>
-          <div class="stage-tr"><div class="mode-pill" id="modePill"></div><button class="view-toggle" id="viewToggle" hidden></button></div>
+          <div class="stage-tr"><div class="mode-pill" id="modePill"></div>${board ? '' : '<button class="view-toggle" id="viewToggle" hidden></button>'}</div>
+          ${board ? `<div class="seek"><input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="${t('seek')}"><span id="seekTime"></span><button class="full-btn" id="viewToggle" hidden></button></div>` : ''}
         </div>
         <div class="knob" id="knob" hidden></div>
         <div class="controls">
-          ${board ? `<div class="seek"><input type="range" id="seekBar" min="0" max="1000" value="0" aria-label="${t('seek')}"><span id="seekTime"></span></div>` : ''}
           <button class="btn primary" id="playBtn"></button>
-          <button class="btn caps-btn" id="capsBtn"></button>
+          <button class="btn caps-btn" id="capsBtn"${silent ? ' hidden' : ''}></button>
           <div class="stepper" role="group" aria-label="${t('stepNav')}">
             <button class="step-btn back" id="prevBtn"><span class="arr" aria-hidden="true">←</span><span class="lbl">${t('back')}</span></button>
             <button class="step-btn fwd" id="nextBtn"><span class="lbl">${t('nextStep')}</span><span class="arr" aria-hidden="true">→</span></button>
           </div>
           <div class="tl-steps" id="tl">${L.steps.map((s, i) => `<button class="tl-step" data-i="${i}" aria-label="${t('step')} ${i + 1}: ${esc(T(s.title))}"><span class="tl-dot" aria-hidden="true">${i + 1}</span><span class="tl-name" aria-hidden="true">${esc(T(s.short || s.title))}</span></button>`).join('')}</div>
-          <label class="vol"${canSetVolume ? '' : ' hidden'} title="${t('volume')}">${VOL_SVG}<input type="range" id="volBar" min="0" max="100" step="5" value="${settings.volume}" aria-label="${t('volume')}"><span id="volText" aria-hidden="true">${settings.volume}%</span></label>
-          <button class="icon-btn cc${settings.captions ? ' on' : ''}" id="ccBtn" aria-pressed="${settings.captions}" aria-label="Subtitles" title="Subtitles">CC</button>
+          <label class="vol"${canSetVolume && !silent ? '' : ' hidden'} title="${t('volume')}">${VOL_SVG}<input type="range" id="volBar" min="0" max="100" step="5" value="${settings.volume}" aria-label="${t('volume')}"><span id="volText" aria-hidden="true">${settings.volume}%</span></label>
+          ${board ? `<label class="cap-pick"><span>${t('capPick')}</span><select id="capSel">${[['off', 'Off'], ['en', 'English'], ['ar', 'Arabic']].map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>`
+    : `<button class="icon-btn cc${settings.captions ? ' on' : ''}" id="ccBtn" aria-pressed="${settings.captions}" aria-label="Subtitles" title="Subtitles">CC</button>`}
           <select id="rateSel" aria-label="Speed">${[0.85, 1, 1.15, 1.3].map(r => `<option value="${r}"${settings.rate == r ? ' selected' : ''}>${r}×</option>`).join('')}</select>
         </div>
         <p class="pan-hint">↔</p>
@@ -618,11 +629,13 @@
     const scene = board ? new window.DEBoard($('#stageBox .stage-scroll'), boardEvents) : use3D ? new window.DEScene3D($('#stageBox .stage-scroll'), $('#overlay'))
       : iso ? new window.DEIsoScene($('#stage'), $('#overlay')) : new window.DEScene($('#stage'), $('#metrics'));
     const vt = $('#viewToggle');
-    if (board) {   // the board can fill the whole screen, with its controls
-      const full = () => { vt.textContent = t(document.fullscreenElement ? 'fullOff' : 'fullOn'); };
+    if (board) {   // full screen is the picture, its captions and the bar, and nothing else. The bar leaves when the mouse rests
+      const stage = $('#stageBox'); let rest = null;
+      const awake = () => { clearTimeout(rest); stage.classList.remove('resting'); if (document.fullscreenElement) rest = setTimeout(() => { if (P && P.scene.moving) stage.classList.add('resting'); }, 2500); };
+      const full = () => { const on = !!document.fullscreenElement, name = t(on ? 'fullOff' : 'fullOn'); vt.innerHTML = on ? SMALL_SVG : FULL_SVG; vt.setAttribute('aria-label', name); vt.title = name; awake(); };
       vt.hidden = !document.fullscreenEnabled; full();
-      vt.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : $('.player').requestFullscreen().catch(() => {}));
-      $('.player').onfullscreenchange = full;
+      vt.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen().catch(() => {}));
+      stage.onfullscreenchange = full; stage.onpointermove = stage.onpointerdown = stage.onkeydown = stage.onfocusin = awake;
     } else if (vt) {
       vt.hidden = !iso || !(window.DEScene3D && window.DEScene3D.supported());
       vt.textContent = use3D ? '2.5D' : '3D';
@@ -652,7 +665,7 @@
       runStep(from);
       toast(t(mode === 'voice' ? 'tVoice' : 'tCaps') + (mode === 'voice' ? ' · ' + t('tNarEn') : ''), 'ok');
     };
-    $('#playBtn').onclick = () => startOrToggle('voice');
+    $('#playBtn').onclick = () => startOrToggle(silent ? 'captions' : 'voice');
     $('#capsBtn').onclick = () => startOrToggle('captions');
     const stepToast = i => toast(`${t('tStep')} ${i + 1}/${L.steps.length} · ${T(L.steps[i].title)}`);
     $('#prevBtn').onclick = () => { if (P.i > 0) { runStep(P.i - 1); stepToast(P.i); } };
@@ -661,8 +674,9 @@
       else finishLesson();   // last step: Finish
     };
     document.querySelectorAll('.tl-step').forEach(b => b.onclick = () => { runStep(+b.dataset.i); stepToast(P.i); });
-    const syncCC = () => { $('#ccBtn').classList.toggle('on', settings.captions); $('#ccBtn').setAttribute('aria-pressed', settings.captions); $('#subs').hidden = !settings.captions; if (board) updateControls(); };
-    $('#ccBtn').onclick = () => { settings.captions = !settings.captions; save(); syncCC(); toast(t(settings.captions ? 'tCcOn' : 'tCcOff')); };
+    const syncCC = () => { if (board) { $('#capSel').value = settings.captions ? settings.capLang : 'off'; $('#subs').hidden = !settings.captions; updateControls(); return; } $('#ccBtn').classList.toggle('on', settings.captions); $('#ccBtn').setAttribute('aria-pressed', settings.captions); $('#subs').hidden = !settings.captions; };
+    if (board) $('#capSel').onchange = e => { const v = e.target.value; settings.captions = v !== 'off'; if (settings.captions) settings.capLang = v; save(); syncCC(); toast(t({ off: 'tCcOff', en: 'tCcEn', ar: 'tCcAr' }[v])); };
+    else $('#ccBtn').onclick = () => { settings.captions = !settings.captions; save(); syncCC(); toast(t(settings.captions ? 'tCcOn' : 'tCcOff')); };
     syncCC();
     $('#volBar').oninput = e => {
       settings.volume = +e.target.value; save();
@@ -675,16 +689,17 @@
       toast(`${t('tSpeed')} ${settings.rate}×`);
     };
     document.onkeydown = e => {
-      if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+      if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName) && !(e.target.id === 'seekBar' && e.code === 'Space')) return;
       if (e.code === 'Space') { e.preventDefault(); $('#playBtn').click(); }
       else if (e.key === 'ArrowRight') $('#nextBtn').click();
       else if (e.key === 'ArrowLeft') $('#prevBtn').click();
     };
     if (board) {
       scene.speed(settings.rate); scene.volume(loudness());
-      const press = () => $(P.mode === 'captions' && !P.paused ? '#capsBtn' : '#playBtn').click();
+      const press = () => $(P.mode === 'captions' && !P.paused && !silent ? '#capsBtn' : '#playBtn').click();
       $('#boardPlay').onclick = scene.cv.onclick = press;
       $('#seekBar').oninput = e => { $('#stageBox .done-card')?.remove(); P.ended = false; scene.seek(e.target.value / 1000 * scene.d); };
+      $('#seekBar').onkeydown = e => { const d = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5 }[e.key]; if (d) { e.preventDefault(); $('#stageBox .done-card')?.remove(); P.ended = false; scene.seek(scene.t + d); } };   // five seconds
     }
     const saved = Math.min(startStep != null ? startStep : (+store.get('step.' + L.id, 0) || 0), L.steps.length - 1);
     if (board && startStep == null) { markBoardStep(saved); updateControls(); boardClock(scene.starts[saved], scene.d); }   // wait for Play, on a picture of the lesson
@@ -700,6 +715,7 @@
     },
     rest() { if (P && P.mode === 'idle' && P.scene.back == null) $('#nextBtn').classList.add('ready'); },
     end() { const run = P.run; P.endTimer = setTimeout(() => { if (P && run === P.run && !P.paused && P.scene.t >= P.scene.d) finishLesson(); }, 900); },
+    noArabic() { settings.capLang = 'en'; save(); if ($('#capSel') && settings.captions) $('#capSel').value = 'en'; updateControls(); toast(t('tCcFail')); },
     state() { P.paused = P.mode !== 'idle'; updateControls(); }
   };
   const clockText = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -727,6 +743,8 @@
 
 
   const VOL_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg>';
+  const FULL_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  const SMALL_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
   const PLAY_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.4-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>';
   const PAUSE_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18"><rect x="6.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="13.5" y="5" width="4" height="14" rx="1.2" fill="currentColor"/></svg>';
   const CHECK_SVG = '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -735,16 +753,16 @@
 
   function updateControls() {
     const b = $('#playBtn'); if (!b) return;
-    const speaking = P.mode === 'voice' && !P.paused, reading = P.mode === 'captions' && !P.paused;
-    b.innerHTML = speaking ? `${PAUSE_SVG}<span>${t('pause')}</span>` : `${PLAY_SVG}<span>${t('play')}</span>`;
-    b.classList.toggle('active', speaking);
+    const speaking = P.mode === 'voice' && !P.paused, reading = P.mode === 'captions' && !P.paused, silent = unread(P.L), on = silent ? reading : speaking;
+    b.innerHTML = on ? `${PAUSE_SVG}<span>${t('pause')}</span>` : `${PLAY_SVG}<span>${t(silent ? 'playSilent' : 'play')}</span>`;
+    b.classList.toggle('active', on);
     const c = $('#capsBtn');
     c.innerHTML = reading ? `${PAUSE_SVG}<span>${t('pause')}</span>` : `<span class="cc-mark" aria-hidden="true">CC</span><span>${t('playCaps')}</span>`;
     c.classList.toggle('active', reading);
     const board = P.L.view === 'board', silentVoice = speaking && (board ? P.scene.silent : !audioFor(P.L, P.i, P.lang));
-    if (board) P.scene.captions(P.mode !== 'voice' || settings.captions || P.scene.silent);
+    if (board) P.scene.captions(P.mode !== 'voice' || settings.captions || P.scene.silent, settings.capLang);
     $('#modePill').innerHTML = speaking ? (silentVoice ? esc(t('noVoice')) : `${BARS}${esc(t('narrating'))}`)
-      : reading ? `${BARS}${esc(t('readingCaps'))}` : esc(P.paused ? t('paused') : t('idleHint'));
+      : reading ? `${BARS}${esc(t('readingCaps'))}` : esc(P.paused ? t('paused') : t(silent ? 'idleSilent' : 'idleHint'));
     $('#modePill').className = 'mode-pill' + (speaking || reading ? ' on' : '');
     const last = P.i >= P.L.steps.length - 1;
     $('#prevBtn').disabled = P.i === 0;
@@ -955,19 +973,37 @@
      #/practice/<lab>[/<item>]  one lab. A lab registers itself in window.DE_LABS:
        { id, title, icon, blurb, progress(api) -> { done, total, unit, due }, due(api) -> [{ id, title }], has(item), titleOf(item), mount(root, api, item), unmount() } */
   let openLab = null;
+  // The steps of an exercise, with the one you are on. steps(names) draws them, step(root, i) moves on
+  const steps = names => `<ol class="lab-steps">${names.map(n => `<li>${esc(n)}</li>`).join('')}</ol>`;
+  const step = (root, at) => root.querySelectorAll('.lab-steps li').forEach((li, i) => { li.className = i < at ? 'was' : i === at ? 'on' : ''; if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current'); });
   function renderPractice(id, item) {
     stopPlayer();
-    const labs = window.DE_LABS || [], lab = labs.find(l => l.id === id), api = { store, esc, rich, icon, toast, whenText, byId, T, LESSONS, recordAnswer, back };
+    const labs = window.DE_LABS || [], lab = labs.find(l => l.id === id), api = { store, esc, rich, icon, toast, whenText, byId, T, LESSONS, recordAnswer, back, steps, step };
     if (id && (!lab || !lab.has(item))) { location.hash = lab ? `#/practice/${id}` : '#/practice'; return; }
     view.innerHTML = header('practice') + `<main class="home" id="main" tabindex="-1"><div id="labRoot"></div></main>`;
     wireHeader();
     const root = $('#labRoot'), one = item && window.DEPractice.find(id, item);
     setTitle(one ? one.title : lab ? lab.title : t('practice'));
     if (lab) { openLab = lab; lab.mount(root, api, item); return; }
-    root.innerHTML = `<div class="pr-page"><h1>${t('practice')}</h1><p class="pr-lead">${t('prLead')}</p>${[['', 'Build and break things'], ['test', 'Test yourself']].map(([g, h]) => `<h2 class="pr-h">${h}</h2><div class="pr-labs">${labs.filter(l => (l.group || '') === g).map(l => {
-      const p = l.progress(api);
-      return `<a class="pr-lab" href="#/practice/${l.id}"><span class="ic">${icon(l.icon, 26)}</span><span><h3>${esc(l.title)}</h3><p>${esc(l.blurb)}</p><span class="prog" style="display:block"><i style="width:${p.done / p.total * 100}%"></i></span><small>${p.done} of ${p.total} ${esc(p.unit)}${p.due ? ` · ${p.due} due again` : ''}</small></span></a>`;
-    }).join('')}</div>`).join('')}</div>`;
+    // one exercise in front of the learner; everything else stays folded until it is asked for
+    const p = store.get('progress', {}), k = x => (store.get(x.cards, {}) || {})[x.id], now = Date.now(), WHAT = { sql: 'Write one query', pipeline: 'Watch it fail, then fix it', model: 'Build the tables', storage: 'Make the query read less', mock: 'Answer out loud' };
+    const all = window.DEPractice.all().filter(x => x.lab !== 'mock'), due = all.filter(x => k(x) && k(x).due <= now), fresh = all.filter(x => !k(x)), learned = fresh.filter(x => p[x.lesson]);
+    // take turns between the labs, so "something else" really is something else
+    const turns = list => { const by = {}; list.forEach(x => (by[x.lab] = by[x.lab] || []).push(x)); const out = []; for (let i = 0; out.length < list.length; i++) ['pipeline', 'sql', 'storage', 'model'].forEach(l => { if (by[l] && by[l][i]) out.push(by[l][i]); }); return out; };
+    const line = [...due, ...turns(learned), ...turns(fresh.filter(x => !learned.includes(x)))]; let at = 0;
+    const why = x => due.includes(x) ? 'You solved this before. Check that it stayed.' : learned.includes(x) ? `Goes with a lesson you finished: ${T(byId[x.lesson].title)}` : 'A good one to start with';
+    const card = () => {
+      const x = line[at], l = x && labs.find(y => y.id === x.lab);
+      return x ? `<span class="ic">${icon(l.icon, 30)}</span><p class="pr-kind">${esc(WHAT[x.lab])}</p><h2>${esc(x.title)}</h2><p>${esc(why(x))}</p><div class="pr-go"><a class="btn primary" href="${x.href}">Start</a>${line.length > 1 ? '<button class="btn" data-other>Something else</button>' : ''}</div>`
+        : '<h2>Every exercise is solved</h2><p>They come back here one by one when it is time to check them again.</p><div class="pr-go"><a class="btn primary" href="#/practice/mock">Try a mock interview</a></div>';
+    };
+    root.innerHTML = `<div class="pr-page"><h1>${t('practice')}</h1><p class="pr-lead">One exercise at a time. Start with this one.</p><section class="pr-next" aria-live="polite">${card()}</section>
+      <details class="pr-all"${store.get('labsOpen', false) ? ' open' : ''}><summary>Choose for yourself</summary>${[['', 'Build and break things'], ['test', 'Test yourself']].map(([g, h]) => `<h2 class="pr-h">${h}</h2><ul class="pr-rows">${labs.filter(l => (l.group || '') === g).map(l => {
+      const n = l.progress(api);
+      return `<li><a class="pr-lab" href="#/practice/${l.id}"><span class="ic">${icon(l.icon, 22)}</span><span><b>${esc(l.title)}</b><span>${esc(l.blurb)}</span></span><small>${n.done} of ${n.total} ${esc(n.unit)}${n.due ? `<br>${n.due} due again` : ''}</small></a></li>`;
+    }).join('')}</ul>`).join('')}</details></div>`;
+    const wire = () => { const b = $('[data-other]'); if (b) b.onclick = () => { at = (at + 1) % line.length; $('.pr-next').innerHTML = card(); wire(); $('[data-other]').focus(); }; };
+    wire(); $('.pr-all').ontoggle = e => store.set('labsOpen', e.target.open);
   }
 
   /* ---------- router ---------- */
@@ -998,6 +1034,7 @@
     if (parts[0] === 'map') renderMap(parts[1]);
     else if (parts[0] === 'lesson' && parts[1]) renderLesson(parts[1], parts[2]);
     else if (parts[0] === 'favorites') renderFavorites();
+    else if (parts[0] === 'tools') renderTools();
     else if (parts[0] === 'cheatsheet') renderCheatsheet();
     else if (parts[0] === 'practice') renderPractice(parts[1], parts[2]);
     else if (parts[0] === 'progress') renderProgress();

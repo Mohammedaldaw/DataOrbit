@@ -1,10 +1,10 @@
 window.DE_LESSONS = window.DE_LESSONS || [];
 /* Module 04 · Streaming. Lessons on the board, English. */
 
-/* ============ 1. Batch vs streaming ============ */
+/* ============ Batch vs streaming ============ */
 DE_LESSONS.push({
   id: 'batch-stream', module: 'streaming', order: 1, icon: 'stream', view: 'board',
-  title: { en: 'Batch vs streaming' },
+  title: { en: 'Once a day or right now? (batch vs streaming)' },
   level: 'Intermediate', minutes: 2, tags: ['batch', 'streaming', 'flink', 'spark', 'latency', 'lambda', 'kappa', 'micro-batch'],
   steps: [
     { title: { en: 'How fast do you need it?' }, short: { en: 'The question' } },
@@ -37,10 +37,10 @@ DE_LESSONS.push({
   interview: 'I choose batch unless the business value of fresh data justifies streaming. Streaming jobs are always-on services with state, late data and replay concerns, so I reserve them for cases like fraud or surge pricing, and often combine a streaming path with batch for complete history.'
 });
 
-/* ============ 2. Kafka ============ */
+/* ============ Kafka ============ */
 DE_LESSONS.push({
   id: 'kafka', module: 'streaming', order: 2, icon: 'queue', view: 'board',
-  title: { en: 'Kafka: topics, partitions, consumers' },
+  title: { en: 'How Kafka works (topics, partitions, consumers)' },
   level: 'Intermediate', minutes: 2, tags: ['kafka', 'partition', 'offset', 'consumer group', 'replication', 'lag', 'retention'],
   steps: [
     { title: { en: 'One slow team' }, short: { en: 'The problem' } },
@@ -83,10 +83,10 @@ DE_LESSONS.push({
   interview: 'Kafka is a replicated, partitioned append-only log. Keys decide partitions, so order is guaranteed per key. Consumer groups split partitions and commit offsets, giving at-least-once delivery, so consumers must be idempotent. I monitor lag and size partitions for peak parallelism.'
 });
 
-/* ============ 3. Windows, event time and watermarks ============ */
+/* ============ Windows, event time and watermarks ============ */
 DE_LESSONS.push({
   id: 'windows-watermarks', module: 'streaming', order: 3, icon: 'clock', view: 'board',
-  title: { en: 'Windows, event time and watermarks' },
+  title: { en: 'Counting events that arrive late (windows and watermarks)' },
   level: 'Advanced', minutes: 2, tags: ['window', 'tumbling', 'sliding', 'session', 'event time', 'watermark', 'late data', 'checkpoint'],
   steps: [
     { title: { en: 'Orders never stop' }, short: { en: 'The question' } },
@@ -127,10 +127,10 @@ GROUP BY window_start, window_end;</code></pre>` },
   interview: 'In streaming I window by event time, choose tumbling, sliding or session windows from the question, set watermarks with allowed lateness that match real delays, route very late events to a side output for batch correction, and checkpoint state together with source offsets for exactly-once recovery.'
 });
 
-/* ============ 4. Delivery guarantees ============ */
+/* ============ Delivery guarantees ============ */
 DE_LESSONS.push({
   id: 'delivery-semantics', module: 'streaming', order: 4, icon: 'check', view: 'board',
-  title: { en: 'At-least-once, exactly-once' },
+  title: { en: 'No lost or repeated messages (delivery guarantees)' },
   level: 'Advanced', minutes: 2, tags: ['exactly once', 'at least once', 'at most once', 'idempotent consumer', 'offset commit', 'kafka transactions'],
   steps: [
     { title: { en: 'Two dollars back' }, short: { en: 'The question' } },

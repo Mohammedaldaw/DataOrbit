@@ -1,10 +1,10 @@
 window.DE_LESSONS = window.DE_LESSONS || [];
 /* Module 06 · Quality and AI. Lessons on the board, English. */
 
-/* ============ 1. Data quality and contracts ============ */
+/* ============ Data quality and contracts ============ */
 DE_LESSONS.push({
   id: 'data-quality', module: 'quality', order: 1, icon: 'shield', view: 'board',
-  title: { en: 'Data quality and contracts' },
+  title: { en: 'Catching bad data (quality checks and contracts)' },
   level: 'Intermediate', minutes: 2, tags: ['dbt tests', 'great expectations', 'soda', 'data contract', 'freshness', 'volume', 'lineage', 'observability'],
   steps: [
     { title: { en: 'Twice as much?' }, short: { en: 'The number' } },
@@ -57,10 +57,10 @@ DE_LESSONS.push({
   interview: 'I test every load for completeness, uniqueness, validity, consistency, timeliness and accuracy, and monitor volume and freshness for the failures no rule predicts. Critical failures block publishing, bad rows go to quarantine with a reason, alerts carry lineage context, and data contracts in the producer\'s CI catch breaking changes upstream.'
 });
 
-/* ============ 2. Governance, security and privacy ============ */
+/* ============ Governance, security and privacy ============ */
 DE_LESSONS.push({
   id: 'governance-security', module: 'quality', order: 2, icon: 'lock', view: 'board',
-  title: { en: 'Governance, security and privacy' },
+  title: { en: 'Who may see what (governance and privacy)' },
   level: 'Intermediate', minutes: 2, tags: ['pii', 'pdpl', 'masking', 'rbac', 'row level security', 'catalog', 'audit', 'data residency', 'encryption'],
   steps: [
     { title: { en: 'Everything is open' }, short: { en: 'Open table' } },
@@ -98,10 +98,10 @@ ALTER TAG pii_phone SET MASKING POLICY phone_mask;   -- every column tagged pii_
   interview: 'I start by classifying data in a catalog and tagging PII, then attach masking and row-access policies to those tags, grant access to roles with least privilege, encrypt with managed keys, audit sensitive access, keep regulated data in the required region, and enforce retention and deletion — in line with PDPL.'
 });
 
-/* ============ 3. MCP and AI agents ============ */
+/* ============ MCP and AI agents ============ */
 DE_LESSONS.push({
-  id: 'mcp-ai', module: 'quality', order: 3, icon: 'bot', view: 'board',
-  title: { en: 'MCP and AI agents for data' },
+  id: 'mcp-ai', module: 'ai-foundations', order: 9, icon: 'bot', view: 'board',
+  title: { en: 'Give an LLM tools (MCP and agents)' },
   level: 'Intermediate', minutes: 2, tags: ['mcp', 'model context protocol', 'claude', 'agent', 'tools', 'guardrails'],
   steps: [
     { title: { en: 'An empty dashboard' }, short: { en: 'The question' } },
@@ -141,10 +141,10 @@ DE_LESSONS.push({
   interview: 'MCP is an open protocol that lets AI clients call tools and read context through small servers. I use it so an agent can query the warehouse with a read-only role, read orchestrator runs and search code, then draft fixes as pull requests that humans review — with masking, limits and audit logs.'
 });
 
-/* ============ 4. Using AI well as a data engineer ============ */
+/* ============ Using AI well as a data engineer ============ */
 DE_LESSONS.push({
-  id: 'ai-workflow', module: 'quality', order: 4, icon: 'bot', view: 'board',
-  title: { en: 'Using AI well as a data engineer' },
+  id: 'ai-workflow', module: 'ai-foundations', order: 12, icon: 'bot', view: 'board',
+  title: { en: 'Using AI in your daily work' },
   level: 'Beginner', minutes: 2, tags: ['ai', 'claude code', 'copilot', 'prompting', 'context', 'tests', 'review', 'productivity'],
   steps: [
     { title: { en: 'Fast, and wrong' }, short: { en: 'The problem' } },
@@ -185,10 +185,10 @@ accepted_values status) + a reconciliation test against raw.orders for yesterday
   interview: 'I use AI heavily but deliberately: I give it real schemas and conventions, ask for a plan before code, build in small steps, let dbt tests and reconciliation decide correctness, and review grain, joins and cost myself. It shines at explaining legacy code, migrations, documentation, tests and debugging; personal data and production writes stay behind guardrails.'
 });
 
-/* ============ 5. Data pipelines for AI (RAG) ============ */
+/* ============ Data pipelines for AI (RAG) ============ */
 DE_LESSONS.push({
-  id: 'ai-data-pipelines', module: 'quality', order: 5, icon: 'layers', view: 'board',
-  title: { en: 'Data pipelines for AI (RAG)' },
+  id: 'ai-data-pipelines', module: 'ai-foundations', order: 8, icon: 'layers', view: 'board',
+  title: { en: 'Let an LLM answer from your documents (RAG)' },
   level: 'Intermediate', minutes: 2, tags: ['rag', 'embeddings', 'vector database', 'chunking', 'llm', 'feature store', 'retrieval', 'evaluation'],
   steps: [
     { title: { en: 'It just sounded sure' }, short: { en: 'The problem' } },

@@ -3,10 +3,10 @@ window.DE_LESSONS = window.DE_LESSONS || [];
    Running example: the food delivery app in Riyadh. English only.
    Numbers marked "example" in table titles are illustrative, chosen to make the arithmetic visible. */
 
-/* ============ 1. ML basics and metrics ============ */
+/* ============ ML basics and metrics ============ */
 DE_LESSONS.push({
   id: 'ml-basics', module: 'ai-foundations', order: 1, icon: 'chart', view: 'board',
-  title: { en: 'Machine learning basics and metrics' },
+  title: { en: 'How a computer learns from examples (machine learning)' },
   level: 'Beginner', minutes: 2, tags: ['machine learning', 'supervised', 'regression', 'classification', 'overfitting', 'train test split', 'leakage', 'precision', 'recall', 'f1', 'imbalance'],
   steps: [
     { title: { en: 'Will this order be late?' }, short: { en: 'The question' } },
@@ -52,10 +52,10 @@ DE_LESSONS.push({
   interview: 'Supervised learning fits a function from labelled examples: regression for numbers, classification for classes via a probability and a threshold. Training minimizes a loss with gradient descent; overfitting shows as low training but high validation error, fixed with more data, regularization or a simpler model. As a data engineer my main job is honest data: time-based splits, no target or temporal leakage, preprocessing fitted on train only. For metrics, accuracy misleads on imbalanced data, so I use precision and recall, choose the threshold from the cost of false alarms vs misses, and prefer PR-AUC when positives are rare.'
 });
 
-/* ============ 2. Embeddings and vector search ============ */
+/* ============ Embeddings and vector search ============ */
 DE_LESSONS.push({
-  id: 'vector-search', module: 'ai-foundations', order: 2, icon: 'search', view: 'board',
-  title: { en: 'Embeddings and vector search' },
+  id: 'vector-search', module: 'ai-foundations', order: 7, icon: 'search', view: 'board',
+  title: { en: 'Search by meaning (embeddings)' },
   level: 'Intermediate', minutes: 2, tags: ['embeddings', 'cosine similarity', 'vector search', 'ann', 'ivf', 'hnsw', 'product quantization', 'recall@k', 'pgvector', 'filters'],
   steps: [
     { title: { en: 'Not one word matches' }, short: { en: 'The problem' } },
@@ -93,10 +93,10 @@ DE_LESSONS.push({
   interview: 'An embedding maps text to a vector so that similar meanings point in similar directions; we compare with cosine or, on normalized vectors, the cheaper dot product. Exact search compares the query with every vector, which does not scale, so we use approximate nearest neighbour indexes: IVF clusters vectors and scans the nearest clusters, HNSW walks a layered graph and is fast with high recall but memory hungry, and product quantization compresses vectors at some recall cost. I validate with recall@k against exact search, enforce permissions inside the search, and version the embedding model so a model change triggers a full blue-green re-embed.'
 });
 
-/* ============ 3. Transformers, attention, tokenization ============ */
+/* ============ Transformers, attention, tokenization ============ */
 DE_LESSONS.push({
   id: 'transformers', module: 'ai-foundations', order: 3, icon: 'layers', view: 'board',
-  title: { en: 'Transformers, attention and tokens' },
+  title: { en: 'How an LLM reads your words (tokens and attention)' },
   level: 'Intermediate', minutes: 2, tags: ['transformer', 'attention', 'self-attention', 'tokenization', 'bpe', 'positional encoding', 'rope', 'causal mask', 'bert', 'gpt', 'context length'],
   steps: [
     { title: { en: 'What was ready?' }, short: { en: 'The question' } },
@@ -135,21 +135,25 @@ DE_LESSONS.push({
   interview: 'A transformer turns text into tokens with a subword tokenizer such as byte-level BPE, maps each token to a vector plus position information (RoPE in most open models), and passes them through stacked layers of multi-head self-attention and feed-forward networks. Attention computes softmax of QK-transpose over root d times V, so each token mixes information from the tokens it finds relevant. Decoder-only chat models add a causal mask and learn next-token prediction; encoders like BERT see both directions and are used for embeddings. Attention is quadratic in context length, which is why long contexts are costly, and transformers beat RNNs because training is parallel and long-range links are direct.'
 });
 
-/* ============ 4. LLM training ============ */
+/* ============ LLM training ============ */
 DE_LESSONS.push({
   id: 'llm-training', module: 'ai-foundations', order: 4, icon: 'gear', view: 'board',
-  title: { en: 'How LLMs are trained' },
-  level: 'Intermediate', minutes: 2, tags: ['pretraining', 'next token prediction', 'chinchilla', 'sft', 'rlhf', 'dpo', 'fine-tuning', 'lora', 'qlora', 'distillation', 'training data'],
+  title: { en: 'How an LLM is trained' },
+  level: 'Intermediate', minutes: 4, tags: ['pretraining', 'next token prediction', 'chinchilla', 'sft', 'rlhf', 'dpo', 'fine-tuning', 'lora', 'qlora', 'distillation', 'training data'],
   steps: [
-    { title: { en: 'School, three times' }, short: { en: 'Three schools' } },
-    { title: { en: 'Guess the next word' }, short: { en: 'Pretraining' } },
+    { title: { en: 'A model that knows nothing' }, short: { en: 'Noise' } },
+    { title: { en: 'Hide the last word' }, short: { en: 'Guess' } },
+    { title: { en: 'How wrong was it?' }, short: { en: 'The loss' } },
+    { title: { en: 'One tiny push' }, short: { en: 'A push' } },
+    { title: { en: 'Stage one: the internet' }, short: { en: 'Pretraining' } },
+    { title: { en: 'Why guessing teaches so much' }, short: { en: 'Why it works' } },
     { title: { en: 'Clean the text first' }, short: { en: 'The data' } },
-    { title: { en: 'It can write, but not help' }, short: { en: 'The base model' } },
-    { title: { en: 'Learn to answer' }, short: { en: 'Fine tuning' } },
-    { title: { en: 'Which answer is better?' }, short: { en: 'Preferences' } },
-    { title: { en: 'A small extra piece' }, short: { en: 'LoRA' } },
-    { title: { en: 'Style, not facts' }, short: { en: 'Facts' } },
-    { title: { en: 'Good data in' }, short: { en: 'Remember' } }
+    { title: { en: 'It writes, but does not help' }, short: { en: 'Base model' } },
+    { title: { en: 'Stage two: good answers' }, short: { en: 'Fine tuning' } },
+    { title: { en: 'Stage three: which is better?' }, short: { en: 'Preferences' } },
+    { title: { en: 'Test it, then freeze it' }, short: { en: 'Test' } },
+    { title: { en: 'Your own small extra' }, short: { en: 'LoRA' } },
+    { title: { en: 'Three stages, one trick' }, short: { en: 'Remember' } }
   ],
   deep: [
     { h: 'The papers behind the stages', body: `<table><tr><th>Idea</th><th>Key result</th></tr>
@@ -175,10 +179,10 @@ DE_LESSONS.push({
   interview: 'LLMs are trained in stages. Pretraining is self-supervised next-token prediction over trillions of tokens, which produces a base model; Chinchilla suggests about 20 tokens per parameter is compute-optimal, though many models now train longer. Supervised fine-tuning on curated chat examples makes it follow instructions, and preference tuning aligns it, either with RLHF (a reward model plus PPO) or DPO, which learns directly from preference pairs. To adapt a model we usually use LoRA or QLoRA instead of full fine-tuning. Fine-tuning changes behaviour and format; facts that change belong in RAG. And most of the work is data engineering: dedup, PII removal, mixing, decontamination and versioned splits.'
 });
 
-/* ============ 5. Inference and prompting ============ */
+/* ============ Inference and prompting ============ */
 DE_LESSONS.push({
   id: 'llm-inference', module: 'ai-foundations', order: 5, icon: 'bot', view: 'board',
-  title: { en: 'LLM inference and prompting' },
+  title: { en: 'How an LLM writes its answer' },
   level: 'Intermediate', minutes: 2, tags: ['inference', 'prefill', 'decode', 'kv cache', 'context window', 'lost in the middle', 'temperature', 'top-p', 'prompting', 'structured output', 'batch api', 'prompt caching'],
   steps: [
     { title: { en: 'One token at a time' }, short: { en: 'One by one' } },
@@ -219,10 +223,10 @@ DE_LESSONS.push({
   interview: 'An LLM generates one token at a time: prefill processes the whole prompt in parallel and is compute-bound, which sets time to first token; decode emits one token per step and is memory-bandwidth-bound. The KV cache stores past keys and values so each step only computes the new token, at the cost of GPU memory that grows with context and batch, which paged attention in vLLM manages. The context window covers input and output, and facts in the middle of long prompts are used less reliably. Temperature, top-k and top-p control sampling; for pipelines I use temperature 0, a JSON schema, few-shot examples when needed, a batch interface with prompt caching, and validate every output.'
 });
 
-/* ============ 6. Feature stores and MLOps ============ */
+/* ============ Feature stores and MLOps ============ */
 DE_LESSONS.push({
-  id: 'mlops', module: 'ai-foundations', order: 6, icon: 'dag', view: 'board',
-  title: { en: 'Feature stores and MLOps' },
+  id: 'mlops', module: 'ai-foundations', order: 11, icon: 'dag', view: 'board',
+  title: { en: 'Keeping a model working after launch (MLOps)' },
   level: 'Intermediate', minutes: 2, tags: ['feature store', 'point-in-time join', 'online store', 'offline store', 'training-serving skew', 'model registry', 'canary', 'shadow', 'drift', 'retraining', 'mlops'],
   steps: [
     { title: { en: 'From your laptop to the app' }, short: { en: 'The problem' } },
@@ -260,10 +264,10 @@ DE_LESSONS.push({
   interview: 'A production ML system is mostly data plumbing. Features are computed in batch, streaming or on demand; a feature store keeps an offline store with full history for training and an online store with the latest value per entity for millisecond serving, kept in sync by materialization. Training sets are built with point-in-time joins so each row only sees values known at its timestamp, which prevents leakage. The classic failure is training-serving skew, avoided with one shared definition and logging served features. Models go through a registry, shadow and canary rollouts, and are monitored for data drift and concept drift, with retraining on a schedule or on triggers.'
 });
 
-/* ============ 7. LLM evaluation ============ */
+/* ============ LLM evaluation ============ */
 DE_LESSONS.push({
-  id: 'llm-evals', module: 'ai-foundations', order: 7, icon: 'check', view: 'board',
-  title: { en: 'Evaluating LLM systems' },
+  id: 'llm-evals', module: 'ai-foundations', order: 10, icon: 'check', view: 'board',
+  title: { en: 'Is the LLM any good? (evaluation)' },
   level: 'Intermediate', minutes: 2, tags: ['evals', 'error analysis', 'golden dataset', 'llm as judge', 'tpr', 'tnr', 'offline evaluation', 'online evaluation', 'benchmarks', 'contamination'],
   steps: [
     { title: { en: 'One sentence changed' }, short: { en: 'The problem' } },
@@ -302,4 +306,88 @@ DE_LESSONS.push({
   ],
   rules: ['<b>Read outputs before choosing metrics.</b>', '<b>Code checks first</b>; judges only for judgement calls.', '<b>Validate judges with TPR and TNR</b>, never raw agreement.', '<b>Gate every prompt or model change</b> on the golden set.', '<b>Every production failure becomes a test case.</b>'],
   interview: 'I start with error analysis: read a few dozen real outputs, categorize the failures, and let that decide the metrics. Checkable things get code checks, like schema validity, cited documents existing or generated SQL running. Judgement calls get an LLM judge with one narrow pass-or-fail criterion, which I validate against human labels using true positive and true negative rates, because raw agreement looks great when failures are rare. The cases live in a versioned golden set grown from production failures and run in CI before every change; after deploy I watch online signals like thumbs down and escalations. Public benchmarks are no substitute: they are general and may be contaminated.'
+});
+
+/* ============ What is an LLM ============ */
+DE_LESSONS.push({
+  id: 'what-is-llm', module: 'ai-foundations', order: 2, icon: 'bot', view: 'board',
+  title: { en: 'What is an LLM?' },
+  level: 'Beginner', minutes: 3, tags: ['llm', 'large language model', 'chatgpt', 'claude', 'gemini', 'next word', 'token', 'hallucination', 'context window', 'chatbot'],
+  steps: [
+    { title: { en: 'What is in there?' }, short: { en: 'The question' } },
+    { title: { en: 'It guesses the next word' }, short: { en: 'Guess' } },
+    { title: { en: 'One word, then one more' }, short: { en: 'Repeat' } },
+    { title: { en: 'It read a lot' }, short: { en: 'Reading' } },
+    { title: { en: 'Large. Language. Model.' }, short: { en: 'The name' } },
+    { title: { en: 'Likely is not true' }, short: { en: 'Made up' } },
+    { title: { en: 'What it cannot know' }, short: { en: 'Limits' } },
+    { title: { en: 'Give it the facts' }, short: { en: 'Help it' } },
+    { title: { en: 'It has no memory' }, short: { en: 'Memory' } },
+    { title: { en: 'Where to use it' }, short: { en: 'Use it' } },
+    { title: { en: 'One sentence' }, short: { en: 'Remember' } }
+  ],
+  deep: [
+    { h: 'Words people mix up', body: `<table><tr><th>Word</th><th>What it means</th></tr>
+      <tr><td>AI</td><td>The whole field: any machine that does something we would call clever</td></tr>
+      <tr><td>Machine learning</td><td>The part of AI where the rule is learned from examples instead of written by hand</td></tr>
+      <tr><td>LLM</td><td>A machine learning model that learned from text to predict the next token</td></tr>
+      <tr><td>Chatbot (ChatGPT, Claude, Gemini)</td><td>A product around an LLM: a chat window, instructions, tools, sometimes saved notes about you</td></tr>
+      <tr><td>Agent</td><td>An LLM in a loop with tools: it decides on a step, a program runs it, and the result goes back in</td></tr></table>` },
+    { h: 'What happens to your message', body: `<ol><li>The app joins its own instructions, the chat so far and your message into one text.</li><li>The text is cut into tokens, often parts of words.</li><li>The model gives every token it knows a chance of being next.</li><li>One is picked. A setting called temperature decides how often it is not the top one.</li><li>The token is added, and the model runs again, until it picks a special token that means stop.</li></ol><p>How the text is read is in <a href="#/lesson/transformers">How an LLM reads your words</a>, and what this costs is in <a href="#/lesson/llm-inference">How an LLM writes its answer</a>.</p>` },
+    { h: 'Why it makes things up', body: `<p>During training the model is rewarded for a likely continuation. A page that says "I do not know" is rare, and a confident answer is common. So a gap in its knowledge comes out as a confident sentence. Giving it the source text, asking it to quote the source, and checking the answer with code all reduce the problem. None of them removes it.</p>` }
+  ],
+  quiz: [
+    { q: 'What does an LLM do at every step?', a: ['Looks up the answer in a database', 'Gives each possible next token a chance, and one is picked', 'Searches the web', 'Runs a set of rules people wrote'], c: 1, why: 'Everything it writes is made one token at a time from those chances.' },
+    { q: 'It names a restaurant that does not exist, with opening hours. Why?', a: ['It is broken', 'It writes what is likely, and nothing checks whether it is true', 'Someone put it in the training data', 'The internet was down'], c: 1, why: 'A likely sentence and a true sentence are different things.' },
+    { q: 'You ask about orders from this morning. What makes a correct answer possible?', a: ['A larger model', 'Putting the orders in the question, or a tool that can query them', 'Asking more politely', 'A lower temperature'], c: 1, why: 'The model never saw your data, so it has to be given at question time.' },
+    { q: 'You send your fifth message in a chat. What does the model receive?', a: ['Only the fifth message', 'The whole chat again, as far as it fits', 'A summary it saved by itself', 'Nothing new'], c: 1, why: 'The model keeps nothing between calls. The app sends the history each time.' },
+    { q: 'Which job should not go to an LLM alone?', a: ['Sorting support messages', 'Adding up last month\'s sales', 'Summarizing a long report', 'Drafting a query'], c: 1, why: 'A sum has one right answer. A database computes it, and the model can explain it.' }
+  ],
+  rules: ['<b>It predicts text.</b> It does not look things up unless you give it a way to.', '<b>Give it the facts</b> in the question, or a tool that fetches them.', '<b>Check what it says</b> when a mistake costs something.', '<b>Numbers come from SQL</b>, words can come from the model.'],
+  interview: 'An LLM is a neural network trained on a very large amount of text to predict the next token. When it answers, it gives every possible token a probability, one is picked and added to the text, and the same step runs again until the answer is finished. What it knows is stored in billions of parameters, not as saved documents, so it can write a likely sentence that is false, which is called a hallucination. It also knows nothing after its training date and nothing about private data. In practice I give it the facts at question time, through retrieval or a tool, and I use it for language work such as summarizing, classifying or drafting, while exact numbers come from a query.'
+});
+
+/* ============ Run an LLM on your own computer ============ */
+DE_LESSONS.push({
+  id: 'local-llm', module: 'ai-foundations', order: 6, icon: 'server', view: 'board',
+  title: { en: 'Run an LLM on your own computer' },
+  level: 'Intermediate', minutes: 3, tags: ['local llm', 'ollama', 'lm studio', 'llama.cpp', 'gguf', 'quantization', 'vram', 'gpu', 'open weights', 'privacy', 'on premise', 'localhost'],
+  steps: [
+    { title: { en: 'Nothing leaves the building' }, short: { en: 'Why' } },
+    { title: { en: 'One file, one program' }, short: { en: 'Two things' } },
+    { title: { en: 'Does it fit?' }, short: { en: 'Size' } },
+    { title: { en: 'Round the numbers' }, short: { en: 'Quantize' } },
+    { title: { en: 'Which memory?' }, short: { en: 'Speed' } },
+    { title: { en: 'One line' }, short: { en: 'Run it' } },
+    { title: { en: 'It is also an API' }, short: { en: 'API' } },
+    { title: { en: 'A real job for it' }, short: { en: 'A job' } },
+    { title: { en: 'The first surprise' }, short: { en: 'Context' } },
+    { title: { en: 'The second surprise' }, short: { en: 'Quality' } },
+    { title: { en: 'When is it worth it?' }, short: { en: 'When' } },
+    { title: { en: 'Three questions' }, short: { en: 'Remember' } }
+  ],
+  deep: [
+    { h: 'Try it in ten minutes', body: `<ol><li>Install Ollama from <code>ollama.com</code>.</li><li>Start a chat. The first time it downloads the model: <pre><code>ollama run llama3.1</code></pre></li><li>See whether it runs on the graphics card or on the processor: <pre><code>ollama ps</code></pre></li><li>Call it from Python, with the client you would use for OpenAI: <pre><code>from openai import OpenAI
+
+client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+answer = client.chat.completions.create(
+    model="llama3.1",
+    messages=[{"role": "user", "content": "Food, courier or payment? 'My pizza was cold.' One word."}],
+)
+print(answer.choices[0].message.content)</code></pre></li></ol><p>The key is required by the client and ignored by Ollama.</p>` },
+    { h: 'What fits where', body: `<table><tr><th>Model size</th><th>16-bit</th><th>About 4-bit</th><th>Where it runs well</th></tr>
+      <tr><td>3 billion</td><td>6 GB</td><td>about 2 GB</td><td>Most laptops</td></tr><tr><td>8 billion</td><td>16 GB</td><td>about 5 GB</td><td>A graphics card with 8 GB, or a Mac with 16 GB</td></tr><tr><td>70 billion</td><td>140 GB</td><td>about 43 GB</td><td>A workstation with 48 GB of graphics memory or more</td></tr></table>
+      <p>These are the weights alone. The context needs memory on top, and it grows with every token you allow.</p>` },
+    { h: 'Which program for what', body: `<table><tr><th>Program</th><th>Good for</th></tr><tr><td>Ollama</td><td>One command to start, and an API for your scripts</td></tr><tr><td>LM Studio</td><td>A window with buttons, to try models without a terminal</td></tr><tr><td>llama.cpp</td><td>The engine many of these tools are built on. Every setting is yours to change</td></tr><tr><td>vLLM</td><td>A server for many users at once, on real graphics cards</td></tr></table><p>The file format you will meet is GGUF. A name such as <code>Q4_K_M</code> says how the numbers were rounded: about four bits each.</p>` },
+    { h: 'Local does not mean safe by itself', body: `<ul><li>By default Ollama answers only on your own machine. If you open it to the network, put a login in front of it: it has none of its own.</li><li>The answers can hold the same private data as the questions, so protect the results table and the logs too.</li><li>Pin the model version you tested. A newer download can answer differently.</li></ul>` }
+  ],
+  quiz: [
+    { q: 'A model has 8 billion parameters at 2 bytes each. How much memory do the weights need?', a: ['2 GB', '4 GB', '16 GB', '80 GB'], c: 2, why: '8 billion times 2 bytes is 16 billion bytes, about 16 GB.' },
+    { q: 'What does quantization do?', a: ['Removes layers', 'Stores each number with fewer bits, so the model gets smaller', 'Trains the model again', 'Makes the context longer'], c: 1, why: 'At about four bits, 16 GB becomes about 5 GB, with a small loss of quality.' },
+    { q: 'The model answers, but very slowly. The first thing to check?', a: ['The internet connection', 'Whether all of it fits in the graphics memory', 'The temperature', 'The question'], c: 1, why: 'If a part of the model runs from normal memory, every token waits for the slow part.' },
+    { q: 'It ignores the start of a long document. The most likely reason?', a: ['It is tired', 'The document is longer than the context limit, so the start was cut off', 'The model is too large', 'The file is damaged'], c: 1, why: 'Local programs keep the default limit low to save memory. Raise it, or send smaller pieces.' },
+    { q: 'Which job fits a small local model best?', a: ['Legal advice', 'Sorting ten thousand private complaints into five groups', 'Planning a data platform', 'Proving a theorem'], c: 1, why: 'Simple, repeated, and private: the three reasons to stay local.' }
+  ],
+  rules: ['<b>Size first:</b> parameters times bytes, plus room for the context.', '<b>About four bits</b> is the usual place to start.', '<b>Keep all of it in graphics memory</b>, or take a smaller model.', '<b>Check the context limit</b> before you blame the model.', '<b>Test on your own examples</b>, not on a leaderboard.'],
+  interview: 'I run a model locally when the data may not leave, when there is no network, or when there are many small and simple jobs. First I check whether it fits: parameters times bytes per parameter, plus memory for the context. An 8 billion parameter model needs about 16 GB at 16 bits and about 5 GB at 4 bits, which is quantization, and the quality loss is usually small. Speed depends mostly on whether the whole model sits in GPU memory. A tool such as Ollama downloads the model and serves an OpenAI-compatible API on localhost, so existing code needs little more than a new base address. I watch the context limit, because long input is silently cut, and I test on my own examples before I choose it over a hosted model.'
 });

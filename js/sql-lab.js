@@ -181,6 +181,7 @@
       if (!(e instanceof Q.SqlError)) throw e;
       paint(e); say('err', errorHtml(e)); return;
     }
+    $('.sq-lab').classList.remove('solo');   // the data and the result share the screen from the first run on
     paint(); showRun(res);
     if (C.id === 'free') { say(res.notes.length ? 'warn' : '', notesHtml(res)); return; }
     S.tries++;
@@ -246,7 +247,7 @@
     const C = S.c = id === 'free' ? FREE : byId[id], free = id === 'free', draft = api.store.get('sqlDrafts', {})[id];
     Object.assign(S, { hints: 0, tries: 0, sawSolution: false, graded: false, run: null, ask: api.store.get('sqlAsk', false) });
     const n = D.challenges.indexOf(C) + 1, due = !free && isDue(cards()[id]), text = due || draft == null ? C.start : draft;   // a challenge that came back starts fresh
-    S.root.innerHTML = `<div class="sq-lab"><div class="sq-left">
+    S.root.innerHTML = `<div class="sq-lab${free ? '' : ' solo'}"><div class="sq-left">
         ${api.back('#/practice/sql', 'SQL lab', free ? {} : { list: D.challenges, item: C, base: '#/practice/sql/', lesson: C.lesson })}
         <h1>${esc(C.title)}</h1>
         ${free ? '<p class="sq-q">Write any SELECT over the tables below and watch it run, clause by clause.</p>' : `<p class="sq-q">${api.rich(C.ask)}</p><p class="sq-why">${api.rich(C.why)}</p>`}

@@ -55,6 +55,7 @@ def capture(browser, out, lessons, shared):
     for view, theme, size in VIEWS:
         page = browser.new_page(viewport=size)
         page.emulate_media(reduced_motion="reduce", color_scheme=theme)
+        page.add_init_script("window.DE_CALM = true")   # every step at its end
         page.goto(f"{BASE}/", wait_until="load")
         page.wait_for_function("window.DE_LESSONS && window.DE_LESSONS.length > 0")
         page.evaluate(f"document.documentElement.dataset.theme = '{theme}'")

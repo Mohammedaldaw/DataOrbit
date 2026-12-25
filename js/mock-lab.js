@@ -1,5 +1,8 @@
-/* DataOrbit mock interview (#/practice/mock): four timed questions in a row, with no feedback until the end, the way a
-   real one goes. Then you grade yourself: each spoken answer against a checklist, the SQL by running it.
+/* DataOrbit mock interview (#/practice/mock), in two ways.
+   One question at a time (#/practice/mock/q-...): no clock, a hint on how to build the answer, then at once a checklist,
+   a good answer and the follow-up. A whole interview (#/practice/mock/<id>): four timed questions in a row with no
+   feedback until the end, the way a real one goes. You grade yourself: a spoken answer against its checklist, the SQL
+   by running it.
 
    js/mock-data.js holds the interviews; js/sql-engine.js checks the query on the SQL lab's tables and its hidden ones.
    An interview in progress is saved, so a reload does not lose it. The clock never cuts you off and can be hidden.
@@ -7,8 +10,26 @@
 (function () {
   'use strict';
   const ALL = window.DE_MOCKS, KINDS = window.DE_MOCK_KINDS, D = window.DE_SQL, byId = Object.fromEntries(ALL.map(x => [x.id, x]));
+  // every single question: the ones made for this, and the ones of the interviews. Easy kinds first, then mixed
+  const ONES = (() => {
+    const own = window.DE_ASKS.map(q => ({ id: 'q-' + q.id, q })), from = ALL.flatMap(x => x.questions.map((q, i) => ({ id: `q-${x.id}-${i + 1}`, q })));
+    const kinds = ['explain', 'compare', 'fix', 'sql', 'story', 'design'].map(k => own.concat(from).filter(o => o.q.kind === k)), out = [];
+    while (kinds.some(k => k.length)) kinds.forEach(k => { if (k.length) out.push(k.shift()); });
+    return out;
+  })(), oneById = Object.fromEntries(ONES.map(o => [o.id, o]));
+  // the order that keeps an answer clear, as in the lesson "How to answer so they understand you"
+  const HOW = {
+    explain: ['What it is, in one sentence', 'Why it exists: the pain it takes away', 'A small, real example', 'The price: when it is the wrong choice', 'Stop, and let them ask'],
+    compare: ['What the choice depends on', 'When you pick the first one', 'When you pick the second one', 'What you would start with here, and why'],
+    fix: ['Tell the people who use it', 'What you check first, and what it tells you', 'The likely cause', 'The fix, and how you know it worked', 'How you stop it from coming back'],
+    story: ['What was going on', 'What your job was', 'What you did: I, not we', 'How it ended, with a number'],
+    design: ['Ask who uses it, how fresh and how exact', 'Count: how much data, how many a second', 'Draw it from the source to the user', 'Go deep in one place', 'Say what breaks, and what happens then'],
+    sql: ['Say what one row of the result is', 'Find the tables and how they connect', 'Build it in small steps, and run each one', 'Check a few rows by hand']
+  };
   let S = null, api = null;
   const $ = s => S.root.querySelector(s), $$ = s => [...S.root.querySelectorAll(s)], esc = s => api.esc(s), rich = s => api.rich(s);
+  const plain = t => t.replace(/`/g, ''), asked = () => api.store.get('askCards', {});
+  const nextOne = not => { const k = asked(), o = ONES.filter(x => x.id !== not); return o.find(x => isDue(k[x.id])) || o.find(x => !k[x.id]) || o.slice().sort((a, b) => k[a.id].due - k[b.id].due)[0]; };
   const cards = () => api.store.get('mockCards', {}), last = () => api.store.get('mockLast', {}), isDue = k => k && k.due <= Date.now();
   const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`, total = X => X.questions.reduce((a, q) => a + q.min, 0);
   const name = id => api.byId[id] ? api.T(api.byId[id].title) : id;
@@ -92,6 +113,61 @@
     $('[data-a="again"]').onclick = () => { intro(X.id); window.scrollTo(0, 0); }; $('h1').focus({ preventScroll: true }); window.scrollTo(0, 0);
   }
 
+  /* ---------------- one question at a time ---------------- */
+  // three pages: answer it, check it, then the follow-up. The notes stay while you go through them
+  function one(id) {
+    const o = oneById[id], q = o.q, sql = q.kind === 'sql'; let notes = sql ? q.start : '', ticks = new Set();
+    const page = (step, body) => {
+      S.root.innerHTML = `<div class="pr-page mk mk-one">${up()}<p class="mk-n">${KINDS[q.kind]} · ${['1. Your turn', '2. Check it', '3. They ask more'][step]}</p><h1 class="mk-q" tabindex="-1">${rich(q.q)}</h1>${body}</div>`;
+      $('h1').focus({ preventScroll: true }); window.scrollTo(0, 0);
+      const s = $('[data-a="skip"]'); if (s) s.onclick = () => { const i = ONES.indexOf(o); location.hash = '#/practice/mock/' + ONES[(i + 1) % ONES.length].id; };
+    };
+    const rate = share => { const all = asked(); all[id] = window.FSRS.review(all[id], share >= 0.85 ? 4 : share >= 0.65 ? 3 : share >= 0.4 ? 2 : 1); api.store.set('askCards', all); return api.whenText(all[id].due); };
+    const back = when => when === 'later today' ? when : 'in ' + when, onward = () => `<div class="sq-acts"><a class="btn primary big" href="#/practice/mock/${nextOne(id).id}">Next question</a><button class="btn big" data-a="again">Answer this one again</button></div>`;
+    const lessons = ids => [...new Set(ids)].map(l => `<a href="#/lesson/${l}">Lesson: ${esc(name(l))}</a>`).join('');
+    const again = () => { $('[data-a="again"]').onclick = () => { notes = sql ? q.start : ''; ticks = new Set(); answer(); }; };
+
+    function answer() {
+      page(0, `<p class="mk-how">${sql ? 'Say your plan out loud, then write the query.' : 'Answer out loud, in about a minute. No clock is running.'}</p>
+        <details class="mk-hint"><summary>How to build this answer</summary><ol>${HOW[q.kind].map(h => `<li>${h}</li>`).join('')}</ol></details>
+        <label class="sr-only" for="mkIn">${sql ? 'Your query' : 'Your notes'}</label><textarea id="mkIn" class="mk-in${sql ? ' code' : ''}" rows="${sql ? 9 : 4}" ${sql ? 'spellcheck="false" autocapitalize="off" autocomplete="off"' : 'placeholder="A few key words, if you like"'}></textarea>
+        <div class="sq-acts">${sql ? '<button class="btn" data-a="run">Run</button><button class="btn primary" data-a="check">Check my query</button><button class="btn" data-a="show">Show a solution</button>' : '<button class="btn primary big" data-a="said">I have answered it</button>'}<button class="btn" data-a="skip">Another question</button></div>
+        ${sql ? `<div class="mk-out" aria-live="polite"></div>${q.tables.map(t => `<p class="sq-cap">${esc(t)}. ${esc(D.db[t].about)}</p>${grid(D.db[t].cols.map(c => c[0]), D.db[t].rows, t)}`).join('')}` : ''}`);
+      const box = $('.mk-in'); box.value = notes; box.oninput = () => { notes = box.value; };
+      if (!sql) { $('[data-a="said"]').onclick = check; return; }
+      const run = () => { const r = tryRun(box.value, D.db); $('.mk-out').innerHTML = r.err ? `<p class="mk-err">${rich(r.err)}</p>` : `<p class="sq-cap">Your result</p>${grid(r.res.cols.map(c => c.name), r.res.rows, 'Your result')}`; };
+      $('[data-a="run"]').onclick = run; box.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); } };
+      let tries = 0;
+      $('[data-a="check"]').onclick = () => { const r = judge(q, notes); if (r.ok) solved(tries ? 0.7 : 1); else { tries++; run(); $('.mk-out').insertAdjacentHTML('afterbegin', `<p class="mk-verdict no"><b>Not yet.</b> ${rich(r.why)}</p>`); } };
+      $('[data-a="show"]').onclick = () => solved(0);
+    }
+    function solved(share) {
+      const when = rate(share);
+      page(1, `<p class="mk-verdict ${share ? 'ok' : 'no'}"><b>${share ? 'Correct.' : 'One solution.'}</b> ${share ? 'It is right on a second set of data too.' : 'Read it, then write it again without looking.'}</p>
+        <div class="mk-two">${share ? `<div><p class="sq-cap">Your query</p><pre tabindex="0"><code>${esc(notes)}</code></pre></div>` : ''}<div><p class="sq-cap">One solution</p><pre tabindex="0"><code>${esc(q.sol)}</code></pre></div></div>
+        <p><b>The usual mistake.</b> ${rich(q.trap.why)}</p><p class="mk-links">${lessons([q.lesson])}</p>${onward()}<p class="mk-n">Comes back ${back(when)}.</p>`);
+      again();
+    }
+    function check() {
+      page(1, `${notes.trim() ? `<p class="mk-mine">${esc(notes.trim())}</p>` : ''}<fieldset class="mk-list"><legend>What did you really say?</legend>${q.points.map((p, k) => `<label class="mk-tick"><input type="checkbox" data-k="${k}"><span>${esc(p[0])}</span></label>`).join('')}</fieldset>
+        <div class="mk-good" hidden><h2>A good answer</h2><p>${esc(q.model)}</p></div>
+        <div class="sq-acts"><button class="btn primary big" data-a="good">Show me a good answer</button></div>`);
+      $$('.mk-tick input').forEach(b => { b.onchange = () => { if (b.checked) ticks.add(+b.dataset.k); else ticks.delete(+b.dataset.k); }; });
+      $('[data-a="good"]').onclick = e => { $('.mk-good').hidden = false; e.target.textContent = 'Go on'; e.target.onclick = follow; $('.mk-good').scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
+    }
+    function follow() {
+      const n = q.points.length, missed = q.points.filter((p, k) => !ticks.has(k)), when = rate(ticks.size / n);
+      page(2, `<p class="mk-how">Your answer made them curious. Answer this one out loud too:</p><p class="mk-next">${esc(q.next.q)}</p>
+        <div class="sq-acts"><button class="btn primary" data-a="reply">Show the answer</button></div>
+        <div class="mk-end" hidden><p class="mk-mine">${esc(q.next.a)}</p>
+          <h2>${missed.length ? `You said ${ticks.size} of ${n} points` : 'You said every point'}</h2>${missed.length ? `<p>Say these next time:</p><ul>${missed.map(p => `<li>${esc(p[0])}</li>`).join('')}</ul>` : ''}
+          <p class="mk-links">${lessons((missed.length ? missed : q.points.slice(0, 1)).map(p => p[1]))}</p>${onward()}<p class="mk-n">Comes back ${back(when)}.</p></div>`);
+      $('[data-a="reply"]').onclick = e => { e.target.closest('.sq-acts').remove(); const d = $('.mk-end'); d.hidden = false; const h = d.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); };
+      again();
+    }
+    answer();
+  }
+
   /* ---------------- pages ---------------- */
   function start(X, saved) { Object.assign(S, { x: X, i: saved ? saved.i : 0, answers: saved ? saved.answers : [], used: saved ? saved.used : [], hide: api.store.get('mockHide', false) }); ask(); }
   function intro(id) {
@@ -104,18 +180,23 @@
     $('[data-a="start"]').onclick = () => start(X); if (open) $('[data-a="resume"]').onclick = () => start(X, saved);
   }
   function list() {
-    const k = cards(), L = last(), n = ALL.filter(c => k[c.id]).length, due = ALL.filter(c => isDue(k[c.id])), next = due[0] || ALL.find(c => !k[c.id]);
-    S.root.innerHTML = `<div class="pr-page">${api.back('#/practice', 'Practice')}<h1>Mock interview</h1><p class="pr-lead">Explain, compare, write SQL, design. Four timed questions with no help, then a checklist to grade yourself. ${n} of ${ALL.length} done${due.length ? `, ${due.length} due again` : ''}.</p>
-      ${next ? `<div class="sq-acts"><a class="btn primary" href="#/practice/mock/${next.id}">${due.length ? 'Review' : n ? 'Continue' : 'Start'}: ${esc(next.title)}</a></div>` : ''}
-      <section class="pr-track"><h2>Interviews</h2><p>About 16 minutes each</p><ul>${ALL.map(c => { const s = isDue(k[c.id]) ? 'due' : k[c.id] ? 'done' : ''; return `<li><a href="#/practice/mock/${c.id}" class="${s}"><span class="tick" aria-hidden="true">${k[c.id] ? api.icon('check', 14) : ''}</span><span>${esc(c.title)}</span><small>${L[c.id] ? `${L[c.id].pct}%${s === 'due' ? ', due again' : ''}` : ''}</small></a></li>`; }).join('')}</ul></section></div>`;
+    const k = cards(), L = last(), n = ALL.filter(c => k[c.id]).length, due = ALL.filter(c => isDue(k[c.id])), next = due[0] || ALL.find(c => !k[c.id]), a = asked(), o = nextOne(), m = ONES.filter(x => a[x.id]).length;
+    const tick = (on, s) => `class="${s}"><span class="tick" aria-hidden="true">${on ? api.icon('check', 14) : ''}</span>`;
+    S.root.innerHTML = `<div class="pr-page">${api.back('#/practice', 'Practice')}<h1>Mock interview</h1><p class="pr-lead">Answer one question out loud. Then see what a good answer has, and what they ask next.</p>
+      <section class="pr-next mk-now"><p class="mk-n">${isDue(a[o.id]) ? 'Time to answer it again' : m ? `${m} of ${ONES.length} questions answered` : 'Your first question'} · ${KINDS[o.q.kind]}</p><h2>${rich(o.q.q)}</h2><div class="pr-go"><a class="btn primary big" href="#/practice/mock/${o.id}">Answer it</a></div></section>
+      ${m ? '' : `<p class="mk-links"><a href="#/lesson/interview-answers">New to this? Start with the lesson: ${esc(name('interview-answers'))}</a></p>`}
+      <details class="pr-all mk-all"><summary>Choose a question</summary>${['explain', 'compare', 'fix', 'sql', 'design', 'story'].map(kind => `<h3>${KINDS[kind]}</h3><ul class="mk-qs">${ONES.filter(x => x.q.kind === kind).map(x => `<li><a href="#/practice/mock/${x.id}" ${tick(a[x.id], isDue(a[x.id]) ? 'due' : a[x.id] ? 'done' : '')}<span>${esc(plain(x.q.q))}</span></a></li>`).join('')}</ul>`).join('')}</details>
+      <section class="pr-track"><h2>A whole interview</h2><p>When single questions feel easy: four in a row, with a clock and no help until the end. About 16 minutes. ${n} of ${ALL.length} done${due.length ? `, ${due.length} due again` : ''}.</p>
+      ${next ? `<div class="sq-acts"><a class="btn" href="#/practice/mock/${next.id}">${due.length ? 'Review' : n ? 'Continue' : 'Start'}: ${esc(next.title)}</a></div>` : ''}
+      <ul>${ALL.map(c => { const s = isDue(k[c.id]) ? 'due' : k[c.id] ? 'done' : ''; return `<li><a href="#/practice/mock/${c.id}" ${tick(k[c.id], s)}<span>${esc(c.title)}</span><small>${L[c.id] ? `${L[c.id].pct}%${s === 'due' ? ', due again' : ''}` : ''}</small></a></li>`; }).join('')}</ul></section></div>`;
   }
 
   (window.DE_LABS = window.DE_LABS || []).push({
-    id: 'mock', title: 'Mock interview', icon: 'clock', group: 'test', blurb: 'Four timed questions in a row: explain, compare, write SQL, design. No feedback until the end, then a checklist and a good answer for each.',
-    progress: a => { const k = a.store.get('mockCards', {}); return { done: ALL.filter(c => k[c.id]).length, total: ALL.length, unit: 'done', due: ALL.filter(c => isDue(k[c.id])).length }; },
-    due: a => { const k = a.store.get('mockCards', {}); return ALL.filter(c => isDue(k[c.id])).map(c => ({ id: c.id, title: c.title })); },
-    has: sub => !sub || !!byId[sub],
-    mount(root, a, sub) { api = a; S = { root, timer: 0 }; if (sub) intro(sub); else list(); },
+    id: 'mock', title: 'Mock interview', icon: 'clock', group: 'test', blurb: 'Answer one question out loud, then see a checklist, a good answer and the follow-up. Or do a whole interview with a clock.',
+    progress: a => { const k = a.store.get('askCards', {}), w = a.store.get('mockCards', {}); return { done: ONES.filter(o => k[o.id]).length, total: ONES.length, unit: 'answered', due: ONES.filter(o => isDue(k[o.id])).length + ALL.filter(c => isDue(w[c.id])).length }; },
+    due: a => { const k = a.store.get('mockCards', {}), o = a.store.get('askCards', {}); return ALL.filter(c => isDue(k[c.id])).map(c => ({ id: c.id, title: c.title })).concat(ONES.filter(x => isDue(o[x.id])).map(x => ({ id: x.id, title: plain(x.q.q) }))); },
+    has: sub => !sub || !!byId[sub] || !!oneById[sub],
+    mount(root, a, sub) { api = a; S = { root, timer: 0 }; if (oneById[sub]) one(sub); else if (sub) intro(sub); else list(); },
     unmount() { if (!S) return; clearInterval(S.timer); S = null; }
   });
 })();

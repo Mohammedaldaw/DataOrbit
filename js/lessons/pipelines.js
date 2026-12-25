@@ -1,10 +1,10 @@
 window.DE_LESSONS = window.DE_LESSONS || [];
 /* Module 03 · Pipelines. Lessons on the board, English. */
 
-/* ============ 1. ETL vs ELT ============ */
+/* ============ ETL vs ELT ============ */
 DE_LESSONS.push({
   id: 'etl-elt', module: 'pipelines', order: 1, icon: 'gear', view: 'board',
-  title: { en: 'ETL vs ELT' },
+  title: { en: 'Clean before or after loading? (ETL vs ELT)' },
   level: 'Beginner', minutes: 2, tags: ['dbt', 'fivetran', 'airbyte', 'transform', 'warehouse'],
   steps: [
     { title: { en: 'Bring the data together' }, short: { en: 'The question' } },
@@ -44,10 +44,10 @@ DE_LESSONS.push({
   interview: 'ETL transforms on a separate engine and loads only results; ELT lands raw copies and transforms inside the warehouse with tools like dbt. I default to ELT for replayability and flexibility, but remove or mask data that must never land.'
 });
 
-/* ============ 2. Ingesting from APIs ============ */
+/* ============ Ingesting from APIs ============ */
 DE_LESSONS.push({
   id: 'api-ingestion', module: 'pipelines', order: 2, icon: 'api', view: 'board',
-  title: { en: 'Ingesting from APIs' },
+  title: { en: 'Getting data from an API' },
   level: 'Intermediate', minutes: 2, tags: ['rest api', 'pagination', 'rate limit', 'watermark', 'incremental', 'retry', 'secrets'],
   steps: [
     { title: { en: 'A door, not a database' }, short: { en: 'The door' } },
@@ -100,10 +100,10 @@ state.set("payments_watermark", max_seen)       # only after everything landed</
   interview: 'For API ingestion I pull incrementally using a watermark saved only after a successful load, follow cursor pagination, back off on 429 and 5xx while failing fast on auth errors, overlap the time window and deduplicate on the primary key, land raw JSON with ingestion metadata, and keep credentials in a secrets manager.'
 });
 
-/* ============ 3. Change data capture ============ */
+/* ============ Change data capture ============ */
 DE_LESSONS.push({
   id: 'cdc', module: 'pipelines', order: 3, icon: 'log', view: 'board',
-  title: { en: 'Change data capture (CDC)' },
+  title: { en: 'Copying only what changed (CDC)' },
   level: 'Intermediate', minutes: 2, tags: ['debezium', 'wal', 'binlog', 'kafka', 'replication slot', 'outbox', 'merge'],
   steps: [
     { title: { en: 'A copy that stays fresh' }, short: { en: 'The copy' } },
@@ -148,10 +148,10 @@ WHEN NOT MATCHED AND s.op &lt;&gt; 'd' THEN INSERT (id, status, amount) VALUES (
   interview: 'Log-based CDC reads the database log, for example Postgres WAL via Debezium, and emits ordered insert, update and delete events to Kafka keyed by primary key. It captures deletes and every change with low latency and little load. I apply events idempotently with MERGE and monitor replication slot lag.'
 });
 
-/* ============ 4. Medallion ============ */
+/* ============ Medallion ============ */
 DE_LESSONS.push({
   id: 'medallion', module: 'pipelines', order: 4, icon: 'layers', view: 'board',
-  title: { en: 'Medallion architecture' },
+  title: { en: 'Raw, clean, ready (bronze, silver, gold)' },
   level: 'Intermediate', minutes: 2, tags: ['bronze', 'silver', 'gold', 'lakehouse', 'pdpl', 'gdpr', 'replay', 'quarantine'],
   steps: [
     { title: { en: 'From a mess to one number' }, short: { en: 'The number' } },
@@ -186,10 +186,10 @@ DE_LESSONS.push({
   interview: 'Bronze lands raw data append-only so I can always replay; silver validates, deduplicates and builds clean current-state and history tables, quarantining bad rows; gold holds business-ready models. Privacy deletions are the one case where bronze is rewritten, or handled with crypto-shredding.'
 });
 
-/* ============ 5. Idempotency and backfills ============ */
+/* ============ Idempotency and backfills ============ */
 DE_LESSONS.push({
   id: 'idempotency', module: 'pipelines', order: 5, icon: 'check', view: 'board',
-  title: { en: 'Idempotency and backfills' },
+  title: { en: 'Safe to run twice (idempotency and backfills)' },
   level: 'Intermediate', minutes: 2, tags: ['retry', 'overwrite', 'merge', 'partition', 'backfill', 'logical date', 'exactly once'],
   steps: [
     { title: { en: 'The job dies in the middle' }, short: { en: 'The crash' } },
@@ -222,10 +222,10 @@ DE_LESSONS.push({
   interview: 'I make every pipeline idempotent: each run is parameterized by its logical date and replaces only its own partition, or merges on a unique key. That makes retries harmless and backfills a matter of rerunning dates, even in parallel.'
 });
 
-/* ============ 6. Orchestration ============ */
+/* ============ Orchestration ============ */
 DE_LESSONS.push({
   id: 'orchestration', module: 'pipelines', order: 6, icon: 'dag', view: 'board',
-  title: { en: 'Orchestration with DAGs' },
+  title: { en: 'Running jobs in the right order (Airflow and DAGs)' },
   level: 'Intermediate', minutes: 2, tags: ['airflow', 'airflow 3', 'dagster', 'prefect', 'scheduler', 'retry', 'deadline alerts', 'sensor', 'assets'],
   steps: [
     { title: { en: 'Five jobs before eight' }, short: { en: 'Five jobs' } },
@@ -275,10 +275,10 @@ daily_orders()</code></pre>` },
   interview: 'I model pipelines as DAGs in Airflow or Dagster: small idempotent tasks parameterized by the logical date, automatic retries with backoff, quality checks as a publish gate, and alerts, including Airflow 3 Deadline Alerts for late runs. The orchestrator coordinates; heavy compute runs in the warehouse or Spark.'
 });
 
-/* ============ 7. dbt ============ */
+/* ============ dbt ============ */
 DE_LESSONS.push({
   id: 'dbt', module: 'pipelines', order: 7, icon: 'dag', view: 'board',
-  title: { en: 'dbt: transformations as code' },
+  title: { en: 'SQL with tests and versions (dbt)' },
   level: 'Intermediate', minutes: 2, tags: ['dbt', 'ref', 'tests', 'incremental', 'staging', 'marts', 'lineage', 'ci'],
   steps: [
     { title: { en: 'A hundred SQL files' }, short: { en: 'The problem' } },

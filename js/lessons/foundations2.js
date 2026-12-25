@@ -1,10 +1,10 @@
 window.DE_LESSONS = window.DE_LESSONS || [];
 /* Module 01 · Foundations (part 2). */
 
-/* ============ 6. Transactions and ACID ============ */
+/* ============ Transactions and ACID ============ */
 DE_LESSONS.push({
-  id: 'transactions-acid', module: 'foundations', order: 6, icon: 'lock', view: 'board',
-  title: { en: 'Transactions and ACID' },
+  id: 'transactions-acid', module: 'foundations', order: 7, icon: 'lock', view: 'board',
+  title: { en: 'All or nothing: transactions (ACID)' },
   level: 'Beginner', minutes: 2, tags: ['acid', 'atomicity', 'isolation', 'commit', 'rollback', 'race condition', 'locking'],
   steps: [
     { title: { en: 'One tap, two writes' }, short: { en: 'Two writes' } },
@@ -49,7 +49,7 @@ WHERE id = 'A' AND balance >= 200;   -- 0 rows updated = insufficient funds</cod
       <tr><td>MySQL InnoDB</td><td>Repeatable Read</td><td>Uses next-key (gap) locks for locking reads and writes</td></tr>
       <tr><td>SQL Server</td><td>Read Committed</td><td>Read Committed Snapshot (RCSI) switches it to row versioning</td></tr>
       <tr><td>Oracle</td><td>Read Committed</td><td>Its Serializable level is snapshot isolation</td></tr></table>
-      <p class="callout">The PostgreSQL rows come from its isolation docs; the others are well-known defaults, but check your engine's docs before relying on them. The anomaly grid, MVCC, snapshot isolation vs SSI and write skew get their own lesson: <a href="#/lesson/isolation-mvcc">Isolation levels and MVCC</a>.</p>` }  ],
+      <p class="callout">The PostgreSQL rows come from its isolation docs; the others are well-known defaults, but check your engine's docs before relying on them. The anomaly grid, MVCC, snapshot isolation vs SSI and write skew get their own lesson: <a href="#/lesson/isolation-mvcc">Two people, one row</a>.</p>` }  ],
   quiz: [
     { q: 'The server crashes after debiting A but before crediting B, inside a transaction. What happens?', a: ['A loses money', 'The transaction rolls back; nothing changed', 'B gets the money', 'Both are debited'], c: 1, why: 'Atomicity: uncommitted work is rolled back.' },
     { q: 'Two concurrent requests both read balance 300 and each withdraw 200. Which ACID property is being violated?', a: ['Atomicity', 'Consistency only', 'Isolation', 'Durability'], c: 2, why: 'Concurrent transactions interfered (a lost update / race condition).' },
@@ -61,10 +61,10 @@ WHERE id = 'A' AND balance >= 200;   -- 0 rows updated = insufficient funds</cod
   interview: 'A transaction makes a group of writes atomic, consistent, isolated and durable. I use it whenever writes must succeed together, protect read-then-update logic with row locks or conditional updates to avoid races, and make pipeline loads atomic so readers never see partial data.'
 });
 
-/* ============ 7. SQL joins ============ */
+/* ============ SQL joins ============ */
 DE_LESSONS.push({
-  id: 'sql-joins', module: 'foundations', order: 7, icon: 'filter', view: 'board',
-  title: { en: 'SQL joins, and the fan-out trap' },
+  id: 'sql-joins', module: 'foundations', order: 9, icon: 'filter', view: 'board',
+  title: { en: 'Joining tables without double counting' },
   level: 'Beginner', minutes: 2, tags: ['join', 'inner join', 'left join', 'fan-out', 'duplicates', 'sql'],
   steps: [
     { title: { en: 'Two tables, one question' }, short: { en: 'The question' } },
@@ -92,7 +92,7 @@ JOIN customers c ON c.customer_id = o.customer_id
 LEFT JOIN pay   ON pay.order_id  = o.order_id;</code></pre>` },
     { h: 'Other join gotchas', body: `<ul><li><b>NULL keys never match</b> (NULL = NULL is unknown).</li><li><b>Filtering a LEFT JOIN in WHERE</b> on right-table columns turns it into an INNER join; put the condition in ON.</li><li><b>Different types</b> ('101' vs 101) can silently fail or kill index use.</li><li><b>NOT IN with a NULL</b> in the subquery returns zero rows, because <code>x &lt;&gt; NULL</code> is unknown. Use NOT EXISTS, or LEFT JOIN … WHERE right.key IS NULL.</li></ul>` },
     { h: 'Range and as-of joins', body: `<p>Not every join is on equality. An <b>SCD Type 2</b> join matches a fact to the dimension version valid at that moment: <code>ON f.restaurant_id = d.restaurant_id AND f.ordered_at BETWEEN d.valid_from AND d.valid_to</code>. An <b>as-of join</b> picks the latest row at or before a timestamp, such as the exchange rate in force when a payment happened; DuckDB and Snowflake have <code>ASOF JOIN</code> for it.</p>
-      <p class="callout">How the engine actually runs a join (nested loop, hash, sort-merge) and how to read the plan is its own lesson: <a href="#/lesson/join-algorithms">Join algorithms and EXPLAIN</a>.</p>` }
+      <p class="callout">How the engine actually runs a join (nested loop, hash, sort-merge) and how to read the plan is its own lesson: <a href="#/lesson/join-algorithms">Why is my query slow?</a>.</p>` }
   ],
   quiz: [
     { q: 'You need customers who never placed an order. Which query?', a: ['INNER JOIN orders', 'LEFT JOIN orders … WHERE order_id IS NULL', 'CROSS JOIN orders', 'FULL JOIN with COUNT(*)'], c: 1, why: 'LEFT JOIN keeps all customers; NULL on the right means no order.' },
@@ -105,10 +105,10 @@ LEFT JOIN pay   ON pay.order_id  = o.order_id;</code></pre>` },
   interview: 'Inner joins keep only matches, left joins keep all left rows. The classic analytics bug is fan-out: joining to a table with many rows per key duplicates the other side and inflates sums. I check grains first, aggregate the many side before joining, and add uniqueness tests on model keys.'
 });
 
-/* ============ 8. Window functions ============ */
+/* ============ Window functions ============ */
 DE_LESSONS.push({
-  id: 'window-functions', module: 'foundations', order: 8, icon: 'log', view: 'board',
-  title: { en: 'Window functions' },
+  id: 'window-functions', module: 'foundations', order: 10, icon: 'log', view: 'board',
+  title: { en: 'Rank and compare rows (window functions)' },
   level: 'Intermediate', minutes: 2, tags: ['row_number', 'rank', 'lag', 'running total', 'partition by', 'dedupe', 'sql'],
   steps: [
     { title: { en: 'One order, three rows' }, short: { en: 'The question' } },
@@ -158,7 +158,7 @@ SELECT * FROM (
       <p><b>The trap:</b> <code>SUM(x) OVER (ORDER BY day)</code> means RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, so tied days share a total, and <code>LAST_VALUE(x) OVER (ORDER BY day)</code> returns the current row's peer group, not the last row. Write the frame out: <code>ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING</code> for LAST_VALUE.</p>` },
     { h: 'Logical order, QUALIFY and CTEs', body: `<p>SQL evaluates in this order: FROM and JOIN, WHERE, GROUP BY, HAVING, window functions, SELECT, DISTINCT, ORDER BY, LIMIT. Windows run after WHERE, which is why <code>WHERE rn = 1</code> fails and you need a subquery, a CTE, or <code>QUALIFY</code> (Snowflake, BigQuery, Databricks, DuckDB).</p>
       <ul><li><b>CTE inlining:</b> since PostgreSQL 12, a non-recursive CTE used once is inlined into the query like a subquery, unless you write <code>AS MATERIALIZED</code>.</li><li><b>Recursive CTEs</b> walk hierarchies (manager chains, category trees): an anchor query, a recursive part joined to the CTE, a stop condition, and cycle protection (a depth limit, or Postgres's <code>CYCLE</code> clause).</li></ul>
-      <p class="callout">Gaps and islands, sessionization and retention get their own lesson: <a href="#/lesson/sql-patterns">SQL interview patterns</a>.</p>` }
+      <p class="callout">Gaps and islands, sessionization and retention get their own lesson: <a href="#/lesson/sql-patterns">SQL patterns interviews ask for</a>.</p>` }
   ],
   quiz: [
     { q: 'Latest row per customer from an events table, keeping all columns. Best tool?', a: ['GROUP BY customer', 'ROW_NUMBER() OVER (PARTITION BY customer ORDER BY ts DESC) = 1', 'DISTINCT', 'CROSS JOIN'], c: 1, why: 'The window keeps full rows; filter rn = 1.' },
@@ -171,10 +171,10 @@ SELECT * FROM (
   interview: 'Window functions compute over a partition of related rows without collapsing them. I use ROW_NUMBER for deduplication and latest-state, LAG/LEAD for durations between events, SUM OVER for running totals and RANK for top-N per group, always with a deterministic ORDER BY.'
 });
 
-/* ============ 9. Warehouse vs lake vs lakehouse ============ */
+/* ============ Warehouse vs lake vs lakehouse ============ */
 DE_LESSONS.push({
-  id: 'lake-warehouse', module: 'foundations', order: 9, icon: 'bucket', view: 'board',
-  title: { en: 'Warehouse vs lake vs lakehouse' },
+  id: 'lake-warehouse', module: 'foundations', order: 4, icon: 'bucket', view: 'board',
+  title: { en: 'Warehouse, lake or lakehouse?' },
   level: 'Beginner', minutes: 2, tags: ['data lake', 'warehouse', 'lakehouse', 'iceberg', 'delta', 's3', 'snowflake', 'databricks'],
   steps: [
     { title: { en: 'Then come the photos' }, short: { en: 'Warehouse' } },
@@ -216,10 +216,10 @@ DE_LESSONS.push({
   interview: 'A warehouse gives managed, reliable SQL on structured data at a higher cost; a lake stores anything cheaply as files but has no guarantees; a lakehouse adds an open table format like Iceberg or Delta to lake files for ACID, updates and multi-engine access. Many teams combine a lakehouse for raw and large data with a warehouse for curated BI tables.'
 });
 
-/* ============ 10. Distributed processing ============ */
+/* ============ Distributed processing ============ */
 DE_LESSONS.push({
-  id: 'distributed-processing', module: 'foundations', order: 10, icon: 'cube', view: 'board',
-  title: { en: 'Distributed processing (how Spark works)' },
+  id: 'distributed-processing', module: 'foundations', order: 13, icon: 'cube', view: 'board',
+  title: { en: 'Many computers, one job (how Spark works)' },
   level: 'Intermediate', minutes: 2, tags: ['spark', 'shuffle', 'partition', 'executor', 'skew', 'mapreduce', 'parallel'],
   steps: [
     { title: { en: 'A terabyte by the morning' }, short: { en: 'The problem' } },

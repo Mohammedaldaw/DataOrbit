@@ -13,8 +13,8 @@
   // Bands of cards, left to right. A nested list is a stack of cards that share one column.
   // Two arrangements: one for wide screens, one for squarer ones. The one that shows up larger wins.
   const BANDS = [
-    [['foundations', 'modeling', 'pipelines'], ['streaming', 'storage', ['quality', 'interviews'], 'ai']],
-    [['foundations', 'modeling'], ['pipelines', 'streaming', ['quality', 'interviews']], ['storage', 'ai']]
+    [['history', 'foundations', 'modeling', 'pipelines'], ['streaming', 'storage', ['quality', 'interviews'], 'ai']],
+    [['foundations', 'modeling'], ['pipelines', 'streaming', ['quality', 'interviews']], ['history', 'storage', 'ai']]
   ];
   const BAND_ROWS = 3;                            // rows of lessons in a full card
   const SLOT_W = 600, SLOT_H = 470;               // room for one lesson and its orbit

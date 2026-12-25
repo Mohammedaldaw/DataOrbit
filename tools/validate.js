@@ -7,6 +7,10 @@ window.DEValidate = async function (module) {
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const L = (window.DE_LESSONS || []).filter(l => !module || l.module === module);
   const problems = [];
+  // js/lessons/outline.js: every lesson needs a group (or none), a question and its tools (or an empty list), and nothing else may be listed
+  const O = window.DE_OUTLINE, parts = new Set(window.DE_PARTS.map(p => p[0]));
+  L.forEach(l => { const o = O[l.id]; if (!o || typeof o[0] !== 'string' || !/\?$/.test(o[1] || '') || !Array.isArray(o[2])) problems.push(`${l.id}: no complete entry in js/lessons/outline.js`); if (!parts.has(l.module)) problems.push(`${l.id}: unknown part ${l.module}`); });
+  if (!module) Object.keys(O).forEach(id => { if (!L.some(l => l.id === id)) problems.push(`js/lessons/outline.js: no lesson ${id}`); });
   for (const l of L) if (l.view === 'board') problems.push(...await window.DEBoard.audit(l));
   for (const l of L) {
     const all = [...(l.nodes || []), ...(l.edges || []), ...(l.tables || []), ...(l.zones || [])];

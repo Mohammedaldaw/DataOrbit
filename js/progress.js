@@ -35,7 +35,8 @@
         <details class="pg-text"><summary>Read it first</summary><pre tabindex="0"></pre></details></section>
       <section class="pg-card"><h2>Keep a copy</h2><p>Your progress is only in this browser. Clearing its data removes it, and another device starts empty. Save a file, and load it anywhere. Loading adds to what is there and removes nothing.</p>
         <div class="sq-acts"><button class="btn" data-a="save">Save my progress</button><button class="btn" data-a="load">Load a file</button><input type="file" accept=".json,application/json" aria-label="Progress file" hidden></div>
-        <p class="pg-note" role="status">${saved ? `Last saved ${esc(new Date(saved).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}.` : ''}</p></section></div>`;
+        <p class="pg-note" role="status">${saved ? `Last saved ${esc(new Date(saved).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }))}.` : ''}</p></section>
+      <section class="pg-card"><h2>Movement</h2><label class="pg-less"><input type="checkbox" id="lessMotion"${window.DEMotion.calm() ? ' checked' : ''}> Less movement: lessons change without animation and lab runs end at once</label></section></div>`;
     const $ = s => root.querySelector(s), note = $('.pg-note[role="status"]'), text = K.prompt(c), file = $('input[type="file"]');
     $('.pg-text pre').textContent = text;
     $('[data-a="copy"]').onclick = async () => { if (!await copy(text, c)) $('.pg-text').open = true; };

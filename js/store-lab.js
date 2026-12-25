@@ -87,8 +87,9 @@
   function judge() {
     const C = S.c, by = Object.fromEntries(S.run.results.map(r => [r.q.id, r])), res = C.goals.map(g => [g, g.ok(by)]), win = res.every(r => r[1]);
     $('.pp-goals').innerHTML = res.map(([g, ok]) => `<li class="${ok ? 'ok' : 'no'}"><span class="tick" aria-hidden="true">${ok ? api.icon('check', 14) : ''}</span><span>${esc(g.label)}<small>${ok ? 'Yes' : 'No'}: ${esc(g.show(by))}</small></span></li>`).join('');
-    if (!S.diagnosed) { $('.pp-ask').hidden = false; look('.pp-ask'); return; }
-    if (win) solved(); else say('no', `<p><b>Not yet.</b> ${S.changed ? 'A goal is still missed. Pick each query on the right and look at which files it opens.' : 'This is still the layout that causes the trouble. Change something and run it again.'}</p>`);
+    $('.pp-goals').hidden = !S.diagnosed;
+    if (!S.diagnosed) { $('.pp-ask').hidden = false; api.step(S.root, 1); look('.pp-ask'); return; }
+    if (win) solved(); else say('no', `<p><b>Not yet.</b> ${S.changed ? 'A goal is still missed. Pick each query above and look at which files it opens.' : 'This is still the layout that causes the trouble. Change something and run it again.'}</p>`);
     look('.sq-verdict');
   }
   function solved() {
@@ -97,7 +98,7 @@
     const next = ALL.slice(ALL.indexOf(C) + 1).find(c => !all[c.id]) || ALL.find(c => !all[c.id]), w = api.whenText(all[C.id].due);
     say('ok', `<p><b>That layout works.</b> ${esc(C.explain)}</p><div class="sq-after"><p><b>Say it in an interview.</b> ${esc(C.say)}</p><p><b>The tempting choice.</b> ${esc(C.trap.why)}</p>
       <div class="sq-acts">${next ? `<a class="btn primary" href="#/practice/storage/${next.id}">Next: ${esc(next.title)}</a>` : '<a class="btn primary" href="#/practice/storage">All exercises</a>'}<button class="btn" data-a="trap">See the tempting choice</button><a class="btn" href="#/lesson/${C.lesson}">The lesson behind it</a></div><p class="sq-key">Comes back ${w === 'later today' ? w : 'in ' + w}.</p></div>`);
-    $('[data-a="trap"]').onclick = () => { S.set = Object.assign({}, C.start, C.trap.set); knobs(); S.changed = true; S.tries++; say('', ''); look('.sq-right'); go(); };
+    $('[data-a="trap"]').onclick = () => { S.set = Object.assign({}, C.start, C.trap.set); knobs(); S.changed = true; S.tries++; say('', ''); look('.pp-stage'); go(); };
     api.toast('Solved', 'ok');
   }
 
@@ -117,27 +118,30 @@
   function open(id) {
     const C = S.c = byId[id];
     Object.assign(S, { set: Object.assign({}, Sim.DEFAULTS, C.start), at: 0, t: 0, ran: false, hints: 0, tries: 0, saw: false, graded: false, diagnosed: false, changed: false });
-    S.root.innerHTML = `<div class="sq-lab pp-lab st-lab"><div class="sq-left">
+    S.root.innerHTML = `<div class="lab-one pp-lab st-lab">
         ${api.back('#/practice/storage', 'Storage lab', { list: ALL, item: C, base: '#/practice/storage/', lesson: C.lesson })}<h1>${esc(C.title)}</h1><p class="sq-q">${esc(C.symptom)}</p>
+        ${api.steps([C.queries.length > 1 ? 'Run the queries' : 'Run the query', 'Say why it is slow', 'Change the layout'])}
         <div class="sq-acts pp-first"><button class="btn primary" data-a="watch">${C.queries.length > 1 ? 'Run the queries' : 'Run the query'}</button></div>
-        <div class="pp-ask" hidden><p id="stAsk"><b>${esc(C.diagnose.q)}</b></p><div role="group" aria-labelledby="stAsk">${C.diagnose.options.map((o, i) => [o, i]).sort((a, b) => (a[0].length * 7 + a[1]) % 5 - (b[0].length * 7 + b[1]) % 5).map(([o, i]) => `<button class="q-opt" data-d="${i}">${esc(o)}</button>`).join('')}</div></div>
-        <div class="pp-fix" hidden><p class="pp-why"></p><h2>Change the layout</h2><div class="pp-knobs"></div><div class="sq-acts"><button class="btn primary" data-a="run">Run it again</button><button class="btn" data-a="hint">Hint 1 of 3</button><button class="btn" data-a="reset">Start over</button></div><div class="sq-verdict" role="status" hidden></div><ol class="sq-hints"></ol></div>
-        <h2 class="pp-h">Goals</h2><ul class="pp-goals">${C.goals.map(g => `<li><span class="tick" aria-hidden="true"></span><span>${esc(g.label)}</span></li>`).join('')}</ul>
-      </div><section class="sq-right" aria-label="The table and its files">
+      <section class="pp-stage" aria-label="The table and its files">
         <div class="pp-count"><div>${T.name}<b>${SHOW.size(T.days * T.dayMb)}</b></div><div>Stored as<b class="st-files"></b></div><div>Average file<b class="st-avg"></b></div></div>
         <canvas class="st-cv" role="img" aria-label="The files of the table. The same numbers are listed as text under each query."></canvas>
         <p class="pp-legend st-key" hidden><span class="h">opened<span class="st-part">, filled by the share that is read</span><span class="st-full">, read completely</span></span><span class="n">not opened</span></p><p class="st-scale"></p>
         <div class="st-res" role="group" aria-label="Queries. Pick one to see its files" aria-live="polite"></div>
         <p class="sq-cap st-cap"></p><pre class="st-sql"></pre>
-        <details class="st-how"><summary>How this table is counted</summary><p>16 days of 1 GB, 40 columns of equal size, rows in no order until you sort them. ${T.cities.map(c => `${c[0]} has ${Math.round(c[1] * 100)}% of the events`).join(', ')}. Opening a file takes ${Sim.SPEED.open * 1000} ms. ${Sim.SPEED.workers} workers each read ${Sim.SPEED.mbps} MB a second. These are round numbers for practice, not a benchmark.</p></details></section></div>`;
-    colors(); knobs(); load(); draw(); sql();
-    $('[data-a="watch"]').onclick = () => { $('.pp-first').hidden = true; look('.sq-right'); go(); };
+        <details class="st-how"><summary>How this table is counted</summary><p>16 days of 1 GB, 40 columns of equal size, rows in no order until you sort them. ${T.cities.map(c => `${c[0]} has ${Math.round(c[1] * 100)}% of the events`).join(', ')}. Opening a file takes ${Sim.SPEED.open * 1000} ms. ${Sim.SPEED.workers} workers each read ${Sim.SPEED.mbps} MB a second. These are round numbers for practice, not a benchmark.</p></details></section>
+      <div class="lab-job">
+        <div class="pp-ask" hidden><p id="stAsk"><b>${esc(C.diagnose.q)}</b></p><div role="group" aria-labelledby="stAsk">${C.diagnose.options.map((o, i) => [o, i]).sort((a, b) => (a[0].length * 7 + a[1]) % 5 - (b[0].length * 7 + b[1]) % 5).map(([o, i]) => `<button class="q-opt" data-d="${i}">${esc(o)}</button>`).join('')}</div></div>
+        <div class="pp-fix" hidden><p class="pp-why"></p><div class="sq-verdict" role="status" hidden></div><div class="pp-turn"><h2>Change the layout, then run it again</h2><div class="pp-knobs"></div><div class="sq-acts"><button class="btn primary" data-a="run">Run it again</button><button class="btn" data-a="hint">Hint 1 of 3</button><button class="btn" data-a="reset">Start over</button></div><ol class="sq-hints"></ol></div></div>
+        <ul class="pp-goals" aria-label="Goals" hidden>${C.goals.map(g => `<li><span class="tick" aria-hidden="true"></span><span>${esc(g.label)}</span></li>`).join('')}</ul>
+      </div></div>`;
+    colors(); knobs(); load(); draw(); sql(); api.step(S.root, 0);
+    $('[data-a="watch"]').onclick = () => { $('.pp-first').hidden = true; look('.pp-stage'); go(); };
     $$('[data-d]').forEach(b => b.onclick = () => {
       if (S.diagnosed) return; S.diagnosed = true; const ok = +b.dataset.d === C.diagnose.right;
       b.classList.add(ok ? 'right' : 'wrong'); $(`[data-d="${C.diagnose.right}"]`).classList.add('right'); $$('[data-d]').forEach(x => { x.disabled = true; });
-      $('.pp-why').innerHTML = `<b>${ok ? 'Yes.' : 'Not quite.'}</b> ${esc(C.diagnose.why)}`; $('.pp-fix').hidden = false;
+      $('.pp-why').innerHTML = `<b>${ok ? 'Yes.' : 'Not quite.'}</b> ${esc(C.diagnose.why)}`; $('.pp-ask').hidden = true; $('.pp-fix').hidden = false; api.step(S.root, 2); look('.pp-turn');
     });
-    $('[data-a="run"]').onclick = () => { S.tries++; say('', ''); look('.sq-right'); go(); }; $('[data-a="hint"]').onclick = hint;
+    $('[data-a="run"]').onclick = () => { S.tries++; say('', ''); look('.pp-stage'); go(); }; $('[data-a="hint"]').onclick = hint;
     $('[data-a="reset"]').onclick = () => { S.set = Object.assign({}, Sim.DEFAULTS, C.start); S.changed = false; S.ran = false; cancelAnimationFrame(S.raf); knobs(); load(); draw(); $('.st-res').innerHTML = ''; say('', ''); };
   }
   function list() {

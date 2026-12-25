@@ -74,6 +74,9 @@ jobs:
       - name: Today's list, progress, backup and Connections
         run: python tools/ci/coach.py
 
+      - name: Arabic captions match the English ones
+        run: python tools/ci/captions.py
+
       - name: Trick questions only appended
         if: github.event_name == 'pull_request'
         run: |

@@ -231,5 +231,95 @@ DE_INTERVIEW({
       { q: 'Name three LLM-judge biases.', a: 'Position bias in pairwise comparisons, verbosity bias toward longer answers, and self-enhancement toward its own model family.' },
       { q: 'Offline vs online evaluation?', a: 'Offline runs a fixed golden set in CI before deploy and catches known failure types; online uses live signals (thumbs down, escalations, A/B tests) and catches new ones.' }
     ]
+  },
+  'what-is-llm': {
+    compare: [
+      { title: 'Language model or database?', cols: ['', 'Language model', 'Database'],
+        rows: [['What it holds', 'Patterns, in numbers', 'Facts, in rows'], ['The same question twice', 'Can give two answers', 'Gives the same answer'], ['Something it does not have', 'Writes something likely', 'Returns nothing'], ['Use it for', 'Reading and writing text', 'Counting and looking up']] }
+    ],
+    tricks: [
+      { q: 'Does a language model look up its answers?', a: 'No. It writes one piece of text after another, each chosen by how likely it is. If you want it to look something up, you have to give it a search tool or the document.' },
+      { q: 'It gave a wrong answer in a confident tone. Is that a bug?', a: 'It is how it works. It writes what is likely, and nothing inside checks if it is true. You lower the risk with the source text in the prompt, a visible source next to the answer, and tests.' },
+      { q: 'It remembers what you said ten minutes ago. So it has a memory?', a: 'The application sends the whole conversation again with each message. The model itself keeps nothing. Products with a memory store notes and add them to the text they send.' },
+      { q: 'What is a token, and why do you pay per token?', a: 'A piece of text, often a word or a part of one. The model reads and writes in tokens, and the work grows with their number, so services charge for tokens in and out.' }
+    ]
+  },
+  'local-llm': {
+    compare: [
+      { title: 'Your own machine or the cloud?', cols: ['', 'Your own machine', 'A service in the cloud'],
+        rows: [['The data', 'Stays with you', 'Goes to the provider, under a contract'], ['Quality', 'Good for narrow tasks', 'The strongest models'], ['Cost', 'The machine, also when nobody uses it', 'Per token'], ['Work for you', 'Updates, monitoring, enough memory', 'Limits and price changes'], ['Without the internet', 'Works', 'Does not']] }
+    ],
+    tricks: [
+      { q: 'How much memory does a model with 8 billion parameters need?', a: 'Parameters times bytes for each. At 2 bytes that is 16 GB, and with 4-bit rounding about 5 GB. Add some for the context, which grows with the length of the text.' },
+      { q: 'What do you lose with 4-bit quantization?', a: 'A little quality, often hard to notice in simple tasks and more visible in difficult ones. Below 4 bits the loss grows quickly. Test it on your own examples.' },
+      { q: 'Your local model ignores the beginning of a long document. Why?', a: 'The context is probably smaller than the document, so the beginning was cut off. Local tools often start with a small limit to save memory. Raise it, or split the document.' },
+      { q: 'A model runs locally. Does that make it private?', a: 'The text does not leave the machine, and that is a big part of it. You still have to protect the machine, the logs and the address it listens on, because anybody who can reach it can use it.' }
+    ]
+  },
+  'files-to-databases': {
+    compare: [
+      { title: 'Files or a database?', cols: ['', 'Files for each program', 'A database'],
+        rows: [['The same fact', 'Stored many times', 'Stored once'], ['A new column', 'Change every program', 'Most programs do not notice'], ['Many people at once', 'They overwrite each other', 'Transactions keep them apart'], ['A new question', 'Write a program', 'Write a query']] }
+    ],
+    tricks: [
+      { q: 'What is data independence?', a: 'You can change how the data is stored without changing the programs that use it. Files did not have it. The relational model made it the main idea.' },
+      { q: 'Tables existed on paper long before 1970. What was new?', a: 'That tables connect by values and not by pointers, and that you ask by saying what you want. The system decides how to get it.' },
+      { q: 'Is a hierarchical database simply old and bad?', a: 'No. It is very fast for the questions that follow its tree, and banks still run IMS. JSON documents have the same strength, and the same weakness when you ask from another side.' }
+    ]
+  },
+  'first-warehouses': {
+    compare: [
+      { title: 'Inmon or Kimball?', cols: ['', 'Inmon', 'Kimball'],
+        rows: [['Start with', 'One clean model of the company', 'One business process'], ['Shape', 'Normalized tables, then marts', 'Star schemas with shared dimensions'], ['First result', 'Later', 'Sooner'], ['Fits', 'Many systems that must agree', 'A team that needs reports now']] }
+    ],
+    tricks: [
+      { q: 'Why not simply buy a bigger database for the reports?', a: 'A report still competes with the orders for the same disks and locks, and the app database is stored by row, which is slow for big sums. A separate copy solves both.' },
+      { q: 'ETL runs at night. What does that cost you?', a: 'The data is up to a day old, and all the work has to fit in a few hours. If it fails, the morning report is late. That is why people moved to smaller, more frequent loads.' },
+      { q: 'What does shared nothing mean?', a: 'Each machine has its own processor, memory and disk, and works on its own part of the table. They only talk when rows have to be brought together.' }
+    ]
+  },
+  'hadoop-years': {
+    compare: [
+      { title: 'MapReduce or Spark?', cols: ['', 'MapReduce', 'Spark'],
+        rows: [['Between two steps', 'Writes to disk', 'Keeps data in memory when it can'], ['You write', 'Map and reduce functions', 'SQL or data frames'], ['Same data many times', 'Slow', 'Fast'], ['Slowest part', 'The shuffle', 'The shuffle']] }
+    ],
+    tricks: [
+      { q: 'Is Hadoop dead?', a: 'The cluster you run yourself is rare in new projects, but its ideas are everywhere: split files, move the code, expect failures. HDFS was mostly replaced by cloud storage, and MapReduce by Spark.' },
+      { q: 'Schema on read sounds better. What is the price?', a: 'Everybody who reads the file has to understand and clean it again, and mistakes show up late. The work is not gone, it was only moved.' },
+      { q: 'Why are three copies not a backup?', a: 'They protect you from a broken machine. If somebody deletes the file or a job writes nonsense, all three copies follow at once.' }
+    ]
+  },
+  'cloud-to-lakehouse': {
+    compare: [
+      { title: 'Warehouse, lake, lakehouse', cols: ['', 'Warehouse', 'Lake', 'Lakehouse'],
+        rows: [['Data', 'Tables', 'Any file', 'Any file, with tables on top'], ['Safe changes', 'Yes', 'No', 'Yes'], ['Who can read it', 'Mostly its own engine', 'Everybody', 'Everybody that knows the format'], ['Best for', 'Reports, small teams', 'Raw data, images, logs', 'Much data and many tools']] }
+    ],
+    tricks: [
+      { q: 'What does "separate storage and compute" really give you?', a: 'You can grow one without the other, give each team its own computers on the same data, and switch them off. The price is that data travels over the network, so engines cache it.' },
+      { q: 'Is a lakehouse just a lake with a new name?', a: 'No. The difference is the record of which files belong to the table. It gives you changes that happen completely or not at all, and old versions you can still read.' },
+      { q: 'ELT replaced ETL. Always?', a: 'No. Clean before loading when the data may not be stored as it is, for example card numbers, or when it is far too much to keep.' }
+    ]
+  },
+  'interview-answers': {
+    compare: [
+      { title: 'A weak and a strong answer', cols: ['', 'Weak', 'Strong'],
+        rows: [['Starts with', 'Details and tool names', 'One sentence that answers the question'], ['Example', 'None, or a long project', 'Small and real'], ['The price', 'Not mentioned', 'When it is the wrong choice'], ['Ends', 'When you run out of words', 'After about forty seconds']] }
+    ],
+    tricks: [
+      { q: 'What do you say when you do not know?', a: 'That you have not used it, what you know that is close to it, and how you would find out. Then stop. A made-up answer fails at the next question.' },
+      { q: 'They interrupt you in the middle. Is that bad?', a: 'Usually not. They heard what they needed and want to go somewhere else. Follow them. This is why the most important sentence comes first.' },
+      { q: 'Should you name the tools you know?', a: 'Name the problem first, then the tool. "The orders had to arrive in order, so we used Kafka" says more than a list of ten names.' }
+    ]
+  },
+  'sql-out-loud': {
+    compare: [
+      { title: 'Three ways to number rows', cols: ['', 'ROW_NUMBER', 'RANK', 'DENSE_RANK'],
+        rows: [['200, 150, 150, 90', '1, 2, 3, 4', '1, 2, 2, 4', '1, 2, 2, 3'], ['Equal rows', 'One of them wins', 'Same place, next number skipped', 'Same place, nothing skipped'], ['Use it for', 'Exactly n rows, or removing copies', 'Everybody in the first n places', 'The n highest values']] }
+    ],
+    tricks: [
+      { q: 'Why can you not write WHERE RANK() OVER (...) <= 2?', a: 'WHERE is worked out before window functions, so the rank does not exist yet. Put it in a WITH step or a subquery and filter outside. Some engines offer QUALIFY for this.' },
+      { q: 'GROUP BY city, name. What can go wrong?', a: 'Two different restaurants in the same city can share a name, and their money would be added together. Group by the id as well.' },
+      { q: 'A city is missing in your result. Three possible reasons?', a: 'It has no delivered orders, its restaurants have no matching orders in the join, or its name is written in another way. Say which one you would check first.' }
+    ]
   }
 });

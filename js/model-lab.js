@@ -61,12 +61,11 @@
     S.pick = null; S.tries++; S.result = window.DEModel.judge(X, S.at);
     const wrong = Object.entries(S.result).filter(([, r]) => !r.ok);
     if (wrong.length) { board(); say('no', `<p><b>${wrong.length === 1 ? 'One is' : wrong.length + ' are'} in the wrong place.</b></p><ul class="md-why">${wrong.map(([k, r]) => `<li>${window.DEModel.reason(X, k, S.at[k], r)}</li>`).join('')}</ul>`); look('.sq-verdict'); return; }
-    S.done = true; board(); $('.md-check').hidden = true; $('.md-tray').hidden = true; $('.md-hintrow').hidden = true; solved();
+    S.done = true; api.step(S.root, 2); board(); $('.md-check').hidden = true; $('.md-tray').hidden = true; $('.md-hintrow').hidden = true; solved();
   }
   function solved() {
     const X = S.x, all = cards();
     all[X.id] = window.FSRS.review(all[X.id], S.saw ? 1 : S.hints ? 2 : S.tries === 1 ? 4 : 3); api.store.set('modelCards', all);
-    if (narrow()) $('.sq-right').appendChild($('.sq-verdict'));   // read it after the finished tables
     const next = ALL.slice(ALL.indexOf(X) + 1).find(c => !all[c.id]) || ALL.find(c => !all[c.id]), w = api.whenText(all[X.id].due);
     say('ok', `<p><b>That is the model.</b> ${esc(X.explain)}</p>${X.cards ? '' : report()}<div class="sq-after"><p><b>Say it in an interview.</b> ${esc(X.say)}</p>
       <div class="sq-acts">${next ? `<a class="btn primary" href="#/practice/model/${next.id}">Next: ${esc(next.title)}</a>` : '<a class="btn primary" href="#/practice/model">All exercises</a>'}<a class="btn" href="#/lesson/${X.lesson}">The lesson behind it</a></div><p class="sq-key">Comes back ${w === 'later today' ? w : 'in ' + w}.</p></div>`);
@@ -109,19 +108,22 @@
   function open(id) {
     const X = S.x = byId[id], mixed = (a, n) => a.map((v, i) => [v, (i * 7 + n) % a.length]).sort((p, q) => p[1] - q[1]).map(p => p[0]);
     Object.assign(S, { at: {}, pick: null, result: null, tries: 0, hints: 0, saw: false, done: false, built: X.cards ? null : window.DEModel.build(X, X.place) });
-    S.root.innerHTML = `<div class="sq-lab md-lab"><div class="sq-left">
+    S.root.innerHTML = `<div class="lab-one md-lab">
         ${api.back('#/practice/model', 'Modeling lab', { list: ALL, item: X, base: '#/practice/model/', lesson: X.lesson })}<h1>${esc(X.title)}</h1><p class="sq-q">${esc(X.story)}</p>
+        ${api.steps(['Answer one question', X.cards ? 'Put each piece in its layer' : 'Build the tables'])}
+      <section class="pp-stage" aria-label="The model">
+        ${X.cards ? '' : `<p class="sq-cap">The export: ${X.rows.length} rows, ${Object.keys(X.cols).length} columns</p><div class="sq-scroll md-flat" tabindex="0" role="region" aria-label="The wide table">${table(window.DEModel.flat(X).cols, X.rows, '', true)}</div>`}
+        <div class="md-work" hidden><div class="md-head"><h2>${X.cards ? 'Put each piece in its layer' : 'Put each column in its table'}</h2><span class="md-left" role="status"></span></div><p class="md-how">Drag it, or pick it and then pick a ${X.cards ? 'layer' : 'table. Keys are already in place'}.</p><div class="md-tray"></div><div class="md-tables${X.cards ? ' three' : ''}"></div><div class="sq-acts md-check"><button class="btn primary" data-a="check">Check it</button></div></div></section>
+      <div class="lab-job">
         <div class="pp-ask"><p id="mdAsk"><b>${esc(X.grain.q)}</b></p><div role="group" aria-labelledby="mdAsk">${mixed(X.grain.options.map((o, i) => i), id.length).map(i => `<button class="q-opt" data-g="${i}">${esc(X.grain.options[i])}</button>`).join('')}</div><p class="pp-why" role="status" hidden></p></div>
         <div class="md-hintrow" hidden><div class="sq-acts"><button class="btn" data-a="hint">Hint 1 of 3</button></div><ol class="sq-hints"></ol></div>
         <div class="sq-verdict" role="status" hidden></div>
-      </div><section class="sq-right" aria-label="The model">
-        ${X.cards ? '' : `<p class="sq-cap">The export: ${X.rows.length} rows, ${Object.keys(X.cols).length} columns</p><div class="sq-scroll md-flat" tabindex="0" role="region" aria-label="The wide table">${table(window.DEModel.flat(X).cols, X.rows, '', true)}</div>`}
-        <div class="md-work" hidden><div class="md-head"><h2>${X.cards ? 'Put each piece in its layer' : 'Put each column in its table'}</h2><span class="md-left" role="status"></span></div><p class="md-how">Drag it, or pick it and then pick a ${X.cards ? 'layer' : 'table. Keys are already in place'}.</p><div class="md-tray"></div><div class="md-tables${X.cards ? ' three' : ''}"></div><div class="sq-acts md-check"><button class="btn primary" data-a="check">Check it</button></div></div></section></div>`;
+      </div></div>`; api.step(S.root, 0);
     $$('[data-g]').forEach(b => b.onclick = () => {
       const i = +b.dataset.g, ok = i === X.grain.right, p = $('.pp-why');
       b.classList.add(ok ? 'right' : 'wrong'); b.disabled = true; p.hidden = false; p.innerHTML = `<b>${ok ? 'Yes.' : 'Not quite.'}</b> ${esc(X.grain.why[i])}`;
       if (!ok) { S.tries++; return; }
-      $$('[data-g]').forEach(x => { x.disabled = true; }); $('.md-work').hidden = false; $('.md-hintrow').hidden = false; board(); if (narrow()) look(X.cards ? '.md-work' : '.sq-right');
+      $$('[data-g]').forEach(x => { x.disabled = true; }); $('.md-work').hidden = false; $('.md-hintrow').hidden = false; board(); $('.pp-ask [role="group"]').hidden = true; $('#mdAsk').hidden = true; api.step(S.root, 1); look('.md-work');
     });
     $('[data-a="hint"]').onclick = hint; $('[data-a="check"]').onclick = check;
   }
