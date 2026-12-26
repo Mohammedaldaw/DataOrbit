@@ -284,7 +284,8 @@
   .topnav a { min-width: 44px; } .tl-steps .tl-step { min-height: 44px; }
   .transcript summary, .sq-schema summary, .pg-text summary, .sq-lab summary { padding: 11px 0; }
 }
-@media (max-width: 350px) { .top { padding-inline: 8px; } .topnav a { letter-spacing: -.03em; } }
+@media (max-width: 385px) { .backbar .bb-at { display: none; } }   /* the row above an exercise: the buttons need the room more than "3 of 5" */
+@media (max-width: 350px) { .backbar { flex-wrap: wrap; } .top { padding-inline: 8px; } .topnav a { letter-spacing: -.03em; } }
 
 /* ---------- while the site or a part of it is loading ---------- */
 .boot { margin: 0; padding: 20vh 20px; text-align: center; color: var(--ink-3); font-size: 16px; animation: bootIn .3s .4s both; }   /* only when it takes a moment */

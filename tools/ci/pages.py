@@ -295,6 +295,13 @@ def phone(browser, expect, failures):
         expect(not small, f"phone: every button on #/{route} is 44 px: {small[:4]}")
         tiny = page.evaluate("""() => [...document.querySelectorAll('body *')].filter(e => e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 12 && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(e => e.className || e.tagName)""")
         expect(not tiny, f"phone: no words under 12 px on #/{route}: {tiny[:4]}")
+    # the row above an exercise: the longest name of a lab with all its buttons
+    for w in (320, 360, 375, 390, 412):
+        page.set_viewport_size({"width": w, "height": 740})
+        for route in ("practice/model/customer-moved", "practice/pipeline/dinner-rush", "practice/sql/fan-out", "practice/mock/databases"):
+            go(page, route, ".backbar")
+            wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+            expect(wide <= 0, f"phone: #/{route} fits a screen of {w} px, it is {wide} px too wide")
     for w, h in ((320, 568), (360, 640), (360, 740), (375, 667), (412, 915)):
         page.set_viewport_size({"width": w, "height": h})
         go(page, "lesson/star-schema", ".vbar")
