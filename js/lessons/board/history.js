@@ -106,7 +106,7 @@
       ]
     }),
     'hadoop-years': DEKit.lesson({
-      poster: [3, 19],
+      poster: [4, 14],
       titles: [['2003: too big', 'for any machine', 'YELLOW'], ['Expect it', 'to break', 'RED'], ['Send', 'the program', 'GREEN'], ['Map, shuffle,', 'reduce', 'TEAL'], ['A toy', 'elephant', 'YELLOW'], ['Files first,', 'columns later', 'BLUE'], ['SQL', 'comes back', 'GREEN'], ['Stop writing', 'to disk', 'ORANGE'], ['The', 'swamp', 'RED'], ['Two of', 'everything', 'PURPLE'], ['What', 'stayed', 'GREEN']],
       notes: [
         [1, 'Blocks today', ['HDFS keeps three copies of each block by default. The default block size is 128 MB.']],

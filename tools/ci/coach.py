@@ -162,7 +162,7 @@ def backup(browser, page, expect, failures):
     for route in ("", "progress", "review", "map", "practice", "practice/mock/modeling", "practice/sql/fan-out"):
         p.goto(f"{BASE}/#/{route}")
         p.wait_for_selector("#main")
-        expect(p.locator("#main img").count() == 0, f"odd content in a file is shown as text on #/{route}")
+        expect(p.locator('#main img:not([src^="js/lessons/pictures/"])').count() == 0, f"odd content in a file is shown as text on #/{route}")
     expect("kafka:1" not in got("cards") and got("sqlDrafts") == {"fan-out": "SELECT 1"}, "entries with the wrong shape are dropped")
     other.close()
 

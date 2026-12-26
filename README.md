@@ -39,7 +39,7 @@ Quizzes and exercises come back just before you forget them. The map shows how t
 
 <p align="center">
   <img src="docs/screenshots/readme/map.webp" alt="The concept map, with every part of the course" width="49%">
-  <img src="docs/screenshots/readme/learn.webp" alt="The Learn page: lessons in groups, each with its question and tools" width="49%">
+  <img src="docs/screenshots/readme/learn.webp" alt="The Learn page: every lesson as a square, the parts at the side and a preview of the lesson" width="49%">
 </p>
 
 **What it covers:** foundations and SQL, the story from files to the lakehouse, data modeling, pipelines, streaming, storage at scale, AI and LLMs, data quality, and interview practice.

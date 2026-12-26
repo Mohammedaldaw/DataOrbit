@@ -177,41 +177,116 @@
   }
 
   const TICK = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.6 4.5L19 7.5"/></svg>';
-  // one lesson as a row: its number or tick, its name, the question it answers, the tools you meet (or the part it is in)
-  function row(l, n, part) {
-    const ok = done.has(l.id), fav = favs.has(l.id), small = part ? T(MODULES.find(m => m.id === l.module).title) : l.tools.join(' · ');
-    return `<li class="ls${ok ? ' is-done' : ''}"><a class="ls-link" href="#/lesson/${l.id}"><span class="ls-n"${ok ? ' role="img" aria-label="Finished"' : ' aria-hidden="true"'}>${ok ? TICK : n}</span>
-      <span><b>${esc(T(l.title))}</b><span class="ls-ask">${esc(l.ask)}</span>${small ? `<small class="ls-tools">${esc(small)}</small>` : ''}</span></a>
+  /* ---------- the Learn pages: every lesson is a square ---------- */
+  // The logos are drawn once, in a hidden sprite; every other place points to it. Hovering one names the tool.
+  const TOOLS = [...new Set(LESSONS.flatMap(l => l.tools))];
+  const usedBy = x => LESSONS.filter(l => l.tools.includes(x));
+  const sprite = () => `<svg class="tl-sprite" aria-hidden="true" focusable="false" width="0" height="0">${TOOLS.map((x, i) => window.DEToolIcon(x, 20).replace(/^<svg [^>]*?(viewBox="[^"]*")([^>]*)>/, `<symbol id="tl-${i}" $1$2>`).replace(/<\/svg>$/, '</symbol>')).join('')}</svg>`;
+  const logo = (x, size) => `<svg class="tl-logo" aria-hidden="true" focusable="false" width="${size}" height="${size}"><use href="#tl-${TOOLS.indexOf(x)}"/></svg>`;
+  // "How a database finds a row fast (indexes)": the plain name, and the term under it
+  const nameParts = l => { const m = T(l.title).match(/^(.*?)\s*\((.*)\)$/); return m ? [m[1], m[2]] : [T(l.title), '']; };
+  const numberOf = l => LESSONS.filter(x => x.module === l.module).indexOf(l) + 1;
+  const partOf = l => MODULES.find(m => m.id === l.module);
+  const nextLesson = () => LESSONS.find(l => !done.has(l.id));
+
+  // light: the tool that is lit; part: say which part it is in (Favorites mixes them)
+  function square(l, light, part) {
+    const ok = done.has(l.id), fav = favs.has(l.id), next = l === nextLesson(), [name, term] = nameParts(l), tools = light && l.tools.includes(light) ? [light, ...l.tools.filter(x => x !== light)] : l.tools;
+    return `<li class="ls${ok ? ' is-done' : ''}${next ? ' is-next' : ''}${light && !l.tools.includes(light) ? ' is-dark' : ''}" data-id="${l.id}"><a class="ls-link" href="#/lesson/${l.id}" aria-expanded="false">
+      <span class="ls-top"><span class="ic">${ok ? TICK : icon(l.icon, 20)}</span><span class="ls-n">${part ? esc(T(partOf(l).title)) : numberOf(l)}${part ? '' : ok ? ' · Done' : next ? ' · Next' : ''}</span></span>
+      <b>${esc(name)}</b>${term ? `<small>${esc(term)}</small>` : ''}
+      ${l.tools.length ? `<span class="ls-tools"><span class="sr-only">Tools: ${esc(l.tools.join(', '))}</span>${tools.slice(0, 4).map(x => `<span class="ls-tool${x === light ? ' on' : ''}" data-name="${esc(x)}" aria-hidden="true">${logo(x, 20)}</span>`).join('')}${l.tools.length > 4 ? `<span class="ls-more" data-name="${esc(tools.slice(4).join(', '))}" aria-hidden="true">+${l.tools.length - 4}</span>` : ''}</span>` : ''}</a>
       <button class="fav-btn${fav ? ' on' : ''}" data-fav="${l.id}" aria-pressed="${fav}" aria-label="Favorite ${esc(T(l.title))}">${star(fav)}</button></li>`;
   }
-  // the lessons of one part: a panel for each of its groups, next to each other
-  function panels(ls, h = 'h2') {
-    const groups = []; ls.forEach((l, i) => { const g = groups[groups.length - 1]; g && g.name === l.group ? g.rows.push(row(l, i + 1)) : groups.push({ name: l.group, rows: [row(l, i + 1)] }); });
-    return `<div class="grps">${groups.map(g => `<section class="grp">${g.name ? `<${h}>${esc(g.name)}</${h}>` : ''}<ol class="lss">${g.rows.join('')}</ol></section>`).join('')}</div>`;
+  const picture = l => `<img class="ls-pic" src="js/lessons/pictures/${l.id}.webp" width="640" height="360" alt="">`;
+  const toolNames = l => l.tools.length ? `<p class="ls-names">${l.tools.map(x => `<span>${logo(x, 18)}${esc(x)}</span>`).join('')}</p>` : '';
+  // beside the squares: what the lesson under the pointer looks like and which question it answers
+  function previewHtml(l) {
+    return `${picture(l)}<div><p class="pv-at">${l === nextLesson() ? 'Your next lesson' : esc(T(partOf(l).title)) + (l.group ? ' · ' + esc(l.group) : '')}</p><h2>${esc(T(l.title))}</h2><p class="pv-ask">${esc(l.ask)}</p>${toolNames(l)}
+      <a class="btn primary" href="#/lesson/${l.id}">${PLAY_SVG} ${done.has(l.id) ? 'Watch again' : 'Start lesson'}</a></div>`;
   }
+  // under the row of a pressed square: what happens in the lesson, and every way into it
+  function openedHtml(l) {
+    const todo = window.DEPractice.forLesson(l.id);
+    return `<li class="ls-open" id="lsOpen"><button class="icon-btn ls-close" aria-label="Close">${CLOSE}</button>
+      <div class="lo-pic">${picture(l)}</div>
+      <div class="lo-main"><p class="lo-ask">${esc(l.ask)}</p>${toolNames(l)}
+        <div class="rev-actions"><a class="btn primary" href="#/lesson/${l.id}">${PLAY_SVG} ${done.has(l.id) ? 'Watch again' : 'Start lesson'}</a><a class="btn" href="#/lesson/${l.id}/deep">Deep dive</a><a class="btn" href="#/lesson/${l.id}/quiz">Quiz</a><a class="btn" href="#/lesson/${l.id}/interview">Interview</a></div></div>
+      <div class="lo-steps"><h3>What you will see</h3><ol>${l.steps.map((x, i) => `<li><a href="#/lesson/${l.id}/s${i}">${esc(T(x.short || x.title))}</a></li>`).join('')}</ol>
+        ${todo.length ? `<h3>Then do it yourself</h3><p class="lo-do">${todo.map(x => `<a href="${x.href}">${esc(x.title)}<small>${esc(x.labTitle)}</small></a>`).join('')}</p>` : ''}</div></li>`;
+  }
+  const CLOSE = '<svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+  // What the squares on a page do: hover or focus shows a preview, a press opens the lesson in place, the star keeps it.
+  function wireSquares(afterStar) {
+    const root = $('.learn-body'), pre = $('#preview'); let shown = '', timer = 0, open = null;
+    const show = l => { if (!pre || shown === l.id) return; shown = l.id; pre.innerHTML = previewHtml(l); };
+    const soon = e => { const li = e.target.closest('.ls'); clearTimeout(timer); if (li) timer = setTimeout(() => show(byId[li.dataset.id]), e.type === 'focusin' ? 0 : 110); };   // passing over a square on the way to the preview changes nothing
+    const first = pre && (byId[pre.dataset.first] || nextLesson() || LESSONS[0]); if (first) show(first);
+    root.addEventListener('pointerover', e => { if (e.pointerType !== 'touch') soon(e); });
+    root.addEventListener('pointerleave', () => clearTimeout(timer));
+    root.addEventListener('focusin', soon);
+    const link = () => open && root.querySelector(`.ls[data-id="${open}"] .ls-link`);
+    function close(focus) {
+      const a = link(), box = $('#lsOpen'); if (a) { a.setAttribute('aria-expanded', 'false'); a.removeAttribute('aria-controls'); a.parentElement.classList.remove('is-open'); if (focus) a.focus(); }
+      if (box) box.remove(); open = null;
+    }
+    // the box goes after the last square of the row
+    function place() {
+      const a = link(), box = $('#lsOpen'); if (!a) return;
+      const li = a.parentElement, all = [...li.parentElement.children].filter(x => x.classList.contains('ls')), cols = getComputedStyle(li.parentElement).gridTemplateColumns.split(' ').length;
+      const last = all[Math.min(all.length - 1, (Math.floor(all.indexOf(li) / cols) + 1) * cols - 1)];
+      if (box) last.after(box); else last.insertAdjacentHTML('afterend', openedHtml(byId[open]));
+      const b = $('#lsOpen'), r = li.getBoundingClientRect(); b.style.setProperty('--at', `${Math.round(r.left + r.width / 2 - b.getBoundingClientRect().left)}px`);
+    }
+    function openIt(li) {
+      const was = open, y = li.getBoundingClientRect().top; close(); if (was === li.dataset.id) return;
+      open = li.dataset.id; li.classList.add('is-open'); place(); const a = link(); a.setAttribute('aria-expanded', 'true'); a.setAttribute('aria-controls', 'lsOpen');
+      clearTimeout(timer); show(byId[open]);
+      window.scrollBy(0, li.getBoundingClientRect().top - y);   // closing another one above must not move the square under the pointer
+      const high = li.getBoundingClientRect().top - barBottom() - 12; if (high < 0) window.scrollBy(0, high);   // it was partly under the header
+      const low = $('#lsOpen').getBoundingClientRect().bottom - innerHeight + 16; if (low > 0) window.scrollBy(0, Math.min(low, li.getBoundingClientRect().top - barBottom() - 12));
+    }
+    root.addEventListener('click', e => {
+      const f = e.target.closest('[data-fav]'), a = e.target.closest('.ls-link');
+      if (e.target.closest('.ls-close')) return close(true);
+      if (f) {
+        toggleFav(f.dataset.fav); const on = favs.has(f.dataset.fav); toast(t(on ? 'tFavOn' : 'tFavOff'), on ? 'ok' : '');
+        if (afterStar) return afterStar();
+        f.classList.toggle('on', on); f.setAttribute('aria-pressed', on); f.innerHTML = star(on); $('.side a[href="#/favorites"] small').textContent = favs.size || '';
+      } else if (a && !e.ctrlKey && !e.metaKey && !e.shiftKey) { e.preventDefault(); clicked = null; openIt(a.parentElement); }
+    });
+    root.addEventListener('keydown', e => { if (e.key === 'Escape' && open) { e.preventDefault(); close(true); } });
+    return { place, close, show };
+  }
+  // the lowest edge of what stays at the top while the page scrolls
+  const barBottom = () => ['.top', '.side', '.tl-on'].reduce((n, q) => {
+    const e = $(q), c = e && getComputedStyle(e); if (!e || c.position !== 'sticky' || !e.offsetHeight || (q === '.side' && !$('.side-btn').offsetHeight)) return n;
+    return Math.max(n, parseFloat(c.top) + (q === '.side' ? $('.side-btn') : e).offsetHeight);
+  }, 0);
   function wireFavs(after) {
     document.querySelectorAll('[data-fav]').forEach(b => b.onclick = e => {
       e.preventDefault(); toggleFav(b.dataset.fav);
       const on = favs.has(b.dataset.fav);
       pendingToast = [on ? 'tFavOn' : 'tFavOff', on ? 'ok' : ''];
-      after ? after() : route();
+      after();
     });
   }
 
   /* ---------- pages ---------- */
-  // The Learn pages share one frame: every part, the tools and the favorites stay in a list at the side, the choice fills the rest.
-  // On a phone the list folds into one button.
-  function learnPage(on, body, above) {
+  // The Learn pages share one frame: every part, the tools and the favorites stay in a list at the side, the squares fill the rest,
+  // and on a wide screen a preview stands beside them. On a phone the list folds into one button that stays at the top.
+  function learnPage(on, body, above, first) {
     const fin = LESSONS.filter(l => done.has(l.id)).length;
-    const item = (href, id, mark, label, end) => `<a href="${href}"${on === id ? ' class="on" aria-current="page"' : ''}><span class="sd-n" aria-hidden="true">${mark}</span><span>${esc(label)}</span>${end ? `<small>${end}</small>` : ''}</a>`;
-    view.innerHTML = header('learn') + `<main class="home learn" id="main" tabindex="-1">${above || ''}<div class="learn-in">
+    const item = (href, id, mark, label, end) => `<a href="${href}" data-side="${id}"${on === id ? ' class="on" aria-current="page"' : ''}><span class="sd-n" aria-hidden="true">${mark}</span><span>${esc(label)}</span><small>${end || ''}</small></a>`;
+    view.innerHTML = header('learn') + `<main class="home learn" id="main" tabindex="-1">${above || ''}${sprite()}<div class="learn-in${first === null ? ' no-preview' : ''}">
       <nav class="side" aria-label="Lessons"><button class="side-btn" aria-expanded="false" aria-controls="sideList"><span>All parts, tools and favorites</span>${icon('down', 18)}</button>
         <div class="side-list" id="sideList">${MODULES.map(m => {
           const ls = LESSONS.filter(l => l.module === m.id), n = ls.filter(l => done.has(l.id)).length;
           return item(`#/learn/${m.id}`, m.id, n === ls.length ? TICK : +m.n, T(m.title), n ? `${n} of ${ls.length}` : ls.length);
         }).join('')}<hr>${item('#/tools', 'tools', icon('search', 16), 'Find by tool')}${item('#/favorites', 'favorites', star(false), t('favorites'), favs.size || '')}
           <div class="side-prog"><span>${fin} of ${LESSONS.length} lessons finished</span><div class="prog"><i style="width:${fin / LESSONS.length * 100}%"></i></div></div></div></nav>
-      <div class="learn-body">${body}</div></div></main>`;
+      <div class="learn-body">${body}</div>${first === null ? '' : `<aside class="preview" id="preview" aria-label="Preview" data-first="${first || ''}"></aside>`}</div></main>`;
     wireHeader();
     const b = $('.side-btn'); b.onclick = () => b.setAttribute('aria-expanded', b.parentElement.classList.toggle('open'));
   }
@@ -229,46 +304,83 @@
       <div class="rev-actions">${go ? `<a class="btn primary" href="${go.href}" aria-label="Start: ${esc(go.title)}">${PLAY_SVG} Start</a>` : '<p class="today-done">That was today\'s list.</p><button class="btn" id="moreToday">Give me another round</button>'}</div>
       ${save ? '<p class="today-save">Your progress is only in this browser. <a href="#/progress">Save a copy</a></p>' : ''}</section>`;
   }
-  // #/ opens the part you are in, #/learn/<part> any other one
-  function renderHome(part) {
+  /* Every part on one page. #/ is its top, #/learn/<part> a part of it, #/tools the list of tools, #/tools/<tool> lights up the
+     lessons that use a tool and leaves the others dark. Moving between them scrolls; the page is not drawn again (see route). */
+  let lessonsPage = null;
+  function renderLessons() {
     stopPlayer();
-    const at = MODULES.find(m => m.id === part) || MODULES.find(m => m.id === store.get('partOpen', '')) || MODULES.find(m => m.id === (LESSONS.find(l => !done.has(l.id)) || LESSONS[0]).module);
-    const ls = LESSONS.filter(l => l.module === at.id), after = MODULES[MODULES.indexOf(at) + 1];
-    store.set('partOpen', at.id); setTitle(part ? T(at.title) : '');
-    learnPage(at.id, `<header class="lp-head"><h2>${esc(T(at.title))}</h2><p>${esc(at.about)}</p></header>${panels(ls, 'h3')}
-      ${after ? `<a class="lp-next" href="#/learn/${after.id}"><span><small>Next part</small><b>${esc(T(after.title))}</b></span>${icon('right', 20)}</a>` : `<a class="lp-next" href="#/practice"><span><small>That was the last part</small><b>Now practice it</b></span>${icon('right', 20)}</a>`}`, todayHtml(window.DECoach.plan(ctx())));
-    wireFavs();
-    const more = $('#moreToday'); if (more) more.onclick = () => { window.DECoach.plan(ctx(), true); route(); };
-  }
-  // The same lessons, found by a tool you have heard of: the tools sorted by their job, and the lessons of the chosen one next to them.
-  function renderTools(name) {
-    stopPlayer(); setTitle('Lessons by tool');
-    const by = new Map(); LESSONS.forEach(l => l.tools.forEach(x => by.set(x, [...(by.get(x) || []), l])));
-    let at = by.has(name) ? name : 'Postgres';
-    const job = x => window.DE_TOOLS.find(g => g[1].includes(x))[0];
-    const lessons = () => `<h2>${window.DEToolIcon(at, 28)}<span>${esc(at)}</span></h2><p>${esc(job(at))} · ${by.get(at).length === 1 ? '1 lesson' : by.get(at).length + ' lessons'}</p><ol class="lss">${by.get(at).map((l, i) => row(l, i + 1, true)).join('')}</ol>`;
-    learnPage('tools', `<header class="lp-head"><h1>Find a lesson by tool</h1><p>Heard a name at work or in a job post? Pick it, and see which lessons explain the idea behind it.</p></header>
-      <div class="tools"><div class="tl-pick"><label class="search tl-find">${icon('search', 16)}<input id="toolQ" type="search" placeholder="Type a tool, like Kafka" aria-label="Filter the tools" autocomplete="off"></label>
-        ${window.DE_TOOLS.map(([title, xs]) => `<section class="tl-job"><h2>${esc(title)}</h2><div>${xs.map(x => `<button class="tl-tool" data-tool="${esc(x)}" aria-pressed="${x === at}">${window.DEToolIcon(x, 20)}<span>${esc(x)}</span></button>`).join('')}</div></section>`).join('')}
-        <p class="empty" id="toolNone" hidden>No lesson names that tool. The search at the top also looks inside the lessons.</p></div>
-      <section class="grp tl-at${by.has(name) ? '' : ' is-first'}" id="toolAt" aria-live="polite">${lessons()}</section></div>`);
-    const box = $('#toolAt'), q = $('#toolQ'), all = [...document.querySelectorAll('.tl-tool')];
-    const favsHere = () => wireFavs(() => { const id = document.activeElement && document.activeElement.dataset.fav; fill(); const b = id && box.querySelector(`[data-fav="${id}"]`); if (b) b.focus(); const [k, kind] = pendingToast; pendingToast = null; toast(t(k), kind); });
-    const fill = () => { box.innerHTML = lessons(); favsHere(); };
-    const pick = x => {
-      at = x; box.classList.remove('is-first'); all.forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === x)); fill();
-      here = `#/tools/${encodeURIComponent(x)}`; history.replaceState(null, '', here);   // the address keeps the choice, so Back returns to it
-      const r = box.getBoundingClientRect(); if (r.top < 60 || r.top > innerHeight * .7) box.scrollIntoView({ block: 'start' });
+    const most = TOOLS.map(x => [x, usedBy(x).length]).sort((a, b) => b[1] - a[1]).slice(0, 10).map(x => x[0]);
+    const chip = x => `<button class="tl-tool" data-tool="${esc(x)}" aria-pressed="false">${logo(x, 20)}<span>${esc(x)}</span></button>`;
+    learnPage('', `<section class="tl" id="tools"><h2 class="sr-only">Find by tool</h2><div class="tl-row">${most.map(chip).join('')}<button class="tl-all" id="toolAll" aria-expanded="false" aria-controls="toolList">All ${TOOLS.length} tools ${icon('down', 16)}</button></div>
+        <div class="tl-list" id="toolList" hidden><label class="search tl-find">${icon('search', 16)}<input id="toolQ" type="search" placeholder="Type a tool, like Kafka" aria-label="Filter the tools" autocomplete="off"></label>
+        ${window.DE_TOOLS.map(([title, xs]) => `<section class="tl-job"><h3>${esc(title)}</h3><div>${xs.map(chip).join('')}</div></section>`).join('')}
+        <p class="empty" id="toolNone" hidden>No lesson names that tool. The search at the top also looks inside the lessons.</p></div></section>
+      <div class="tl-on" id="toolOn" role="status" hidden></div>
+      ${MODULES.map(m => `<section class="lp" id="part-${m.id}"><header class="lp-head"><h2 tabindex="-1">${esc(T(m.title))}</h2><p>${esc(m.about)}</p></header><ol class="lss"></ol></section>`).join('')}
+      <a class="lp-next" href="#/practice"><span><small>That was the last part</small><b>Now practice it</b></span>${icon('right', 20)}</a>`, todayHtml(window.DECoach.plan(ctx())));
+    let light = null, at = '';
+    const part = id => $(`#part-${id}`), sideLink = id => $(`.side [data-side="${id}"]`);
+    const fill = () => MODULES.forEach(m => { const ls = LESSONS.filter(l => l.module === m.id); part(m.id).querySelector('.lss').innerHTML = ls.map(l => square(l, light)).join(''); part(m.id).classList.toggle('is-dark', !!light && !ls.some(l => l.tools.includes(light))); });
+    fill();
+    const squares = wireSquares(), q = $('#toolQ'), list = $('#toolList'), all = $('#toolAll');
+    // the list at the side follows the page
+    const mark = id => {
+      if (id === at) return; at = id;
+      document.querySelectorAll('.side [data-side]').forEach(a => { const on = a.dataset.side === id; a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+      const m = MODULES.find(x => x.id === id); $('.side-btn span').textContent = m ? T(m.title) : 'All parts, tools and favorites';
     };
-    all.forEach(b => b.onclick = () => pick(b.dataset.tool));
-    q.oninput = () => {
+    let held = null;   // the part you chose stays marked until you scroll, also when the page is too short to bring it to the top
+    const toPart = id => { goTo(part(id)); held = { id, y: window.scrollY }; follow(); };
+    const follow = () => {
+      if (held && Math.abs(window.scrollY - held.y) < 3) return mark(held.id); held = null;
+      const line = barBottom() + Math.min(180, innerHeight * .25); let id = MODULES[0].id;
+      MODULES.forEach(m => { if (part(m.id).getBoundingClientRect().top <= line) id = m.id; });
+      if (window.scrollY > 0 && innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) id = [...MODULES].reverse().find(m => part(m.id).getBoundingClientRect().top < innerHeight * .7).id;
+      mark(id);
+    };
+    const showList = on => { list.hidden = !on; all.setAttribute('aria-expanded', on); $('#tools').classList.toggle('is-all', on); if (!on) { q.value = ''; filter(); } };
+    const filter = () => {
       const w = q.value.trim().toLowerCase(); let n = 0;
-      all.forEach(b => { b.hidden = !b.dataset.tool.toLowerCase().includes(w); if (!b.hidden) n++; });
-      document.querySelectorAll('.tl-job').forEach(s => { s.hidden = !s.querySelector('.tl-tool:not([hidden])'); });
+      list.querySelectorAll('.tl-tool').forEach(b => { b.hidden = !b.dataset.tool.toLowerCase().includes(w); if (!b.hidden) n++; });
+      list.querySelectorAll('.tl-job').forEach(s => { s.hidden = !s.querySelector('.tl-tool:not([hidden])'); });
       $('#toolNone').hidden = n > 0;
     };
-    q.onkeydown = e => { const b = e.key === 'Enter' && all.find(x => !x.hidden); if (b) pick(b.dataset.tool); };
-    favsHere();
+    // light up the lessons of one tool, or all of them again
+    function lightUp(x) {
+      light = TOOLS.includes(x) ? x : null; squares.close(); fill(); setTitle(light || '');
+      document.querySelectorAll('.tl-tool').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === light));
+      const ls = light ? usedBy(light) : [], on = $('#toolOn');
+      on.hidden = !light; on.innerHTML = light ? `${logo(light, 24)}<p><b>${esc(light)}</b> is in ${ls.length === 1 ? '1 lesson' : `${ls.length} lessons`}</p><button class="btn" id="toolOff">Show all lessons</button>` : '';
+      if (light) squares.show(ls.find(l => !done.has(l.id)) || ls[0]);
+      if (light) $('#toolOff').onclick = () => { const b = $(`.tl-tool[data-tool="${CSS.escape(light)}"]`); choose(null); if (b && b.offsetHeight) b.focus({ preventScroll: true }); };
+      // the list at the side says where they are
+      MODULES.forEach(m => { const a = sideLink(m.id), n = ls.filter(l => l.module === m.id).length, s = a.querySelector('small'); if (s.dataset.was === undefined) s.dataset.was = s.textContent; a.classList.toggle('is-dark', !!light && !n); s.textContent = light ? n || '' : s.dataset.was; s.classList.toggle('lit', !!light && !!n); });
+      follow();
+    }
+    // the address keeps the choice, so Back from a lesson returns to it
+    const choose = x => { showList(false); lightUp(x); here = light ? `#/tools/${encodeURIComponent(light)}` : '#/'; history.replaceState(null, '', here); };
+    document.querySelectorAll('.tl-tool').forEach(b => b.onclick = () => { const x = b.dataset.tool, inList = list.contains(b); choose(x === light ? null : x); if (inList) { goTo($('#tools')); $('#toolOff') && $('#toolOff').focus({ preventScroll: true }); } });
+    all.onclick = () => { showList(list.hidden); if (!list.hidden) q.focus({ preventScroll: true }); };
+    q.oninput = filter;
+    q.onkeydown = e => { const b = e.key === 'Enter' && [...list.querySelectorAll('.tl-tool')].find(x => !x.hidden); if (b) { e.preventDefault(); b.click(); } };
+    const goTo = el => window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - barBottom() - 14);
+    // while a tool is lit, the parts at the side only scroll: the tool stays lit
+    $('.side-list').addEventListener('click', e => { const a = e.target.closest('[data-side]'); if (!a) return; $('.side').classList.remove('open'); $('.side-btn').setAttribute('aria-expanded', 'false'); if (part(a.dataset.side) && light) { e.preventDefault(); clicked = null; toPart(a.dataset.side); } });
+    const onScroll = () => { if (!document.contains(list)) { removeEventListener('scroll', onScroll); removeEventListener('resize', onSize); return; } follow(); };
+    const onSize = () => { squares.place(); onScroll(); };
+    addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onSize);
+    const more = $('#moreToday'); if (more) more.onclick = () => { window.DECoach.plan(ctx(), true); lessonsPage = null; route(); };
+    lessonsPage = {
+      alive: () => document.contains(list),
+      // go to what the address names; scroll is false when the router puts the page back where it was
+      open(kind, x, scroll) {
+        const tool = kind === 'tools' ? toolName(x) : ''; if ((light || '') !== (TOOLS.includes(tool) ? tool : '')) lightUp(tool);
+        showList(kind === 'tools' && !light);
+        const m = kind === 'learn' && MODULES.find(y => y.id === x); setTitle(light || (m ? T(m.title) : kind === 'tools' ? 'Lessons by tool' : ''));
+        if (scroll) { if (m) toPart(m.id); else if (kind === 'tools') { goTo($('#tools')); if (!light) held = { id: 'tools', y: window.scrollY }; } else window.scrollTo(0, 0); }
+        follow();
+      }
+    };
   }
   function renderProgress() {
     stopPlayer(); setTitle('Progress');
@@ -280,9 +392,10 @@
   function renderFavorites() {
     stopPlayer(); setTitle(t('favorites'));
     const ls = LESSONS.filter(l => favs.has(l.id));
-    learnPage('favorites', `<header class="lp-head"><h1>${t('favorites')}</h1><p>${ls.length ? 'The lessons you starred. Their questions also come up in Review.' : 'Press the star next to a lesson to keep it here.'}</p></header>
-      ${ls.length ? `<div class="grps"><section class="grp"><ol class="lss">${ls.map((l, i) => row(l, i + 1, true)).join('')}</ol></section></div>` : `<a class="btn primary" href="#/">Choose a lesson</a>`}`);
-    wireFavs();
+    learnPage('favorites', `<header class="lp-head"><h1>${t('favorites')}</h1><p>${ls.length ? 'The lessons you starred. Their questions also come up in Review.' : 'Press the star on a lesson to keep it here.'}</p></header>
+      ${ls.length ? `<h2 class="sr-only">Lessons</h2><ol class="lss">${ls.map(l => square(l, null, true)).join('')}</ol>` : `<a class="btn primary" href="#/">Choose a lesson</a>`}`, '', ls.length ? ls[0].id : null);
+    const squares = wireSquares(() => { renderFavorites(); ($('.ls .fav-btn') || $('#main')).focus({ preventScroll: true }); });
+    const onSize = () => { if ($('.learn-body h1')) squares.place(); else removeEventListener('resize', onSize); }; addEventListener('resize', onSize);
   }
 
   /* ---------- trick questions (Interview tab and Review page share one card) ---------- */
@@ -443,7 +556,6 @@
     const idx = LESSONS.indexOf(L), mod = MODULES.find(m => m.id === L.module);
     const prev = LESSONS[idx - 1], next = LESSONS[idx + 1], todo = window.DEPractice.forLesson(L.id);
     setTitle(T(L.title));
-    store.set('partOpen', L.module);   // the Learn page opens where you were
     store.set('seen', Object.assign(store.get('seen', {}), { [L.id]: Date.now() }));
     view.innerHTML = header('learn') + `
     <main class="lesson" id="main" tabindex="-1">
@@ -852,10 +964,16 @@
   function route() {
     document.documentElement.lang = 'en';
     const hash = location.hash || '#/', parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
-    if (here !== null && here !== hash) { spots[here] = window.scrollY; came = here; if (here === '#/') spots[`#/learn/${store.get('partOpen', '')}`] = window.scrollY; }
+    if (here !== null && here !== hash) { spots[here] = window.scrollY; came = here; if (parts[0] === 'lesson' && byId[parts[1]] && $('.learn')) spots[`#/learn/${byId[parts[1]].module}`] = window.scrollY; }   // the Back button of a lesson names its part
     const first = here === null, a = clicked; clicked = null;
     move = first || (a && !a.hasAttribute('data-up')) ? 'go' : a ? 'up' : 'history';
     const same = here === hash; here = hash;
+    // the Learn page is already there: move on it instead of drawing it again
+    const onLessons = !parts[0] || parts[0] === 'learn' || parts[0] === 'tools', back = move !== 'go' && spots[hash] != null;
+    if (onLessons && !same && lessonsPage && lessonsPage.alive()) {
+      lessonsPage.open(parts[0], parts[1], !back); if (back) window.scrollTo(0, spots[hash]);
+      return;
+    }
     if (!same) window.scrollTo(0, 0);
     if (window.DEMap) window.DEMap.unmount();
     document.body.classList.remove('on-map');
@@ -863,12 +981,11 @@
     if (parts[0] === 'map') renderMap(parts[1]);
     else if (parts[0] === 'lesson' && parts[1]) renderLesson(parts[1], parts[2]);
     else if (parts[0] === 'favorites') renderFavorites();
-    else if (parts[0] === 'tools') renderTools(toolName(parts[1]));
     else if (parts[0] === 'cheatsheet') renderCheatsheet();
     else if (parts[0] === 'practice') renderPractice(parts[1], parts[2]);
     else if (parts[0] === 'progress') renderProgress();
     else if (parts[0] === 'review') renderReview(parts[1], parts[2]);
-    else renderHome(parts[0] === 'learn' ? parts[1] : '');
+    else { const y = window.scrollY; renderLessons(); lessonsPage.open(onLessons ? parts[0] : '', parts[1], !same && !back); if (same) window.scrollTo(0, y); }
     if (!same && move !== 'go') {
       if (spots[hash] != null) window.scrollTo(0, spots[hash]);
     }

@@ -1291,8 +1291,8 @@
     S.raf = requestAnimationFrame(frame);
     // #/map/<node> opens with that node selected; #/map/path-<goal> plays a goal path
     const sub = api.sub;
-    if (sub) setTimeout(() => {
-      if (!S) return;
+    if (sub) S.subTimer = setTimeout(() => {
+      if (!S || S.sel || S.mode !== 'explore') return;   // you already opened something yourself
       if (sub.startsWith('path-')) { const g = G.goals.find(x => x.id === sub.slice(5)); if (g) { setMode('paths'); playGoal(g); } }
       else if (S.byId[sub]) select(S.byId[sub], true);
     }, 1700);
@@ -1301,7 +1301,7 @@
     if (!S) return;
     cancelAnimationFrame(S.raf);
     if (S.path) clearTimeout(S.path.timer);
-    clearTimeout(S.hintTimer); clearTimeout(S.toastT);
+    clearTimeout(S.hintTimer); clearTimeout(S.toastT); clearTimeout(S.subTimer);
     if (window.gsap) window.gsap.killTweensOf(S.tgt);
     window.removeEventListener('resize', S.onResize);
     document.removeEventListener('keydown', onKey);

@@ -64,57 +64,123 @@ def ways_back(page, expect):
     page.wait_for_selector(".lesson-do")
 
 
+def side_at(page):
+    return page.get_attribute(".side a.on", "data-side")
+
+
 def scrolling(page, expect):
-    go(page, "", ".grps")
+    """Every part on one page: the list at the side follows, and Back returns to where you were."""
+    go(page, "", ".ls")
     parts = page.evaluate("DE_PARTS.map(p => p[0])")
+    expect(page.locator(".ls").count() == page.evaluate("DE_LESSONS.length"), "every lesson has its square")
     expect(page.locator('.side a[href^="#/learn/"]').count() == len(parts), "every part is in the list at the side")
     expect(page.evaluate("document.querySelector('.side-list').getBoundingClientRect().bottom <= innerHeight"), "and can be seen without scrolling")
-    page.click('.side a[href="#/learn/streaming"]')
-    page.wait_for_selector('.ls-link[href="#/lesson/kafka"]')
-    expect(page.locator(".side a.on").count() == 1 and page.evaluate("document.activeElement.matches('.side a.on')"), "the chosen part is marked and keeps the focus")
-    expect("Kafka" in page.inner_text('.ls:has([href="#/lesson/kafka"]) .ls-tools'), "tools can be read from the outside")
-    size = page.viewport_size
-    page.set_viewport_size({"width": size["width"], "height": 480})   # a part fits a normal screen, so make this one short
-    page.evaluate("window.scrollTo(0, 60)")
+    for part in parts:
+        page.click(f'.side a[href="#/learn/{part}"]')
+        page.wait_for_function("p => document.querySelector('.side a.on').dataset.side === p", arg=part)
+        page.wait_for_timeout(60)
+        box = page.evaluate("p => { const r = document.getElementById('part-' + p).getBoundingClientRect(); return [r.top, document.querySelector('.top').offsetHeight, innerHeight]; }", part)
+        expect(side_at(page) == part and box[1] <= box[0] < box[2] - 60, f"{part}: the list brings the part into sight and marks it, {box}")
+    expect(page.evaluate("document.activeElement.matches('.side a.on')"), "the chosen part keeps the focus")
+    seen = []
+    for y in range(0, page.evaluate("document.documentElement.scrollHeight"), 150):
+        page.evaluate("y => window.scrollTo(0, y)", y)
+        page.wait_for_timeout(25)
+        seen.append(side_at(page))
+    expect(list(dict.fromkeys(seen)) == parts, f"the list follows the page part by part: {list(dict.fromkeys(seen))}")
+    page.evaluate("document.getElementById('part-streaming').scrollIntoView()")
     top = page.evaluate("scrollY")
-    expect(top > 0, "the page can be scrolled for this test")
-    page.evaluate("document.querySelector('.ls-link[href=\"#/lesson/kafka\"]').click()")
+    enter = lambda: page.evaluate("document.querySelector('.preview .btn') && (location.hash = '#/lesson/kafka')")
+    enter()
     page.wait_for_selector(".player")
     expect(page.evaluate("scrollY") == 0, "a lesson opens at its top")
     page.click(".back-btn")
-    page.wait_for_selector(".grps")
+    page.wait_for_selector(".ls")
     expect(page.evaluate("location.hash") == "#/learn/streaming" and abs(page.evaluate("scrollY") - top) < 3, "Back returns to the part and to where you were")
-    page.evaluate("document.querySelector('.ls-link[href=\"#/lesson/kafka\"]').click()")
+    enter()
     page.wait_for_selector(".player")
     page.go_back()
-    page.wait_for_selector(".grps")
+    page.wait_for_selector(".ls")
     expect(abs(page.evaluate("scrollY") - top) < 3, "so does the browser's own Back button")
     page.click('.topnav a[href="#/practice"]')
     page.wait_for_selector(".pr-lab")
     page.click('.topnav a[href="#/"]')
-    page.wait_for_selector(".grps")
+    page.wait_for_selector(".ls")
     expect(page.evaluate("scrollY") == 0, "the menu opens a page at its top")
-    page.set_viewport_size(size)
     page.goto("about:blank")
     go(page, "lesson/kafka", ".player")
     page.click(".back-btn")
-    page.wait_for_selector('.ls-link[href="#/lesson/kafka"]')
-    expect(page.locator('.side a.on[href="#/learn/streaming"]').count() == 1, "from a direct link, Back shows the lesson's part")
-    go(page, "tools", ".tl-tool")
-    expect(page.locator(".tl-tool > svg[aria-hidden]").count() == page.locator(".tl-tool").count(), "every tool has its logo")
-    page.fill("#toolQ", "debez")
-    expect(page.locator(".tl-tool:visible").count() == 1 and page.locator(".tl-job:visible").count() == 1, "typing narrows the tools down")
-    page.click(".tl-tool:visible")
-    expect(page.inner_text("#toolAt h2") == "Debezium" and page.locator('.tl-tool[aria-pressed="true"]').count() == 1, "a tool shows its lessons next to it")
-    page.click('#toolAt [data-fav="cdc"]')
-    expect(page.locator('#toolAt [data-fav="cdc"][aria-pressed="true"]').count() == 1, "and they can be starred there")
-    page.click('#toolAt [data-fav="cdc"]')
-    page.click("#toolAt .ls-link")
+    page.wait_for_selector(".ls")
+    expect(side_at(page) == "streaming" and page.evaluate("scrollY") > 300, "from a direct link, Back shows the lesson's part")
+
+
+def squares(page, expect):
+    """A square shows its lesson beside it when you point at it, opens in place when you press it, and can be starred."""
+    go(page, "", ".ls")
+    page.evaluate("window.scrollTo(0, 0)")
+    first = page.evaluate("DE_LESSONS[0].id")
+    expect("Your next lesson" in page.inner_text("#preview") and page.locator(f'#preview a[href="#/lesson/{first}"]').count() == 1, "the preview starts with your next lesson")
+    page.hover('.ls[data-id="oltp-olap"] b')
+    page.wait_for_selector('#preview a[href="#/lesson/oltp-olap"]')
+    page.wait_for_function("document.querySelector('#preview img').naturalWidth === 640")
+    expect(page.evaluate("DE_LESSONS.find(l => l.id === 'oltp-olap').ask") in page.inner_text("#preview"), "pointing at a square shows its picture and its question")
+    page.focus('.ls[data-id="row-vs-column"] .ls-link')
+    expect(page.locator('#preview a[href="#/lesson/row-vs-column"]').count() == 1, "so does reaching it with the keyboard")
+    for lid in page.evaluate("DE_LESSONS.map(l => l.id)")[::5]:
+        square = page.locator(f'.ls[data-id="{lid}"] .ls-link')
+        square.scroll_into_view_if_needed()
+        square.press("Enter")
+        r = page.evaluate("""id => { const li = document.querySelector(`.ls[data-id="${id}"]`), o = document.getElementById('lsOpen'), a = li.getBoundingClientRect(), b = o && o.getBoundingClientRect();
+          return o && { n: document.querySelectorAll('.ls-open').length, under: b.top - a.bottom, seen: a.top >= 50 && (b.bottom <= innerHeight || a.top < 90), at: [a.top, a.bottom, b.bottom, innerHeight], open: li.querySelector('a').getAttribute('aria-expanded'), ways: [...o.querySelectorAll('.rev-actions a')].map(x => x.getAttribute('href')).join() }; }""", lid)
+        expect(bool(r) and r["n"] == 1 and 0 < r["under"] < 60 and r["seen"] and r["open"] == "true" and r["ways"] == ",".join(f"#/lesson/{lid}{x}" for x in ("", "/deep", "/quiz", "/interview")), f"{lid}: opens under its own row, in sight, with every way in: {r}")
+    page.keyboard.press("Escape")
+    expect(page.locator(".ls-open").count() == 0 and page.evaluate("document.activeElement.matches('.ls-link')"), "Escape closes it and stays on the square")
+    page.click('.ls[data-id="kafka"] b')
+    expect(page.locator(".lo-do a").count() > 0 and page.locator(".lo-steps li").count() == page.evaluate("DE_LESSONS.find(l => l.id === 'kafka').steps.length"), "it lists the steps and the exercises")
+    page.click(".lo-steps li:nth-child(3) a")
     page.wait_for_selector(".player")
-    expect(page.evaluate("location.hash") == "#/lesson/cdc", "a lesson can be found by its tool")
+    expect(page.locator('.tl-step[data-i="2"][aria-current]').count() == 1, "a step in the list opens the lesson there")
     page.go_back()
-    page.wait_for_selector("#toolAt h2")
-    expect(page.inner_text("#toolAt h2") == "Debezium", "and Back returns to that tool")
+    page.wait_for_selector(".ls")
+    page.click('.ls[data-id="cdc"] .fav-btn')
+    expect(page.locator('.ls[data-id="cdc"] .fav-btn[aria-pressed="true"]').count() == 1 and page.inner_text('.side a[href="#/favorites"] small') == "1" and not page.locator(".ls-open").count(), "the star keeps a lesson and opens nothing")
+    page.click('.side a[href="#/favorites"]')
+    page.wait_for_function("document.querySelectorAll('.ls').length === 1")
+    page.click(".ls .fav-btn")
+    page.wait_for_selector('.learn-body a.btn[href="#/"]')
+    expect(page.locator(".ls").count() == 0, "and Favorites lets it go again")
+
+
+def tools(page, expect):
+    """A tool lights up its lessons, wherever they are; pointing at a logo names it."""
+    go(page, "", ".ls")
+    page.evaluate("window.scrollTo(0, 0)")
+    page.hover('.ls[data-id="de-lifecycle"] .ls-tool >> nth=1')
+    name = page.evaluate("""() => { const e = document.querySelectorAll('.ls[data-id="de-lifecycle"] .ls-tool')[1], s = getComputedStyle(e, '::after'); return [s.display, s.content]; }""")
+    expect(name[0] == "block" and "Airbyte" in name[1], f"pointing at a logo names the tool: {name}")
+    empty = page.evaluate("[...document.querySelectorAll('.tl-logo use')].filter(u => !document.querySelector(u.getAttribute('href'))?.children.length).length")
+    expect(empty == 0 and page.locator(".tl-list .tl-tool").count() == page.evaluate("new Set(DE_LESSONS.flatMap(l => l.tools)).size"), f"every tool is there with its logo, {empty} without")
+    page.click('.tl-row [data-tool="Kafka"]')
+    want = page.evaluate("DE_LESSONS.filter(l => l.tools.includes('Kafka')).map(l => l.id).sort()")
+    lit = lambda: page.evaluate("[...document.querySelectorAll('.ls:not(.is-dark)')].map(e => e.dataset.id).sort()")
+    expect(lit() == want and f"{len(want)} lessons" in page.inner_text("#toolOn"), "a tool lights up its lessons and says how many")
+    expect(page.evaluate("[...document.querySelectorAll('.side small.lit')].reduce((n, e) => n + +e.textContent, 0)") == len(want), "the list at the side counts them in each part")
+    page.click('.side a[href="#/learn/streaming"]')
+    expect(lit() == want and side_at(page) == "streaming", "going to a part keeps the tool lit")
+    page.evaluate("location.hash = '#/lesson/kafka'")
+    page.wait_for_selector(".player")
+    page.go_back()
+    page.wait_for_selector("#toolOff")
+    expect(lit() == want, "and Back from a lesson returns to that tool")
+    page.click("#toolOff")
+    expect(len(lit()) == page.evaluate("DE_LESSONS.length") and page.evaluate("location.hash") == "#/", "one press shows all lessons again")
+    page.click('.side a[href="#/tools"]')
+    page.wait_for_selector("#toolQ")
+    page.fill("#toolQ", "debez")
+    expect(page.locator(".tl-list .tl-tool:visible").count() == 1 and page.locator(".tl-job:visible").count() == 1, "typing narrows the tools down")
+    page.press("#toolQ", "Enter")
+    expect(page.evaluate("location.hash") == "#/tools/Debezium" and "cdc" in lit(), "Enter lights up the one that is left")
+    go(page, "tools", "#toolQ")
     page.fill("#toolQ", "zzz")
     expect(page.is_visible("#toolNone"), "a name nobody uses says so")
 
@@ -197,7 +263,7 @@ def no_dead_ends(page, expect):
 def unread(page, expect):
     """A lesson whose words are not recorded yet says so, and plays with captions from one button."""
     page.goto("about:blank")
-    go(page, "", ".grps")
+    go(page, "", ".ls")
     page.evaluate("() => { DE_BOARD_WORDS.cdc.est = 1; location.hash = '#/lesson/cdc'; }")   # as if it was not recorded yet
     page.wait_for_selector(".player")
     expect("voice" not in page.get_attribute("#playBtn", "aria-label") and not page.locator("#volBar").count(), "no button promises a voice that is not there")
@@ -273,14 +339,30 @@ def map_reasons(page, expect):
     page.mouse.move(*spot)
     page.mouse.click(*spot)
     page.wait_for_selector(".cp-why:visible")
-    expect("when" in page.inner_text(".cp-ask:visible").lower() or page.inner_text(".cp-ask:visible").endswith("?"), "pressing a line asks and answers why it is there")
+    asked = page.inner_text(".cp-ask:visible")
+    page.click(".cp-close")
+    expect(page.evaluate("getComputedStyle(document.querySelector('.cmap-panel')).pointerEvents") == "none", "a closed panel lets presses through while it slides away")
+    # a direct link opens its idea after the map has flown in, but never over something you opened first
+    go(page, "favorites", ".side")
+    go(page, "map/covering", ".cmap-canvas")
+    page.evaluate("DEMap.advance(4000)")
+    page.evaluate("document.querySelector('[data-mode=problems]').click()")
+    page.locator(".dr-card").first.click()
+    page.wait_for_selector(".cp-head h2")
+    mine = page.inner_text(".cp-head h2")
+    page.wait_for_timeout(2000)
+    expect(page.inner_text(".cp-head h2") == mine, "what you opened stays open")
+    page.goto("about:blank")
+    go(page, "map/covering", ".cp-row")
+    expect(page.inner_text(".cp-head h2") == "Covering index", "a direct link opens its idea")
+    expect("when" in asked.lower() or asked.strip().endswith("?"), "pressing a line asks and answers why it is there")
 
 
 def phone(browser, expect, failures):
     page = browser.new_page(viewport={"width": 360, "height": 780}, reduced_motion="reduce")
     page.add_init_script("window.DE_CALM = true")
     page.on("pageerror", lambda e: failures.append(f"page error: {e}"))
-    for route, wait in (("", ".grps"), ("learn/history", ".grps"), ("favorites", ".side"), ("lesson/star-schema", ".player"), ("practice", ".pr-next"), ("tools", ".tl-tool"), ("practice/sql/fan-out", ".backbar"), ("practice/mix", ".back-btn"), ("review", ".review"), ("cheatsheet", ".cheat-card")):
+    for route, wait in (("", ".ls"), ("learn/history", ".ls"), ("favorites", ".side"), ("lesson/star-schema", ".player"), ("practice", ".pr-next"), ("tools", "#toolQ"), ("practice/sql/fan-out", ".backbar"), ("practice/mix", ".back-btn"), ("review", ".review"), ("cheatsheet", ".cheat-card")):
         go(page, route, wait)
         expect(page.evaluate("document.documentElement.scrollWidth") <= 360, f"phone: #/{route} fits the screen")
         names = page.evaluate("[...document.querySelectorAll('.topnav .nav-t')].filter(e => e.getBoundingClientRect().width > 12 && e.scrollWidth <= e.closest('a').clientWidth).length")
@@ -289,7 +371,7 @@ def phone(browser, expect, failures):
     page.click('[data-a="start"]')
     expect(page.evaluate("document.documentElement.scrollWidth") <= 360, "phone: the interview's top row fits the screen")
     # fingers: what you press is big enough, and no words are too small to read
-    for route, wait in (("", ".grps"), ("lesson/star-schema", ".vbar"), ("lesson/star-schema/deep", ".deep"), ("practice/sql/fan-out", ".backbar"), ("review", ".rev-modes"), ("favorites", ".side"), ("cheatsheet", ".cheat-card"), ("map", ".cmap-bar")):
+    for route, wait in (("", ".ls"), ("lesson/star-schema", ".vbar"), ("lesson/star-schema/deep", ".deep"), ("practice/sql/fan-out", ".backbar"), ("review", ".rev-modes"), ("favorites", ".side"), ("cheatsheet", ".cheat-card"), ("map", ".cmap-bar")):
         go(page, route, wait)
         small = page.evaluate("""() => [...document.querySelectorAll('button, a.btn, .topnav a, .icon-btn, .rev-modes a, summary, .brand')].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).visibility !== 'hidden' && (r.height < 43.5 || r.width < 43.5); }).map(e => e.className || e.textContent.trim().slice(0, 20))""")
         expect(not small, f"phone: every button on #/{route} is 44 px: {small[:4]}")
@@ -308,10 +390,20 @@ def phone(browser, expect, failures):
         page.evaluate("document.fonts.ready")
         rows = page.evaluate("new Set([...document.querySelectorAll('.vbar > .vb')].filter(e => e.offsetWidth).map(e => Math.round(e.getBoundingClientRect().top))).size")
         expect(rows == 1, f"phone: the controls of a lesson are in one row at {w} x {h}, not {rows}")
+    # a square opens in place, with its picture, and the names of the tools do not make the page wider
+    page.set_viewport_size({"width": 360, "height": 740})
+    go(page, "", ".ls")
+    page.click('.ls[data-id="kafka"] b')
+    page.wait_for_selector(".ls-open")
+    expect(page.is_visible(".lo-pic img") and page.evaluate("document.documentElement.scrollWidth") <= 360, "phone: a square opens in place and fits the screen")
+    page.click(".side-btn")
+    page.click('.side a[href="#/learn/storage"]')
+    page.wait_for_function("document.querySelector('.side a.on').dataset.side === 'storage'")
+    expect(not page.is_visible(".side-list") and "Storage" in page.inner_text(".side-btn"), "phone: the list folds after a choice and names the part")
     # a phone on its side: one row at the top, and it scrolls away
     for w, h in ((640, 360), (844, 390)):
         page.set_viewport_size({"width": w, "height": h})
-        for route, wait in (("", ".grps"), ("map", ".cmap-bar"), ("review", ".rev-modes")):
+        for route, wait in (("", ".ls"), ("map", ".cmap-bar"), ("review", ".rev-modes")):
             go(page, route, wait)
             top = page.evaluate("[document.querySelector('.top').offsetHeight, getComputedStyle(document.querySelector('.top')).position, document.documentElement.scrollWidth - innerWidth]")
             expect(top[0] < 76 and top[1] == "static" and top[2] <= 0, f"phone on its side ({w}): #/{route} has one row at the top, {top}")
@@ -341,7 +433,7 @@ def slow_start(browser, expect):
     held = []
     page.route("**/audio/boards.js", lambda r: held.append(r))
     page.goto(f"{BASE}/#/", wait_until="commit")
-    page.wait_for_selector(".grps")
+    page.wait_for_selector(".ls")
     expect(page.evaluate("!window.DE_BOARD_WORDS"), "the first page shows before the drawings are here")
     page.evaluate("location.hash = '#/lesson/kafka'")
     page.wait_for_selector("#tabBody .boot")
@@ -385,7 +477,7 @@ def main():
             page.evaluate("localStorage.setItem('dea.labsOpen', 'true')")   # the list of labs unfolded
             page.reload()
             page.wait_for_selector(".pr-lab")
-            for part in (ways_back, scrolling, unfinished, search, no_dead_ends, map_reasons, two_fingers, unread, watching):
+            for part in (ways_back, scrolling, squares, tools, unfinished, search, no_dead_ends, map_reasons, two_fingers, unread, watching):
                 part(page, expect)
             phone(browser, expect, failures)
             slow_start(browser, expect)

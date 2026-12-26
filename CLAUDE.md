@@ -27,6 +27,7 @@ Set up once (Python 3.10+): `python -m pip install -r tools/ci/requirements.txt`
 | Lint | `python tools/ci/rules.py` | Binaries, audio, file sizes, emoji, JSON, every script loaded, a tidy main folder. Seconds. Narration lint is inside `check.py`; CI also runs `node --check` on every JS file and `actionlint` on workflows |
 | Typecheck | none | Plain browser JavaScript, no TypeScript |
 | Accessibility | `python tools/ci/audit.py` | Every page and step, desktop and phone, light and dark. About 8 minutes, or half with `--width desktop` and `--width phone` side by side, each on its own `DATAORBIT_TEST_PORT`. Run for visual changes |
+| Learn page pictures | `python tools/ci/pictures.py --lessons <id>` | After a change to a lesson's board |
 | Screenshots | `python tools/ci/screenshots.py --lessons <id>` | Look at changed steps; the audit misses some overlaps |
 | Container | `docker build -f deploy/Dockerfile -t dataorbit .` | |
 
@@ -41,7 +42,7 @@ Before every commit: `rules.py` and `check.py`; for visual changes also `audit.p
 | `js/app/` | The app: `app.js` (pages, player, quiz, review), `board.js` (plays the lessons), daily plan and Progress page (`coach.js`, `progress.js`), search (`find.js`), `fsrs.js`, `motion.js`, icons |
 | `js/map/` | The concept map |
 | `js/labs/` | Practice labs, one prefix each: `sql-*`, `pipe-*`, `model-*`, `store-*`, `mix-*`, `mock-*`, `link-lab.js`, and `practice-index.js` |
-| `js/lessons/` | Course content: `<module>.js` data, `outline.js` the Learn page (groups, questions, tools); `story/` the words, `board/` the pictures, `extras/` "Try it" and sources, `interview/` interview content |
+| `js/lessons/` | Course content: `<module>.js` data, `outline.js` the Learn page (groups, questions, tools); `story/` the words, `board/` the pictures, `pictures/` a still of each lesson, `extras/` "Try it" and sources, `interview/` interview content |
 | `js/vendor/` | Third-party libraries. Do not edit |
 | `audio/` | `boards.js` (when each word is spoken) and `captions-ar.js`; recordings (`audio/en/`) are not in git |
 | `tools/` | Browser QA tools: `validate.js`, `audit.js`, `lint-narration.html` |
