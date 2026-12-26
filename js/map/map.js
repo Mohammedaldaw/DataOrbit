@@ -765,25 +765,42 @@
   }
   function wirePointer() {
     const cv = S.cv;
-    let down = null;
+    let down = null, pinch = null;
+    const fingers = new Map();   // pointer id -> where it is
     const pos = ev => { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
     cv.addEventListener('pointerdown', ev => {
       if (ev.button !== 0) return;
       cv.setPointerCapture(ev.pointerId);
       const [sx, sy] = pos(ev), n = hit(sx, sy);
+      fingers.set(ev.pointerId, [sx, sy]);
+      if (fingers.size === 2) {   // a second finger: what the first one started is off, and the two of them zoom
+        const [a, b] = [...fingers.values()];
+        if (window.gsap) window.gsap.killTweensOf(S.tgt);
+        if (S.dragNode) S.dragNode.vx = S.dragNode.vy = 0;
+        down = null; S.dragNode = S.linkDrag = S.hover = null; cv.classList.remove('grabbing');
+        pinch = { d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])), k: S.tgt.k, at: toWorld((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, S.tgt) };
+        return;
+      }
+      if (fingers.size > 2) return;
       down = { sx, sy, n, moved: false, cam: { x: S.tgt.x, y: S.tgt.y } };
       if (window.gsap) window.gsap.killTweensOf(S.tgt);
       if (S.ch && n && !S.ch.checked) { S.linkDrag = { from: n, w: toWorld(sx, sy) }; hidePicker(); }
     });
     cv.addEventListener('pointermove', ev => {
       const [sx, sy] = pos(ev);
+      if (fingers.has(ev.pointerId)) fingers.set(ev.pointerId, [sx, sy]);
+      if (pinch) {   // the spot between the fingers stays between them
+        const [a, b] = [...fingers.values()], k = clamp(pinch.k * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, 0.1, 3);
+        S.tgt.k = k; S.tgt.x = pinch.at[0] - ((a[0] + b[0]) / 2 - S.W / 2) / k; S.tgt.y = pinch.at[1] - ((a[1] + b[1]) / 2 - S.H / 2) / k;
+        return;
+      }
       if (down) {
         if (Math.hypot(sx - down.sx, sy - down.sy) > 4) down.moved = true;
         if (S.linkDrag) { S.linkDrag.w = toWorld(sx, sy); const m = hit(sx, sy); S.hover = m && m !== S.linkDrag.from ? m : null; return; }
         if (down.n && down.moved && !S.path) {   // drag a node; its neighbours follow on their springs
           S.dragNode = down.n; const [wx, wy] = toWorld(sx, sy); down.n.x = wx; down.n.y = wy; return;
         }
-        if (!down.n && down.moved) { S.tgt.x = down.cam.x - (sx - down.sx) / S.cam.k; S.tgt.y = down.cam.y - (sy - down.sy) / S.cam.k; cv.classList.add('grabbing'); }
+        if (!down.n && down.moved) { S.tgt.x = down.cam.x - (sx - down.sx) / S.tgt.k; S.tgt.y = down.cam.y - (sy - down.sy) / S.tgt.k; cv.classList.add('grabbing'); }
         return;
       }
       const n = hit(sx, sy);
@@ -792,8 +809,17 @@
       if (!S.ch) S.hoverLink = line || (n ? null : S.openLink);
       cv.style.cursor = n || line ? 'pointer' : '';
     });
+    // a finger leaves: with one left, that one goes on moving the map
+    const lift = ev => {
+      fingers.delete(ev.pointerId);
+      if (!pinch) return;
+      if (fingers.size >= 2) return;
+      pinch = null;
+      const [f] = fingers.values(); if (f) down = { sx: f[0], sy: f[1], n: null, moved: true, cam: { x: S.tgt.x, y: S.tgt.y } };
+    };
     const end = ev => {
-      if (!down) return;
+      const zoomed = pinch; lift(ev);
+      if (!down || zoomed) return;
       const [sx, sy] = pos(ev);
       cv.classList.remove('grabbing');
       if (S.linkDrag) {
@@ -812,7 +838,7 @@
       down = null;
     };
     cv.addEventListener('pointerup', end);
-    cv.addEventListener('pointercancel', () => { down = null; S.linkDrag = null; S.dragNode = null; });
+    cv.addEventListener('pointercancel', ev => { down = null; lift(ev); S.linkDrag = null; S.dragNode = null; });
     cv.addEventListener('pointerleave', () => { if (!down) { S.hover = null; S.hoverLink = S.openLink; } });
     cv.addEventListener('dblclick', ev => { const [sx, sy] = pos(ev), n = hit(sx, sy); if (n && !S.ch) { const h = lessonHref(n); if (h) location.hash = h; } });
     cv.addEventListener('wheel', ev => {
@@ -844,7 +870,7 @@
           ${[['explore', 'Explore'], ['problems', 'Problems'], ['paths', 'Paths'], ['challenge', 'Challenge']].map(([m, l]) => `<button role="tab" data-mode="${m}" aria-selected="false">${l}</button>`).join('')}
           <i class="cmap-modes-ink" aria-hidden="true"></i>
         </div>
-        <div class="cmap-search"><input type="search" placeholder="Find a concept" aria-label="Find a concept" autocomplete="off"><div class="cmap-results" hidden></div></div>
+        <div class="cmap-search"><input type="search" placeholder="Find" aria-label="Find a concept" autocomplete="off"><div class="cmap-results" hidden></div></div>
         <button class="cmap-toggle" data-act="know" aria-pressed="false" title="Colour nodes by how well you remember them"><span class="sw" aria-hidden="true"></span>What I know</button>
         <button class="cmap-icon" data-act="fit" title="Show everything" aria-label="Show everything"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <button class="cmap-icon" data-act="focus" title="Focus mode for recording (F)" aria-label="Focus mode"><svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M3 8V5a2 2 0 0 1 2-2h3M16 3h3a2 2 0 0 1 2 2v3M21 16v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/></svg></button>
@@ -857,7 +883,7 @@
       </div>
       <div class="cmap-caption" hidden></div>
       <div class="cmap-picker glass" hidden></div>
-      <div class="cmap-hint">Drag to move around · scroll to zoom · click any concept or line</div>
+      <div class="cmap-hint">${matchMedia('(pointer: coarse)').matches ? 'Drag to move around · two fingers to zoom · tap any concept or line' : 'Drag to move around · scroll to zoom · click any concept or line'}</div>
       <button class="cmap-exitfocus" hidden>Exit focus (F)</button>`;
     S.cv = $('.cmap-canvas'); S.ctx = S.cv.getContext('2d');
     S.root.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));

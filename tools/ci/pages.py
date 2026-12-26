@@ -288,6 +288,79 @@ def phone(browser, expect, failures):
     go(page, "practice/mock/modeling", '[data-a="start"]')
     page.click('[data-a="start"]')
     expect(page.evaluate("document.documentElement.scrollWidth") <= 360, "phone: the interview's top row fits the screen")
+    # fingers: what you press is big enough, and no words are too small to read
+    for route, wait in (("", ".grps"), ("lesson/star-schema", ".vbar"), ("lesson/star-schema/deep", ".deep"), ("practice/sql/fan-out", ".backbar"), ("review", ".rev-modes"), ("favorites", ".side"), ("cheatsheet", ".cheat-card"), ("map", ".cmap-bar")):
+        go(page, route, wait)
+        small = page.evaluate("""() => [...document.querySelectorAll('button, a.btn, .topnav a, .icon-btn, .rev-modes a, summary, .brand')].filter(e => { const r = e.getBoundingClientRect(); return r.width && getComputedStyle(e).visibility !== 'hidden' && (r.height < 43.5 || r.width < 43.5); }).map(e => e.className || e.textContent.trim().slice(0, 20))""")
+        expect(not small, f"phone: every button on #/{route} is 44 px: {small[:4]}")
+        tiny = page.evaluate("""() => [...document.querySelectorAll('body *')].filter(e => e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 12 && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())).map(e => e.className || e.tagName)""")
+        expect(not tiny, f"phone: no words under 12 px on #/{route}: {tiny[:4]}")
+    # the row above an exercise: the longest name of a lab with all its buttons
+    for w in (320, 360, 375, 390, 412):
+        page.set_viewport_size({"width": w, "height": 740})
+        for route in ("practice/model/customer-moved", "practice/pipeline/dinner-rush", "practice/sql/fan-out", "practice/mock/databases"):
+            go(page, route, ".backbar")
+            wide = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+            expect(wide <= 0, f"phone: #/{route} fits a screen of {w} px, it is {wide} px too wide")
+    for w, h in ((320, 568), (360, 640), (360, 740), (375, 667), (412, 915)):
+        page.set_viewport_size({"width": w, "height": h})
+        go(page, "lesson/star-schema", ".vbar")
+        page.evaluate("document.fonts.ready")
+        rows = page.evaluate("new Set([...document.querySelectorAll('.vbar > .vb')].filter(e => e.offsetWidth).map(e => Math.round(e.getBoundingClientRect().top))).size")
+        expect(rows == 1, f"phone: the controls of a lesson are in one row at {w} x {h}, not {rows}")
+    # a phone on its side: one row at the top, and it scrolls away
+    for w, h in ((640, 360), (844, 390)):
+        page.set_viewport_size({"width": w, "height": h})
+        for route, wait in (("", ".grps"), ("map", ".cmap-bar"), ("review", ".rev-modes")):
+            go(page, route, wait)
+            top = page.evaluate("[document.querySelector('.top').offsetHeight, getComputedStyle(document.querySelector('.top')).position, document.documentElement.scrollWidth - innerWidth]")
+            expect(top[0] < 76 and top[1] == "static" and top[2] <= 0, f"phone on its side ({w}): #/{route} has one row at the top, {top}")
+    page.close()
+
+
+def two_fingers(page, expect):
+    """On the map, two fingers zoom around the spot between them, and the finger that stays goes on moving the map."""
+    go(page, "map", ".cmap-canvas")
+    page.evaluate("DEMap.advance(4000)")
+    r = page.evaluate("""() => { const c = document.querySelector('.cmap-canvas'), S = DEMap.state(), b = c.getBoundingClientRect(); c.setPointerCapture = () => {};
+      const e = (t, id, x, y) => c.dispatchEvent(new PointerEvent(t, { pointerId: id, clientX: b.left + x, clientY: b.top + y, button: 0, pointerType: 'touch' }));
+      const mid = () => [(400 - S.W / 2) / S.tgt.k + S.tgt.x, (300 - S.H / 2) / S.tgt.k + S.tgt.y], k = S.tgt.k;
+      e('pointerdown', 1, 350, 300); e('pointerdown', 2, 450, 300); const was = mid();
+      e('pointermove', 1, 300, 300); e('pointermove', 2, 500, 300);
+      const now = mid(), z = S.tgt.k / k; e('pointerup', 2, 500, 300);
+      const x = S.tgt.x; e('pointermove', 1, 340, 300); const moved = (x - S.tgt.x) * S.tgt.k; e('pointerup', 1, 340, 300);
+      const end = S.tgt.x; e('pointermove', 1, 600, 300);
+      return { z, off: Math.hypot(now[0] - was[0], now[1] - was[1]), moved, still: end === S.tgt.x, open: S.root.classList.contains('panel-open') }; }""")
+    expect(abs(r["z"] - 2) < 0.05 and r["off"] < 1, f"two fingers zoom the map around the spot between them: {r}")
+    expect(20 < r["moved"] < 60 and r["still"] and not r["open"], f"the finger that stays goes on moving the map, and opens nothing: {r}")
+
+
+def slow_start(browser, expect):
+    """The first page does not wait for the drawings and the map, and a part that does not arrive says so."""
+    page = browser.new_page(viewport={"width": 1000, "height": 700})
+    held = []
+    page.route("**/audio/boards.js", lambda r: held.append(r))
+    page.goto(f"{BASE}/#/", wait_until="commit")
+    page.wait_for_selector(".grps")
+    expect(page.evaluate("!window.DE_BOARD_WORDS"), "the first page shows before the drawings are here")
+    page.evaluate("location.hash = '#/lesson/kafka'")
+    page.wait_for_selector("#tabBody .boot")
+    page.evaluate("location.hash = '#/lesson/kafka/quiz'")
+    page.wait_for_selector(".q-opts")
+    page.evaluate("location.hash = '#/lesson/indexes'")
+    page.wait_for_selector("#tabBody .boot")
+    held[0].continue_()
+    page.wait_for_selector(".vbar")
+    expect("indexes" in page.inner_text("h1"), "a lesson that waited opens by itself, and only the one you are on")
+    page.unroute("**/audio/boards.js")
+    page.route("**/audio/boards.js", lambda r: r.abort())
+    page.goto("about:blank")
+    page.goto(f"{BASE}/#/lesson/kafka")
+    page.wait_for_selector(".boot-off button")
+    page.unroute("**/audio/boards.js")
+    page.click(".boot-off button")
+    page.wait_for_selector(".vbar")
+    expect(True, "Try again brings the lesson")
     page.close()
 
 
@@ -312,9 +385,10 @@ def main():
             page.evaluate("localStorage.setItem('dea.labsOpen', 'true')")   # the list of labs unfolded
             page.reload()
             page.wait_for_selector(".pr-lab")
-            for part in (ways_back, scrolling, unfinished, search, no_dead_ends, map_reasons, unread, watching):
+            for part in (ways_back, scrolling, unfinished, search, no_dead_ends, map_reasons, two_fingers, unread, watching):
                 part(page, expect)
             phone(browser, expect, failures)
+            slow_start(browser, expect)
             browser.close()
     finally:
         server.shutdown()

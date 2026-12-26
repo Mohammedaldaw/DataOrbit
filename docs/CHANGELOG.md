@@ -44,6 +44,9 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 - Claude Code setup: shared settings, path-scoped rules, and the `/repo-architect` skill for keeping the folder layout clean.
 
 ### Changed
+- Two fingers zoom the map on a phone.
+- The first page shows sooner on a slow connection; lesson drawings and the map follow in the background.
+- Bigger buttons on phones and tablets, no words under 12 px, and one row at the top when the phone is on its side.
 - Simpler folders: the app, the map, the labs and the lessons each have their own, and the main folder holds only what must be there. The old lesson player, its 3D scenes and old voice files are gone.
 - Lesson names say what you will understand, with the technical name next to them.
 - Learn keeps every part in a list at the side and shows the chosen one next to it, so nothing hides below a long page. Each lesson stands with the question it answers. Lessons follow each other in an order that builds up.

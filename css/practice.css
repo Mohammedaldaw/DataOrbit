@@ -97,7 +97,7 @@
 .sq-t tr.g { --g: var(--t-src); } .sq-t tr.g1 { --g: var(--t-store); } .sq-t tr.g2 { --g: var(--t-serve); } .sq-t tr.g3 { --g: var(--t-stream); } .sq-t tr.g4 { --g: var(--t-proc); } .sq-t tr.g5 { --g: var(--t-user); }
 .sq-t tr.g td { background: color-mix(in srgb, var(--g) 9%, transparent); } .sq-t tr.g td:first-child { box-shadow: inset 4px 0 0 var(--g); }
 .sq-t tr.g td.new { background: color-mix(in srgb, var(--g) 20%, transparent); }
-.pill { display: inline-block; padding: 1px 8px; border: 1px solid; border-radius: 99px; font: 600 11px/1.5 var(--sans); }
+.pill { display: inline-block; padding: 1px 8px; border: 1px solid; border-radius: 99px; font: 600 12px/1.5 var(--sans); }
 .pill.ok { color: var(--c-ok); } .pill.no { color: var(--ink-3); } .pill.un { color: var(--c-warn); }
 .sq-more { margin: 8px 2px; color: var(--ink-3); font-size: 13px; }
 .sq-trap { border-left: 4px solid var(--c-warn); padding-left: 14px; margin-bottom: 14px; } .sq-trap p { margin: 0; }
@@ -108,11 +108,11 @@
 @media (max-width: 620px) { .sq-pair { grid-template-columns: minmax(0, 1fr); } .sq-right { padding: 14px 12px; } .sq-toggle { margin-left: 0; } .sq-key { display: none; } .pr-track li small { white-space: normal; text-align: right; } }
 @media (prefers-reduced-motion: reduce) { .sq-verdict, .sq-hints li { animation: none; } }
 
-/* ---------- phone header: every section keeps its name, under its icon ---------- */
-@media (max-width: 760px) {
+/* ---------- phone header: every section keeps its name, under its icon. A phone on its side has one row instead (css/v2.css) ---------- */
+@media (max-width: 760px) and (orientation: portrait), (max-width: 760px) and (min-height: 521px) {
   .top { flex-wrap: wrap; row-gap: 8px; }
   .topnav { order: 3; flex: 1 0 100%; display: grid; grid-auto-flow: column; grid-auto-columns: auto; gap: 0; }
-  .topnav a { position: relative; flex-direction: column; gap: 3px; min-height: 48px; padding: 6px 2px; justify-content: center; font-size: 11px; line-height: 1.2; }
+  .topnav a { position: relative; flex-direction: column; gap: 3px; min-height: 48px; padding: 6px 2px; justify-content: center; font-size: 12px; line-height: 1.2; }
   .topnav a svg { width: 18px; height: 18px; }
   .topnav .count { position: absolute; top: 2px; left: calc(50% + 6px); margin: 0; padding: 0 5px; line-height: 15px; }
   .search input { font-size: 16px; } .search kbd { display: none; }
@@ -270,3 +270,24 @@
 .pg-weak a { text-decoration: underline; text-underline-offset: 3px; } .pg-weak li > a { display: inline-block; padding: 3px 0; }
 .pg-text summary { cursor: pointer; padding: 5px 0; } .pg-text pre { max-height: 320px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .ln-ans { animation: none; } }
+
+/* ---------- fingers: everything you press on a phone or tablet is at least 44 px ---------- */
+@media (max-width: 760px), (pointer: coarse) {
+  .icon-btn, .fav-btn, .fav-btn.big, .ls .fav-btn, .bb-end .icon-btn, .cmap-icon { width: 44px; height: 44px; }
+  .ls .fav-btn { right: 4px; margin-top: -22px; }
+  .cmap-icon { padding: 0; justify-content: center; }
+  .btn, .bb-end .btn, .back-btn, .search, .vb { min-height: 44px; }
+  .brand, .rev-modes a, .cc-head, .map-link, .sources li a, .cmap-toggle, .cmap-modes button, .cmap-search input { min-height: 44px; }
+  .brand, .rev-modes a, .cc-head, .map-link, .sources li a, summary { align-items: center; } .rev-modes a, .map-link, .sources li a { display: inline-flex; }
+  .map-link { padding: 4px 14px; } .cmap-search input { font-size: 16px; }
+  .deep td, .deep th { min-width: 118px; } .deep :is(td, th):last-child:nth-child(n+3) { min-width: 240px; }   /* the table scrolls sideways: wide enough to read */
+  .topnav a { min-width: 44px; } .tl-steps .tl-step { min-height: 44px; }
+  .transcript summary, .sq-schema summary, .pg-text summary, .sq-lab summary { padding: 11px 0; }
+}
+@media (max-width: 385px) { .backbar .bb-at { display: none; } }   /* the row above an exercise: the buttons need the room more than "3 of 5" */
+@media (max-width: 350px) { .backbar { flex-wrap: wrap; } .top { padding-inline: 8px; } .topnav a { letter-spacing: -.03em; } }
+
+/* ---------- while the site or a part of it is loading ---------- */
+.boot { margin: 0; padding: 20vh 20px; text-align: center; color: var(--ink-3); font-size: 16px; animation: bootIn .3s .4s both; }   /* only when it takes a moment */
+@keyframes bootIn { from { opacity: 0; } }
+.boot-off { padding: 14vh 20px; text-align: center; font-size: 16px; } .boot-off p { margin: 0 0 14px; }
