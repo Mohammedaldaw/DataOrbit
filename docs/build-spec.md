@@ -32,6 +32,7 @@ Why this order: people learn better from a real problem, with the parts named fi
 | `js/lessons/outline.js` | Its group on the Learn page, the question it answers, its tools |
 | `js/lessons/story/<module>.js` | The words, one line per step: `DE_NARRATE({ '<id>': [{ en: '...' }, ...] })` |
 | `js/lessons/board/<module>.js` | The picture: `DE_BOARDS({ '<id>': { marks, notes, draw } })` |
+| `js/lessons/pictures/<id>.webp` | The still on the Learn page. Draw it with `python tools/ci/pictures.py --lessons <id>` |
 | `js/lessons/extras/<module>.js` | The "Try it" control and the sources: `DE_EXTRAS` |
 | `js/lessons/interview/<module>.js` | The 30-second answer, comparison tables, trick questions: `DE_INTERVIEW` |
 | `audio/boards.js` | When every word is spoken. Written by `tools/voice/record.py`, not by hand |

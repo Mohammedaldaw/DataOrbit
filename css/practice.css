@@ -274,7 +274,6 @@
 /* ---------- fingers: everything you press on a phone or tablet is at least 44 px ---------- */
 @media (max-width: 760px), (pointer: coarse) {
   .icon-btn, .fav-btn, .fav-btn.big, .ls .fav-btn, .bb-end .icon-btn, .cmap-icon { width: 44px; height: 44px; }
-  .ls .fav-btn { right: 4px; margin-top: -22px; }
   .cmap-icon { padding: 0; justify-content: center; }
   .btn, .bb-end .btn, .back-btn, .search, .vb { min-height: 44px; }
   .brand, .rev-modes a, .cc-head, .map-link, .sources li a, .cmap-toggle, .cmap-modes button, .cmap-search input { min-height: 44px; }

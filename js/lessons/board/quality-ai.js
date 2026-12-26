@@ -12,7 +12,7 @@ DE_BOARDS({
       [7, 'Too many alerts', ['If every small thing sends a message, people stop reading them. Keep stop-the-line checks few, and make the rest a warning.']]
     ],
     draw({ GREY, RED, GREEN, BLUE, ORANGE, TEAL, YELLOW, PURPLE, P, q, w, range, titles, spot, to, WIDE }) {
-      return { poster: q(2, 0) + 12, build(s) {
+      return { poster: q(2, 0) + 11.2, build(s) {
 const {add,show,hide,move,hot,cool,dim,undim,flip,link,fit,icon,box,label,frame,glow}=s, T=i=>q(i,0);
 titles(s,[['Twice','as much?',YELLOW],['Wrong is worse','than empty',RED],['Put a gate','in front',TEAL],['Stop before','the boss sees it',RED],['Three','bad rows',ORANGE],['Perfect rows,','but too few',PURPLE],['Agree at','the beginning',GREEN],['Find it before','your boss does',YELLOW]]);
 const A=(x,y,px,py)=>spot(0,x,y,px,py);frame('re',...A(0,0,80,-180),P(420,500),P(220,240),'sales today',GREEN,{f:P(29,32),hc:RED});box('n0',...A(30,70,120,-100),P(360,420),P(110,120),'$2,000,000',GREEN,{f:P(46,52),hc:RED});label('ye',...A(210,270,330,100),'yesterday: $1,000,000',GREY,{f:P(28,31)});icon('bo','person',...A(560,100,330,-310),'your boss',YELLOW,{w:P(110,96)});

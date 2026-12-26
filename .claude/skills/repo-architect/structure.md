@@ -11,11 +11,11 @@ The canonical layout. Anything outside it is either an entry point listed here o
 | `js/app/` | The app: `app.js` (router, player, quiz, review), `board.js` (plays the lessons), `fsrs.js` (spaced repetition), `find.js` (search), `coach.js` (today's list, weak spots, backup), `progress.js` (Progress page), `motion.js` (moving pictures or not), `icons.js`, `tool-icons.js` (logos) | No build step: plain browser scripts, no `import` |
 | `js/map/` | The concept map: `graph-data.js`, `graph-why.js`, `map-layout.js`, `map.js` | |
 | `js/labs/` | Practice labs, one prefix per lab: `sql-*`, `pipe-*`, `model-*`, `store-*`, `mix-*`, `mock-*`, `link-lab.js`; `practice-index.js` lists every exercise | A lab registers in `window.DE_LABS` |
-| `js/lessons/` | Lesson data, one file per module, and `outline.js`; the folders `story/` (words), `board/` (pictures), `extras/` ("Try it" and sources), `interview/` | The same module name in every folder |
+| `js/lessons/` | Lesson data, one file per module, and `outline.js`; the folders `story/` (words), `board/` (pictures), `pictures/` (one still of each lesson, drawn by a script), `extras/` ("Try it" and sources), `interview/` | The same module name in every folder |
 | `js/vendor/` | Third-party libraries, unmodified (`gsap.min.js`, `motion-canvas.min.js`) | Do not edit |
 | `audio/` | `boards.js` (when each word is spoken) and `captions-ar.js`; recordings in `audio/en/` are not in git | Recordings come from a release |
 | `tools/` | Browser QA tools: `validate.js`, `audit.js`, `lint-narration.html` | Loaded by CI and by hand in the console |
-| `tools/ci/` | Python CI scripts (`check.py`, `rules.py`, `audit.py`, `tricks.py`, `screenshots.py`, `sql.py`, `pipeline.py`, `model.py`, `storage.py`, `practice.py`, `pages.py`, `coach.py`, `captions.py`), `requirements.txt`, `audit-known.json` | Import `BASE`, `ROOT`, `start_server` from `check.py` |
+| `tools/ci/` | Python CI scripts (`check.py`, `rules.py`, `audit.py`, `tricks.py`, `screenshots.py`, `pictures.py`, `sql.py`, `pipeline.py`, `model.py`, `storage.py`, `practice.py`, `pages.py`, `coach.py`, `captions.py`), `requirements.txt`, `audit-known.json` | Import `BASE`, `ROOT`, `start_server` from `check.py` |
 | `tools/voice/` | Narration pipeline and audio distribution: `record.py` with `words.py` and `sound.py`, `get-audio.ps1`, `get_audio.py`, `publish-audio.ps1` | Regenerating audio only when the maintainer says "generate" |
 | `launcher/` | Windows tray launcher source, its build script and icon, and `serve.ps1`, a small server that needs no installs | Builds `DataOrbit.exe` (not in git) |
 | `deploy/` | `Dockerfile`, nginx settings and Kubernetes manifests | Build from the main folder: `docker build -f deploy/Dockerfile .` |
@@ -37,6 +37,7 @@ The canonical layout. Anything outside it is either an entry point listed here o
 | The logo of a tool | `js/app/tool-icons.js` | Tool name, as in `DE_TOOLS` |
 | Narration | `js/lessons/story/<module>.js`; `story/added.js` for lessons in later files (`foundations3.js`, `ai-foundations.js`, `interviews.js`, `history.js`) | Module id |
 | The picture of a lesson | `js/lessons/board/<module>.js`, next numbered file when it passes about 100 KB. New ones use `board/kit.js` | Module id |
+| The still of a lesson on the Learn page | `js/lessons/pictures/<lesson-id>.webp`, drawn by `python tools/ci/pictures.py --lessons <id>`, never by hand | Lesson id |
 | "Try it" controls and sources | `js/lessons/extras/<module>.js` | Module id |
 | Interview tables and trick questions | `js/lessons/interview/<module>.js` | Module id |
 | An app feature | `js/app/<feature>.js`, loaded from `index.html` before `app.js` needs it | Short lowercase noun |

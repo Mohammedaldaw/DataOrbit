@@ -5,6 +5,7 @@ All notable changes to DataOrbit. The format follows [Keep a Changelog](https://
 ## [Unreleased]
 
 ### Added
+- The Learn page shows every lesson as a square, all parts on one page, and the list at the side follows. Point at a square to preview the lesson, press it to open it in place, and pick a tool to light up its lessons. Pointing at a logo names the tool.
 - One set of controls inside the video, the same in the window and in full screen: back, play, next, volume, captions, speed, and a bar with a mark for every step.
 - Recorded voices for the ten newest lessons.
 - The story so far, a new part with four lessons: one delivery company from files on tape, through the first warehouses and the Hadoop years, to the lakehouse. What broke each time, and what people built next. It is also a path on the map.

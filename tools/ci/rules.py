@@ -10,6 +10,7 @@
   6. Every script is loaded: each file in js/ is in index.html, and every lesson file but the interview ones is in
      tools/lint-narration.html.
   7. The main folder stays tidy: only the files listed in ROOT_FILES.
+  8. Every lesson in js/lessons/outline.js has its picture (tools/ci/pictures.py draws them), and no picture is left over.
 Exits non-zero if anything fails.
 """
 import json
@@ -72,6 +73,11 @@ def main():
                 failures.append(f"{f}: not loaded in tools/lint-narration.html")
         if "/" not in f and f not in ROOT_FILES:
             failures.append(f"{f}: nothing new goes in the main folder; see .claude/skills/repo-architect/structure.md for its place")
+
+    lessons = set(re.findall(r"^    '?([a-z0-9-]+)'?: \['", (ROOT / "js/lessons/outline.js").read_text(encoding="utf-8"), re.M))
+    pictures = {pathlib.PurePosixPath(f).stem for f in files if f.startswith("js/lessons/pictures/")}
+    for lid in sorted(lessons ^ pictures):
+        failures.append(f"{lid}: " + ("no picture for the Learn page; run python tools/ci/pictures.py --lessons " + lid if lid in lessons else "a picture without a lesson in js/lessons/pictures/"))
 
     print(f"rules: {len(files)} tracked files checked")
     if failures:
