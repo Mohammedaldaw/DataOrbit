@@ -339,7 +339,23 @@ def map_reasons(page, expect):
     page.mouse.move(*spot)
     page.mouse.click(*spot)
     page.wait_for_selector(".cp-why:visible")
-    expect("when" in page.inner_text(".cp-ask:visible").lower() or page.inner_text(".cp-ask:visible").endswith("?"), "pressing a line asks and answers why it is there")
+    asked = page.inner_text(".cp-ask:visible")
+    page.click(".cp-close")
+    expect(page.evaluate("getComputedStyle(document.querySelector('.cmap-panel')).pointerEvents") == "none", "a closed panel lets presses through while it slides away")
+    # a direct link opens its idea after the map has flown in, but never over something you opened first
+    go(page, "favorites", ".side")
+    go(page, "map/covering", ".cmap-canvas")
+    page.evaluate("DEMap.advance(4000)")
+    page.evaluate("document.querySelector('[data-mode=problems]').click()")
+    page.locator(".dr-card").first.click()
+    page.wait_for_selector(".cp-head h2")
+    mine = page.inner_text(".cp-head h2")
+    page.wait_for_timeout(2000)
+    expect(page.inner_text(".cp-head h2") == mine, "what you opened stays open")
+    page.goto("about:blank")
+    go(page, "map/covering", ".cp-row")
+    expect(page.inner_text(".cp-head h2") == "Covering index", "a direct link opens its idea")
+    expect("when" in asked.lower() or asked.strip().endswith("?"), "pressing a line asks and answers why it is there")
 
 
 def phone(browser, expect, failures):

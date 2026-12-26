@@ -317,8 +317,8 @@ body.map-focus .cmap-caption:hover .cc-ctrl { opacity: 1; }
 .map-link:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-1px); }
 .cmap-root [hidden] { display: none !important; }
 .cmap-toggle { white-space: nowrap; }
-.cmap-drawer, .cmap-panel { visibility: hidden; transition: transform .6s var(--spring), opacity .4s var(--glide), visibility 0s .6s; }
-.drawer-open .cmap-drawer, .panel-open .cmap-panel { visibility: visible; transition: transform .6s var(--spring), opacity .4s var(--glide), visibility 0s; }
+.cmap-drawer, .cmap-panel { visibility: hidden; pointer-events: none; transition: transform .6s var(--spring), opacity .4s var(--glide), visibility 0s .6s; }
+.drawer-open .cmap-drawer, .panel-open .cmap-panel { visibility: visible; pointer-events: auto; transition: transform .6s var(--spring), opacity .4s var(--glide), visibility 0s; }
 .cmap-drawer.ch-active .sheet-body > h2, .cmap-drawer.ch-active .sheet-body > .dr-sub, .cmap-drawer.ch-active .sheet-body > .dr-list { display: none; }
 .cmap-drawer.ch-active .ch-box h3 { margin-top: 8px; font-size: 22px; }
 .lg-types button { white-space: nowrap; }
