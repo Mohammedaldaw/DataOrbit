@@ -24,6 +24,8 @@ Order matters: each group relies on the ones before it.
 8. **Concept map:** `js/map/graph-data.js` (concepts and typed links), `js/map/map-layout.js` (where every node sits and how every link is routed around the others), `js/map/map.js` (drawing and interaction).
 9. **`js/app/app.js`** last: router, lesson player, quiz, review, Interview tab, settings.
 
+**Later, not first.** The drawings of the lessons (`data-for="lesson"`) and the map (`data-for="map"`) are half of the download, and the first page needs neither. They are listed in `index.html` as `type="later"`, which browsers skip; `load()` in `app.js` fetches them right after the first page, in the same order. Code that needs them goes through `whenLoaded()`. A new file for either group gets the same two attributes.
+
 `tools/lint-narration.html` loads the same lesson files except `interview/*`, and prints the narration lint report. `tools/ci/rules.py` checks that both pages have every file.
 
 ## A lesson's life

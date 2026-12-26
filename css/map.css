@@ -6,7 +6,7 @@
   --glass: color-mix(in srgb, var(--panel) 82%, transparent);
   --spring: cubic-bezier(.22, 1.2, .36, 1);
   --glide: cubic-bezier(.65, 0, .35, 1);
-  position: relative; overflow: hidden; height: calc(100vh - 64px);
+  position: relative; overflow: hidden; height: calc(100vh - 64px); height: calc(100dvh - 64px);
   background:
     radial-gradient(1200px 700px at 30% 20%, color-mix(in srgb, var(--accent) 5%, transparent), transparent 70%),
     radial-gradient(900px 600px at 80% 90%, color-mix(in srgb, var(--m-foundations) 5%, transparent), transparent 70%),
@@ -74,7 +74,7 @@ body.map-focus .cmap-panel { opacity: 0; pointer-events: none; }
 }
 .cmap-results button:hover { background: var(--bg-2); }
 .cmap-results i { width: 8px; height: 8px; border-radius: 50%; background: var(--cc); flex: none; }
-.cmap-results small { margin-left: auto; color: var(--ink-3); font-size: 11px; }
+.cmap-results small { margin-left: auto; color: var(--ink-3); font-size: 12px; }
 .cmap-toggle, .cmap-icon {
   display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink-2);
   border-radius: 10px; padding: 7px 11px; font: 600 12.5px var(--sans); cursor: pointer; transition: all .25s var(--glide);
@@ -149,7 +149,7 @@ body.map-focus .cmap-panel { opacity: 0; pointer-events: none; }
 }
 .dr-stops li::before {
   content: counter(stop); width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--panel); color: var(--ink-3); font: 700 10.5px var(--sans);
+  background: var(--panel); color: var(--ink-3); font: 700 12px var(--sans);
 }
 @keyframes cm-rise { from { opacity: 0; transform: translateY(12px) scale(.98); } }
 
@@ -215,7 +215,7 @@ body.map-focus .cmap-panel { opacity: 0; pointer-events: none; }
 }
 .lg-types button:hover { background: var(--bg-2); color: var(--ink); transform: translateY(-2px); }
 .lg-types button.on { background: var(--bg-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
-.lg-know { display: flex; gap: 14px; font-size: 11.5px; color: var(--ink-2); padding: 2px 6px 4px; animation: cm-rise .4s var(--spring); }
+.lg-know { display: flex; gap: 14px; font-size: 12px; color: var(--ink-2); padding: 2px 6px 4px; animation: cm-rise .4s var(--spring); }
 .lg-know span { display: inline-flex; align-items: center; gap: 5px; }
 .lg-know i { width: 10px; height: 10px; border-radius: 50%; border: 2.5px solid; }
 .k-ok { border-color: var(--c-ok) !important; } .k-warn { border-color: var(--c-warn) !important; } .k-err { border-color: var(--c-err) !important; }
@@ -231,7 +231,7 @@ body.map-focus .cmap-caption { bottom: 34px; }
 .cmap-caption.in .cc-body > * { animation: cm-rise .6s var(--spring) both; }
 .cmap-caption.in .cc-body > *:nth-child(2) { animation-delay: .07s; }
 .cmap-caption.in .cc-body > *:nth-child(3) { animation-delay: .14s; }
-.cc-k { font: 700 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.cc-k { font: 700 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .cc-body h3 { margin: 4px 0 4px; font: 700 20px var(--sans); color: var(--cc, var(--ink)); }
 .cc-body p { margin: 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
 .cc-ctrl { display: flex; align-items: center; gap: 6px; margin-top: 12px; }
@@ -281,7 +281,8 @@ body.map-focus .cmap-caption:hover .cc-ctrl { opacity: 1; }
 
 /* hint, toast, focus exit */
 .cmap-hint {
-  position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 2; color: var(--ink-3); font-size: 12.5px;
+  position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); z-index: 2; color: var(--ink-2); font-size: 13px;
+  width: max-content; max-width: 92%; padding: 5px 12px; border-radius: 12px; background: var(--glass); text-align: center;
   pointer-events: none; transition: opacity 1.2s var(--glide), transform 1.2s var(--glide); animation: cm-up 1s var(--spring) both 1.6s;
 }
 .cmap-hint.gone { opacity: 0; transform: translate(-50%, 8px); }
@@ -298,7 +299,7 @@ body.map-focus .cmap-caption:hover .cc-ctrl { opacity: 1; }
 
 @media (max-width: 900px) {
   .cmap-bar { left: 10px; right: 10px; transform: none; flex-wrap: wrap; animation: none; }
-  .cmap-search input, .cmap-search input:focus { width: 120px; }
+  .cmap-search { flex: 1 1 70px; max-width: 240px; } .cmap-search input, .cmap-search input:focus { width: 100%; }
   .cmap-drawer, .cmap-panel { top: auto; bottom: 10px; left: 10px; right: 10px; width: auto; height: 46%; }
   .cmap-drawer { transform: translateY(calc(100% + 30px)); }
   .cmap-panel { transform: translateY(calc(100% + 30px)); }

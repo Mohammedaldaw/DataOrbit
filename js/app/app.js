@@ -185,9 +185,9 @@
       <button class="fav-btn${fav ? ' on' : ''}" data-fav="${l.id}" aria-pressed="${fav}" aria-label="Favorite ${esc(T(l.title))}">${star(fav)}</button></li>`;
   }
   // the lessons of one part: a panel for each of its groups, next to each other
-  function panels(ls) {
+  function panels(ls, h = 'h2') {
     const groups = []; ls.forEach((l, i) => { const g = groups[groups.length - 1]; g && g.name === l.group ? g.rows.push(row(l, i + 1)) : groups.push({ name: l.group, rows: [row(l, i + 1)] }); });
-    return `<div class="grps">${groups.map(g => `<section class="grp">${g.name ? `<h2>${esc(g.name)}</h2>` : ''}<ol class="lss">${g.rows.join('')}</ol></section>`).join('')}</div>`;
+    return `<div class="grps">${groups.map(g => `<section class="grp">${g.name ? `<${h}>${esc(g.name)}</${h}>` : ''}<ol class="lss">${g.rows.join('')}</ol></section>`).join('')}</div>`;
   }
   function wireFavs(after) {
     document.querySelectorAll('[data-fav]').forEach(b => b.onclick = e => {
@@ -221,11 +221,11 @@
   function todayHtml(plan) {
     if (!plan) {
       const first = LESSONS[0];
-      return `<section class="today is-new"><div><h2>Learn data engineering by doing it</h2><p class="today-lead">Watch an idea work, break it in a lab, then prove that you still know it next week.</p></div>
+      return `<section class="today is-new"><div><h1>Learn data engineering by doing it</h1><p class="today-lead">Watch an idea work, break it in a lab, then prove that you still know it next week.</p></div>
         <div class="rev-actions"><a class="btn primary big" href="#/lesson/${first.id}">${PLAY_SVG} Start: <span>${esc(T(first.title))}</span></a><a class="btn big" href="#/practice/mix">I know some of this, test me</a></div></section>`;
     }
     const go = plan.find(x => !x.done), save = done.size >= 5 && Date.now() - store.get('savedAt', 0) > 30 * 864e5;
-    return `<section class="today has-list"><h2>Today</h2><ul class="today-list">${plan.map(x => `<li><a href="${x.href}" class="${x.done ? 'done' : ''}"><span class="tick" aria-hidden="true">${x.done ? TICK : ''}</span><span><b>${esc(x.title)}</b><small>${esc(x.done ? 'Done' : x.why)}</small></span></a></li>`).join('')}</ul>
+    return `<section class="today has-list"><h1>Today</h1><ul class="today-list">${plan.map(x => `<li><a href="${x.href}" class="${x.done ? 'done' : ''}"><span class="tick" aria-hidden="true">${x.done ? TICK : ''}</span><span><b>${esc(x.title)}</b><small>${esc(x.done ? 'Done' : x.why)}</small></span></a></li>`).join('')}</ul>
       <div class="rev-actions">${go ? `<a class="btn primary" href="${go.href}" aria-label="Start: ${esc(go.title)}">${PLAY_SVG} Start</a>` : '<p class="today-done">That was today\'s list.</p><button class="btn" id="moreToday">Give me another round</button>'}</div>
       ${save ? '<p class="today-save">Your progress is only in this browser. <a href="#/progress">Save a copy</a></p>' : ''}</section>`;
   }
@@ -235,7 +235,7 @@
     const at = MODULES.find(m => m.id === part) || MODULES.find(m => m.id === store.get('partOpen', '')) || MODULES.find(m => m.id === (LESSONS.find(l => !done.has(l.id)) || LESSONS[0]).module);
     const ls = LESSONS.filter(l => l.module === at.id), after = MODULES[MODULES.indexOf(at) + 1];
     store.set('partOpen', at.id); setTitle(part ? T(at.title) : '');
-    learnPage(at.id, `<header class="lp-head"><h1>${esc(T(at.title))}</h1><p>${esc(at.about)}</p></header>${panels(ls)}
+    learnPage(at.id, `<header class="lp-head"><h2>${esc(T(at.title))}</h2><p>${esc(at.about)}</p></header>${panels(ls, 'h3')}
       ${after ? `<a class="lp-next" href="#/learn/${after.id}"><span><small>Next part</small><b>${esc(T(after.title))}</b></span>${icon('right', 20)}</a>` : `<a class="lp-next" href="#/practice"><span><small>That was the last part</small><b>Now practice it</b></span>${icon('right', 20)}</a>`}`, todayHtml(window.DECoach.plan(ctx())));
     wireFavs();
     const more = $('#moreToday'); if (more) more.onclick = () => { window.DECoach.plan(ctx(), true); route(); };
@@ -473,7 +473,7 @@
     if (tab === 'deep') body.innerHTML = `<article class="deep">${(L.deep || []).map(s => `<section><h2>${esc(s.h)}</h2>${s.body}</section>`).join('')}${sourcesHtml(L)}</article>`;
     else if (tab === 'quiz') { body.innerHTML = renderQuiz(L); wireQuiz(L); }
     else if (tab === 'interview') { body.innerHTML = interviewHtml(L); wireTricks(body); $('#askBot').onclick = () => window.DEProgress.copy(window.DECoach.prompt(ctx(), L.id), ctx()); }
-    else mountPlayer(L, body, startStep);
+    else whenLoaded('lesson', body, () => mountPlayer(L, body, startStep));
   }
 
   const solved = x => !!store.get(x.cards, {})[x.id];
@@ -544,6 +544,28 @@
       <label class="vb vb-pick" title="${t('capPick')} (C)">${CC_SVG}<span id="capText" aria-hidden="true"></span><select id="capSel" aria-label="${t('capPick')}">${[['off', 'Off'], ['en', 'English'], ['ar', 'Arabic']].map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>
       <label class="vb vb-pick" title="Speed"><span id="rateText" aria-hidden="true">${settings.rate}×</span><select id="rateSel" aria-label="Speed">${SPEEDS.map(r => `<option value="${r}"${settings.rate == r ? ' selected' : ''}>${r}×</option>`).join('')}</select></label>
       <button class="vb" id="viewToggle" hidden></button></div>`;
+  // The drawings of the lessons and the map are half of the site, and the first page needs neither. index.html lists them as
+  // type="later"; they load in the background after the first page, and whoever needs them sooner waits here.
+  const later = {};
+  function load(what) {
+    if (later[what]) return later[what].wait;
+    const one = old => new Promise((ok, no) => { const s = document.createElement('script'); s.async = false; s.src = old.getAttribute('src'); s.onload = ok; s.onerror = () => no(new Error(s.src)); document.body.appendChild(s); });
+    const l = later[what] = { ready: false };
+    l.wait = Promise.all([...document.querySelectorAll(`script[type="later"][data-for="${what}"]`)].map(one)).then(() => { l.ready = true; });
+    l.wait.catch(() => {});   // the page that needs it says so
+    return l.wait;
+  }
+  // runs show() now if it can, or as soon as the files are here and the learner is still on this page
+  function whenLoaded(what, box, show) {
+    const wait = load(what);
+    if (later[what].ready) { show(); return; }
+    box.innerHTML = '<p class="boot" role="status">Loading</p>';
+    wait.then(() => { if (box.isConnected) show(); }, () => {
+      if (!box.isConnected) return;
+      box.innerHTML = '<div class="boot-off" role="alert"><p>This part did not load. Check your connection, then try again.</p><button class="btn primary">Try again</button></div>';
+      box.querySelector('button').onclick = () => location.reload();
+    });
+  }
   // a lesson whose words are not recorded yet: one Play button, with captions
   const unread = L => !!(window.DE_BOARD_WORDS[L.id] || {}).est;
   function mountPlayer(L, body, startStep) {
@@ -770,7 +792,8 @@
     view.innerHTML = header('map') + `<main class="cmap" id="main" tabindex="-1"><h1 class="sr-only">${t('map')}</h1><div id="cmapRoot" class="cmap-root"></div></main>`;
     wireHeader();
     document.body.classList.add('on-map');
-    window.DEMap.mount($('#cmapRoot'), { byId, mastery, T, esc, icon, store, sub, from: sub && cameFrom(), back });
+    const from = sub && cameFrom();
+    whenLoaded('map', $('#cmapRoot'), () => window.DEMap.mount($('#cmapRoot'), { byId, mastery, T, esc, icon, store, sub, from, back }));
   }
 
   /* ---------- practice ----------
@@ -855,5 +878,6 @@
   }
   window.addEventListener('hashchange', route);
   route();
+  load('lesson'); load('map');
   try { const r = sessionStorage.getItem('dea.restored'); if (r) { sessionStorage.removeItem('dea.restored'); toast(r, 'ok'); } } catch (e) { /* private mode */ }
 })();
