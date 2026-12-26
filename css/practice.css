@@ -280,7 +280,7 @@
   .brand, .rev-modes a, .cc-head, .map-link, .sources li a, .cmap-toggle, .cmap-modes button, .cmap-search input { min-height: 44px; }
   .brand, .rev-modes a, .cc-head, .map-link, .sources li a, summary { align-items: center; } .rev-modes a, .map-link, .sources li a { display: inline-flex; }
   .map-link { padding: 4px 14px; } .cmap-search input { font-size: 16px; }
-  .deep td, .deep th { min-width: 118px; }   /* the table scrolls sideways: wide enough to read */
+  .deep td, .deep th { min-width: 118px; } .deep :is(td, th):last-child:nth-child(n+3) { min-width: 240px; }   /* the table scrolls sideways: wide enough to read */
   .topnav a { min-width: 44px; } .tl-steps .tl-step { min-height: 44px; }
   .transcript summary, .sq-schema summary, .pg-text summary, .sq-lab summary { padding: 11px 0; }
 }
